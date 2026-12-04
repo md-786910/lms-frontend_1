@@ -35,67 +35,62 @@ import {
   Users,
   Workflow,
 } from "lucide-react";
+import { Reveal, usePageMeta } from "@/components/marketing";
 
-const PageShell = ({ eyebrow, title, description, children, actions = true }) => (
-  <div className="bg-lp-surface text-lp-ink">
-    <section className="relative overflow-hidden bg-lp-canvas">
-      <div className="absolute inset-x-0 top-0 h-px bg-lp-border" />
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-        <div className="max-w-4xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-lp-border bg-lp-surface px-3.5 py-1.5 text-[13px] font-medium text-lp-primary-ink shadow-xs">
-            <Sparkles className="h-4 w-4" />
-            {eyebrow}
-          </div>
-          <h1 className="mt-7 text-4xl font-semibold tracking-[-0.02em] text-lp-ink sm:text-5xl lg:text-6xl leading-tight">
-            {title}
-          </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-lp-ink-muted">
-            {description}
-          </p>
-          {actions && (
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-              <Link
-                to="/company/get-started"
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lp-primary px-6 text-[15px] font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
-              >
-                Start company setup
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex h-12 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-6 text-[15px] font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover"
-              >
-                Open portal
-              </Link>
-            </div>
-          )}
+const PageShell = ({ eyebrow, title, description, children, actions = true }) => {
+  usePageMeta({ title: eyebrow, description });
+  return (
+    <div className="bg-lp-surface text-lp-ink">
+      <section className="mk-hero-bg" aria-labelledby="page-title">
+        <div className="mk-container pb-16 pt-14 sm:pt-20 lg:pb-20">
+          <Reveal className="mx-auto max-w-[820px] text-center">
+            <p className="mk-eyebrow">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {eyebrow}
+            </p>
+            <h1 id="page-title" className="mk-display mt-4 !text-[34px] !leading-[42px] sm:!text-[44px] sm:!leading-[52px]">
+              {title}
+            </h1>
+            <p className="mk-lead mx-auto mt-5 max-w-[680px]">{description}</p>
+            {actions && (
+              <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                <Link to="/company/get-started" className="mk-btn mk-btn--primary mk-btn--lg">
+                  Create your company account
+                  <ArrowRight className="mk-arrow h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link to="/login" className="mk-btn mk-btn--secondary mk-btn--lg">
+                  Sign in
+                </Link>
+              </div>
+            )}
+          </Reveal>
         </div>
-      </div>
-    </section>
-    {children}
-  </div>
-);
+      </section>
+      {children}
+    </div>
+  );
+};
 
 const SectionIntro = ({ eyebrow, title, description, center = false }) => (
-  <div className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-    <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-primary-ink">{eyebrow}</p>
-    <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-lp-ink sm:text-4xl">{title}</h2>
-    {description && <p className="mt-4 text-lg leading-8 text-lp-ink-muted">{description}</p>}
+  <div className={center ? "mx-auto max-w-[720px] text-center" : "max-w-[720px]"}>
+    <p className="mk-eyebrow">{eyebrow}</p>
+    <h2 className="mk-h2 mt-3">{title}</h2>
+    {description && <p className="mk-lead mt-4">{description}</p>}
   </div>
 );
 
 const FeatureTile = ({ icon: Icon, title, description, items = [] }) => (
-  <div className="group h-full rounded-lg border border-lp-border bg-lp-surface p-6 shadow-xs transition-colors hover:border-lp-border-strong">
-    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-lp-primary text-white transition-colors group-hover:bg-lp-sidebar group-hover:text-lp-sidebar-accent">
-      <Icon className="h-6 w-6" />
-    </div>
-    <h3 className="mt-5 text-lg font-semibold text-lp-ink">{title}</h3>
-    <p className="mt-2 text-sm leading-6 text-lp-ink-muted">{description}</p>
+  <div className="mk-card mk-card--hover h-full p-6">
+    <span className="mk-icon">
+      <Icon aria-hidden="true" />
+    </span>
+    <h3 className="mt-4 text-[17px] font-semibold text-lp-ink">{title}</h3>
+    <p className="mt-2 text-[14px] leading-6 text-lp-ink-muted">{description}</p>
     {items.length > 0 && (
-      <ul className="mt-5 space-y-3">
+      <ul className="mt-5 space-y-2.5 border-t border-lp-border pt-5">
         {items.map((item) => (
-          <li key={item} className="flex gap-3 text-sm leading-6 text-lp-ink-muted">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lp-success" />
+          <li key={item} className="flex gap-2.5 text-[14px] leading-6 text-lp-ink">
+            <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-lp-success" aria-hidden="true" />
             {item}
           </li>
         ))}
@@ -105,23 +100,17 @@ const FeatureTile = ({ icon: Icon, title, description, items = [] }) => (
 );
 
 const CTASection = ({ title, description }) => (
-  <section className="py-20 sm:py-24">
-    <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
-      <div className="rounded-3xl bg-lp-primary px-6 py-12 text-center text-white sm:px-12">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-white/80">{description}</p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Link
-            to="/company/get-started"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lp-surface px-6 text-[15px] font-medium text-lp-primary-ink shadow-xs transition-colors hover:bg-lp-primary-soft"
-          >
+  <section className="pb-16 pt-4 md:pb-24">
+    <div className="mk-container">
+      <div className="mk-cta px-6 py-12 text-center sm:px-12 md:py-16">
+        <h2 className="m-0 text-[28px] font-semibold leading-9 tracking-[-0.02em] md:text-[36px] md:leading-[44px]">{title}</h2>
+        <p className="mx-auto mt-3 max-w-[620px] text-[16px] leading-7 text-white/80">{description}</p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link to="/company/get-started" className="mk-btn mk-btn--white mk-btn--lg">
             Get started
-            <ArrowRight className="h-5 w-5" />
+            <ArrowRight className="mk-arrow h-4 w-4" aria-hidden="true" />
           </Link>
-          <Link
-            to="/company/features"
-            className="inline-flex h-12 items-center justify-center rounded-full border border-white/40 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
-          >
+          <Link to="/company/features" className="mk-btn mk-btn--onblue mk-btn--lg">
             View features
           </Link>
         </div>
@@ -182,7 +171,7 @@ export const CompanyFeatures = () => (
     description="Leanport HR focuses on practical HR operations: company onboarding, employee records, leave workflows, salary processing, documents, dashboards, notifications, and configurable settings."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="Core modules"
           title="Built around the real LMS product surface."
@@ -199,7 +188,7 @@ export const CompanyFeatures = () => (
     </section>
 
     <section className="bg-lp-canvas py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <SectionIntro
             eyebrow="Role flow"
@@ -275,7 +264,7 @@ export const CompanyServices = () => (
     description="The service experience is not separate from the application. Leanport HR guides teams from company creation to employee onboarding, leave operations, payroll records, reporting, and account recovery."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="What teams can run"
           title="A practical operating model for HR teams."
@@ -290,7 +279,7 @@ export const CompanyServices = () => (
     </section>
 
     <section className="bg-lp-sidebar py-20 sm:py-24 text-lp-sidebar-ink">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-sidebar-accent">Delivery path</p>
@@ -346,7 +335,7 @@ export const CompanyPricing = () => (
     description="Pricing is presented around product capability, not unsupported package claims. Choose the setup path that matches how much of Leanport HR your team wants to run from day one."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="Plans"
           title="Start with core HR and expand into operations."
@@ -396,7 +385,7 @@ export const CompanyPricing = () => (
     </section>
 
     <section className="bg-lp-canvas py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="Included modules"
           title="The same product foundation across plans."
@@ -449,7 +438,7 @@ export const CompanyWhyUs = () => (
     description="Leanport HR is designed around the workflows already present in the product: company setup, employee administration, leave, salary records, documents, notifications, reports, and role-based access."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="Decision points"
           title="Why the product fits daily HR operations."
@@ -464,7 +453,7 @@ export const CompanyWhyUs = () => (
     </section>
 
     <section className="bg-lp-sidebar py-20 sm:py-24 text-lp-sidebar-ink">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-sidebar-accent">Spreadsheet replacement</p>
@@ -490,7 +479,7 @@ export const CompanyWhyUs = () => (
     </section>
 
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="Security posture"
           title="Authentication, sessions, and protected routes are part of the foundation."
@@ -541,7 +530,7 @@ export const CompanyAbout = () => (
     description="Leanport HR is a full-stack Leave Management System built for companies that need structured employee administration, reliable leave workflows, salary slip handling, reports, notifications, and configurable company settings."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <SectionIntro
             eyebrow="Product purpose"
@@ -558,7 +547,7 @@ export const CompanyAbout = () => (
     </section>
 
     <section className="bg-lp-canvas py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <SectionIntro
           eyebrow="What the product covers"
           title="One workspace for the records HR teams touch most often."
@@ -619,7 +608,7 @@ export const CompanyContact = () => (
     description="Reach out for help with company onboarding, employee setup, leave workflows, salary records, documents, reports, notifications, and pricing scope."
   >
     <section className="py-20 sm:py-24">
-      <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+      <div className="mk-container">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
           <div className="grid gap-5">
             {contactMethods.map((method) => (
@@ -721,7 +710,7 @@ export const CompanyFAQ = () => {
       description="These answers are based on the implemented product modules: company setup, employees, leave, salary, documents, notifications, dashboards, reports, and settings."
     >
       <section className="py-20 sm:py-24">
-        <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+        <div className="mk-container">
           <div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr]">
             <SectionIntro
               eyebrow="Questions"
@@ -817,7 +806,7 @@ const LegalPage = ({ type }) => {
       actions={false}
     >
       <section className="py-20 sm:py-24">
-        <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
+        <div className="mk-container">
           <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
             <div className="h-fit rounded-lg bg-lp-sidebar p-6 text-lp-sidebar-ink">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-lp-primary text-white">

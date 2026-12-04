@@ -7,7 +7,7 @@ const CompanyLayout = () => {
   return (
     <div className="min-h-screen bg-lp-canvas text-lp-ink flex flex-col">
       <CompanyHeader />
-      <main className="flex-grow">
+      <main id="main-content" tabIndex={-1} className="flex-grow focus:outline-none">
         <Outlet />
       </main>
       <CompanyFooter />

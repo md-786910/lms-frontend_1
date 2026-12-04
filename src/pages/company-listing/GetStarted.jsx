@@ -1,4 +1,3 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,14 +11,60 @@ import {
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { CheckCircle, Building, Users, Globe } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building,
+  Check,
+  Eye,
+  EyeOff,
+  Globe,
+  Users,
+} from "lucide-react";
 import { useFormValidation } from "@/hooks/useFormValidation";
 import { industries } from "../../data/industries";
 import { companySizes } from "../../data/companySize";
 import axiosInstance from "../../api/axiosInstance";
 import { companyPayload } from "../../utility/companyPayload";
 import { useAuth } from "../../contexts/AuthContext";
+import AuthShell from "@/components/marketing/AuthShell";
+import { usePageMeta } from "@/components/marketing";
+
+/* Visual-only password strength hint; validation rules are unchanged. */
+const passwordStrength = (pw = "") => {
+  let score = 0;
+  if (pw.length >= 8) score += 1;
+  if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score += 1;
+  if (/\d/.test(pw)) score += 1;
+  if (/[^A-Za-z0-9]/.test(pw)) score += 1;
+  return score;
+};
+const strengthMeta = [
+  { label: "Too short", color: "var(--lp-border)" },
+  { label: "Weak", color: "var(--lp-danger)" },
+  { label: "Fair", color: "var(--lp-warning)" },
+  { label: "Good", color: "var(--lp-primary)" },
+  { label: "Strong", color: "var(--lp-success)" },
+];
+
+const FieldError = ({ id, children }) =>
+  children ? (
+    <p id={id} className="mt-1.5 text-[13px] leading-5 text-lp-danger">
+      {children}
+    </p>
+  ) : null;
+
+const FieldLabel = ({ htmlFor, children, optional }) => (
+  <Label htmlFor={htmlFor} className="mb-1.5 flex items-center gap-1 text-[14px] font-medium text-lp-ink">
+    {children}
+    {optional ? (
+      <span className="font-normal text-lp-ink-subtle">(optional)</span>
+    ) : (
+      <span className="text-lp-danger" aria-hidden="true">*</span>
+    )}
+  </Label>
+);
 
 const GetStarted = () => {
   const { login, user: userData } = useAuth();
@@ -28,6 +73,13 @@ const GetStarted = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [init, setInit] = useState(false);
   const [user, setUser] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+
+  usePageMeta({
+    title: "Create your company account",
+    description:
+      "Set up Leanport HR for your company in three steps: company details, admin details and account setup.",
+  });
 
   // Define the validation schema for each field
   const validationSchema = {
@@ -92,9 +144,9 @@ const GetStarted = () => {
   );
 
   const steps = [
-    { number: 1, title: "Company Information", icon: Building },
-    { number: 2, title: "Admin Details", icon: Users },
-    { number: 3, title: "Account Setup", icon: Globe },
+    { number: 1, title: "Company Information", short: "Company", icon: Building },
+    { number: 2, title: "Admin Details", short: "Admin", icon: Users },
+    { number: 3, title: "Account Setup", short: "Account", icon: Globe },
   ];
 
   // Handle Next Button Click
@@ -169,395 +221,447 @@ const GetStarted = () => {
     }
   }, [user, navigate, setInit]);
 
+  const inputClass = (hasError) =>
+    `h-11 text-[15px] ${hasError ? "border-lp-danger focus-visible:ring-lp-danger" : ""}`;
+  const errProps = (name) => ({
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
+  const strength = passwordStrength(values.password);
+
   return (
     <>
       {init && (
-        <div className="fixed min-h-screen z-30 w-full bg-lp-canvas">
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-lp-surface/60 text-center">
-            <h5 className="text-lg font-semibold text-lp-ink mb-4">
-              Initializing company, please wait...
-            </h5>
-            <div className="animate-spin rounded-full h-10 w-10 border-[3px] border-lp-primary border-t-transparent" />
-          </div>
+        <div
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-lp-surface/90 text-center backdrop-blur-sm"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-lp-primary border-t-transparent" />
+          <h2 className="mt-5 text-[17px] font-semibold text-lp-ink">Setting up your company…</h2>
+          <p className="mt-1 text-[14px] text-lp-ink-muted">
+            Creating departments, leave types and defaults. This only takes a moment.
+          </p>
         </div>
       )}
-      <div className="py-12 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          {/* Header */}
-          <div className="text-center mb-10">
-            <h1 className="text-[26px] leading-[34px] sm:text-4xl sm:leading-tight font-semibold tracking-[-0.02em] text-lp-ink mb-3">
-              Get Started with Our HRMS
-            </h1>
-            <p className="text-base sm:text-lg text-lp-ink-muted">
-              Create your company account and start your free trial today
-            </p>
-          </div>
 
-          {/* Progress Steps */}
-          <div className="flex justify-center mb-8">
-            <div className="flex items-center space-x-6 sm:space-x-4">
-              {steps.map((step, index) => (
-                <div key={step.number} className="flex items-center">
-                <div
-                  className={`flex shrink-0 items-center justify-center w-8 h-8 rounded-full border transition-colors ${
-                    currentStep >= step.number
-                      ? "bg-lp-primary border-lp-primary text-white"
-                      : "bg-lp-surface border-lp-border-strong/60 text-lp-ink-subtle"
-                  }`}
-                >
-                    {currentStep > step.number ? (
-                      <CheckCircle className="h-4 w-4" />
-                    ) : (
-                      <step.icon className="h-4 w-4" />
-                    )}
-                  </div>
-                  <div className="ml-2.5 hidden sm:block">
-                    <p
-                      className={`text-sm font-semibold ${
-                        currentStep >= step.number
-                          ? "text-lp-ink"
-                          : "text-lp-ink-subtle"
-                      }`}
-                    >
-                      {step.title}
-                    </p>
-                  </div>
-                  {index < steps.length - 1 && (
-                    <div
-                      className={`hidden sm:block w-12 h-0.5 ml-4 rounded-full ${
-                        currentStep > step.number
-                          ? "bg-lp-primary"
-                          : "bg-lp-border"
-                      }`}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Form */}
-          <Card className="max-w-3xl mx-auto">
-            <CardHeader>
-              <CardTitle className="text-[15px] leading-[22px] font-semibold text-lp-ink">
-                Step {currentStep}: {steps[currentStep - 1].title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {/* Step 1: Company Information */}
-              {currentStep === 1 && (
-                <div className="space-y-5">
-                  <div>
-                    <Label htmlFor="companyName">Company Name *</Label>
-                    <Input
-                      id="companyName"
-                      type="text"
-                      value={values.companyName}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      name="companyName"
-                      placeholder="Enter your country"
-                      // disabled
-                    />
-                    {errors.companyName && (
-                      <p className="mt-1.5 text-[13px] text-lp-danger">
-                        {errors.companyName}
-                      </p>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <Label htmlFor="industry">Industry *</Label>
-                      <Select
-                        value={values.industry}
-                        onValueChange={(value) =>
-                          handleChange({ target: { name: "industry", value } })
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select industry" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.entries(industries).map(([id, industry]) => (
-                            <SelectItem key={id} value={id}>
-                              {industry}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {errors.industry && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.industry}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="companySize">Company Size *</Label>
-                      <Select
-                        value={values.companySize}
-                        onValueChange={(value) =>
-                          handleChange({
-                            target: { name: "companySize", value },
-                          })
-                        }
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select company size" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {companySizes.map((size) => (
-                            <SelectItem key={size} value={size}>
-                              {size}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {errors.companySize && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.companySize}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <Label htmlFor="country">Country *</Label>
-                      <Input
-                        id="country"
-                        type="text"
-                        value={values.country}
-                        // onChange={handleChange}
-                        // onBlur={handleBlur}
-                        name="country"
-                        placeholder="Enter your company"
-                        disabled
-                      />
-                      {errors.country && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">{errors.country}</p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="website">Website (Optional)</Label>
-                      <Input
-                        id="website"
-                        type="url"
-                        value={values.website}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        name="website"
-                        placeholder="https://yourcompany.com"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Admin Details */}
-              {currentStep === 2 && (
-                <div className="space-y-5">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <Label htmlFor="firstName">First Name *</Label>
-                      <Input
-                        id="firstName"
-                        type="text"
-                        value={values.firstName}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        name="firstName"
-                        placeholder="Enter your first name"
-                      />
-                      {errors.firstName && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.firstName}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="lastName">Last Name </Label>
-                      <Input
-                        id="lastName"
-                        type="text"
-                        value={values.lastName}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        name="lastName"
-                        placeholder="Enter your last name"
-                      />
-                      {errors.lastName && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.lastName}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={values.email}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      name="email"
-                      placeholder="your.email@company.com"
-                    />
-                    {errors.email && (
-                      <p className="mt-1.5 text-[13px] text-lp-danger">{errors.email}</p>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                    <div>
-                      <Label htmlFor="phone">Phone Number *</Label>
-                      <Input
-                        id="phone"
-                        type="tel"
-                        value={values.phone}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        name="phone"
-                        placeholder="+1 (555) 123-4567"
-                      />
-                      {errors.phone && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">{errors.phone}</p>
-                      )}
-                    </div>
-                    <div>
-                      <Label htmlFor="jobTitle">Job Title *</Label>
-                      <Input
-                        id="jobTitle"
-                        type="text"
-                        value={values.jobTitle}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        name="jobTitle"
-                        placeholder="e.g., HR Manager"
-                      />
-                      {errors.jobTitle && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.jobTitle}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 3: Account Setup */}
-              {currentStep === 3 && (
-                <div className="space-y-5">
-                  <div>
-                    <Label htmlFor="password">Password *</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      value={values.password}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      name="password"
-                      placeholder="Create a strong password"
-                    />
-                    {errors.password && (
-                      <p className="mt-1.5 text-[13px] text-lp-danger">{errors.password}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="confirmPassword">Confirm Password *</Label>
-                    <Input
-                      id="confirmPassword"
-                      type="password"
-                      value={values.confirmPassword}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      name="confirmPassword"
-                      placeholder="Confirm your password"
-                    />
-                    {errors.confirmPassword && (
-                      <p className="mt-1.5 text-[13px] text-lp-danger">
-                        {errors.confirmPassword}
-                      </p>
-                    )}
-                  </div>
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Checkbox
-                        id="agreeToTerms"
-                        checked={values.agreeToTerms}
-                        onCheckedChange={(checked) =>
-                          handleChange({
-                            target: { name: "agreeToTerms", value: checked },
-                          })
-                        }
-                      />
-                      <Label htmlFor="agreeToTerms" className="text-sm font-normal text-lp-ink">
-                        I agree to the{" "}
-                        <a href="#" className="font-medium text-lp-primary-ink hover:underline">
-                          Terms of Service
-                        </a>{" "}
-                        and{" "}
-                        <a href="#" className="font-medium text-lp-primary-ink hover:underline">
-                          Privacy Policy
-                        </a>{" "}
-                        *
-                      </Label>
-                      {errors.agreeToTerms && (
-                        <p className="mt-1.5 text-[13px] text-lp-danger">
-                          {errors.agreeToTerms}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Checkbox
-                        id="subscribeNewsletter"
-                        checked={values.subscribeNewsletter}
-                        onCheckedChange={(checked) =>
-                          handleChange({
-                            target: {
-                              name: "subscribeNewsletter",
-                              value: checked,
-                            },
-                          })
-                        }
-                      />
-                      <Label htmlFor="subscribeNewsletter" className="text-sm font-normal text-lp-ink">
-                        Subscribe to our newsletter for updates and tips
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Navigation Buttons */}
-              <div className="flex justify-between gap-2 border-t border-lp-border pt-5">
-                <Button
-                  variant="outline"
-                  className="font-medium"
-                  onClick={handlePrevious}
-                  disabled={currentStep === 1}
-                >
-                  Previous
-                </Button>
-                {currentStep < 3 ? (
-                  <Button
-                    onClick={handleNext}
-                    className="whitespace-nowrap"
-                  >
-                    Next
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={() => handleSubmitForm()}
-                    disabled={errors.agreeToTerms}
-                    className="whitespace-nowrap"
-                  >
-                    Create Account
-                  </Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+      <AuthShell
+        wide
+        title="Set up HR for your whole company in minutes."
+        subtitle="Create your company and first admin account. We'll configure sensible defaults so you can start inviting your team today."
+        points={[
+          "Departments, designations & leave types created for you",
+          "Invite employees with automatic employee numbers",
+          "Leave, salary, documents and notifications in one place",
+        ]}
+        panelFooter="Three steps · about two minutes"
+        topAction={
+          <>
+            <span className="hidden sm:inline">Already have an account? </span>
+            <Link to="/login" className="lp-link">
+              Sign in
+            </Link>
+          </>
+        }
+      >
+        <div>
+          <p className="text-[13px] font-medium text-lp-primary-ink">
+            Step {currentStep} of {steps.length}
+          </p>
+          <h1 className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-lp-ink">
+            {currentStep === 1 && "Tell us about your company"}
+            {currentStep === 2 && "Who will manage HR?"}
+            {currentStep === 3 && "Secure your admin account"}
+          </h1>
+          <p className="mt-2 text-[15px] text-lp-ink-muted">
+            {currentStep === 1 && "We'll use this to set up your company workspace."}
+            {currentStep === 2 && "This person becomes the first admin of your workspace."}
+            {currentStep === 3 && "Choose a password you'll use to sign in."}
+          </p>
         </div>
-      </div>
+
+        {/* Progress */}
+        <ol className="mk-steps mt-6" aria-label="Signup progress">
+          {steps.map((step, index) => {
+            const done = currentStep > step.number;
+            const current = currentStep === step.number;
+            return (
+              <li
+                key={step.number}
+                className={`mk-steps__item ${index < steps.length - 1 ? "flex-1" : ""} ${done ? "is-done" : ""} ${current ? "is-current" : ""}`}
+                aria-current={current ? "step" : undefined}
+              >
+                <span className="mk-steps__dot">
+                  {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : step.number}
+                </span>
+                <span className="mk-steps__label">
+                  <span className="sm:hidden">{step.short}</span>
+                  <span className="hidden sm:inline">{step.title}</span>
+                  {done && <span className="sr-only"> (completed)</span>}
+                </span>
+                {index < steps.length - 1 && (
+                  <span className={`mk-steps__line ${done ? "is-done" : ""}`} aria-hidden="true" />
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        <form
+          className="mt-8"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (currentStep < 3) {
+              handleNext();
+            } else if (!errors.agreeToTerms) {
+              handleSubmitForm();
+            }
+          }}
+        >
+          {/* Step 1: Company Information */}
+          {currentStep === 1 && (
+            <div className="space-y-5">
+              <div>
+                <FieldLabel htmlFor="companyName">Company name</FieldLabel>
+                <Input
+                  id="companyName"
+                  type="text"
+                  value={values.companyName}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  name="companyName"
+                  autoComplete="organization"
+                  autoFocus
+                  placeholder="e.g. Acme Technologies"
+                  className={inputClass(errors.companyName)}
+                  {...errProps("companyName")}
+                />
+                <FieldError id="companyName-error">{errors.companyName}</FieldError>
+              </div>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div>
+                  <FieldLabel htmlFor="industry">Industry</FieldLabel>
+                  <Select
+                    value={values.industry}
+                    onValueChange={(value) =>
+                      handleChange({ target: { name: "industry", value } })
+                    }
+                  >
+                    <SelectTrigger id="industry" className={inputClass(errors.industry)} {...errProps("industry")}>
+                      <SelectValue placeholder="Select industry" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(industries).map(([id, industry]) => (
+                        <SelectItem key={id} value={id}>
+                          {industry}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldError id="industry-error">{errors.industry}</FieldError>
+                </div>
+                <div>
+                  <FieldLabel htmlFor="companySize">Company size</FieldLabel>
+                  <Select
+                    value={values.companySize}
+                    onValueChange={(value) =>
+                      handleChange({
+                        target: { name: "companySize", value },
+                      })
+                    }
+                  >
+                    <SelectTrigger id="companySize" className={inputClass(errors.companySize)} {...errProps("companySize")}>
+                      <SelectValue placeholder="Select company size" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {companySizes.map((size) => (
+                        <SelectItem key={size} value={size}>
+                          {size}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldError id="companySize-error">{errors.companySize}</FieldError>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div>
+                  <FieldLabel htmlFor="country">Country</FieldLabel>
+                  <Input
+                    id="country"
+                    type="text"
+                    value={values.country}
+                    name="country"
+                    disabled
+                    className={`${inputClass(errors.country)} capitalize`}
+                  />
+                  <FieldError id="country-error">{errors.country}</FieldError>
+                </div>
+                <div>
+                  <FieldLabel htmlFor="website" optional>Website</FieldLabel>
+                  <Input
+                    id="website"
+                    type="url"
+                    value={values.website}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    name="website"
+                    autoComplete="url"
+                    placeholder="https://yourcompany.com"
+                    className={inputClass(false)}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Admin Details */}
+          {currentStep === 2 && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div>
+                  <FieldLabel htmlFor="firstName">First name</FieldLabel>
+                  <Input
+                    id="firstName"
+                    type="text"
+                    value={values.firstName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    name="firstName"
+                    autoComplete="given-name"
+                    autoFocus
+                    placeholder="Priya"
+                    className={inputClass(errors.firstName)}
+                    {...errProps("firstName")}
+                  />
+                  <FieldError id="firstName-error">{errors.firstName}</FieldError>
+                </div>
+                <div>
+                  <FieldLabel htmlFor="lastName" optional>Last name</FieldLabel>
+                  <Input
+                    id="lastName"
+                    type="text"
+                    value={values.lastName}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    name="lastName"
+                    autoComplete="family-name"
+                    placeholder="Sharma"
+                    className={inputClass(errors.lastName)}
+                    {...errProps("lastName")}
+                  />
+                  <FieldError id="lastName-error">{errors.lastName}</FieldError>
+                </div>
+              </div>
+              <div>
+                <FieldLabel htmlFor="email">Work email</FieldLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  value={values.email}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  name="email"
+                  autoComplete="email"
+                  placeholder="you@company.com"
+                  className={inputClass(errors.email)}
+                  {...errProps("email")}
+                />
+                <FieldError id="email-error">{errors.email}</FieldError>
+              </div>
+              <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
+                <div>
+                  <FieldLabel htmlFor="phone">Phone number</FieldLabel>
+                  <div className="relative">
+                    <span className="mk-prefix" aria-hidden="true">+91</span>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      value={values.phone}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      name="phone"
+                      autoComplete="tel-national"
+                      placeholder="98765 43210"
+                      className={`${inputClass(errors.phone)} pl-14`}
+                      {...errProps("phone")}
+                    />
+                  </div>
+                  <FieldError id="phone-error">{errors.phone}</FieldError>
+                </div>
+                <div>
+                  <FieldLabel htmlFor="jobTitle">Job title</FieldLabel>
+                  <Input
+                    id="jobTitle"
+                    type="text"
+                    value={values.jobTitle}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    name="jobTitle"
+                    autoComplete="organization-title"
+                    placeholder="e.g. HR Manager"
+                    className={inputClass(errors.jobTitle)}
+                    {...errProps("jobTitle")}
+                  />
+                  <FieldError id="jobTitle-error">{errors.jobTitle}</FieldError>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Account Setup */}
+          {currentStep === 3 && (
+            <div className="space-y-5">
+              <div>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <div className="mk-field">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={values.password}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    name="password"
+                    autoComplete="new-password"
+                    autoFocus
+                    placeholder="Create a strong password"
+                    className={`${inputClass(errors.password)} pr-11`}
+                    aria-invalid={!!errors.password}
+                    aria-describedby={`password-strength${errors.password ? " password-error" : ""}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="mk-field__action"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                <FieldError id="password-error">{errors.password}</FieldError>
+                <div className="mt-2.5 flex items-center gap-3" id="password-strength">
+                  <div className="mk-meter flex-1" aria-hidden="true">
+                    {[1, 2, 3, 4].map((n) => (
+                      <i key={n} style={strength >= n ? { background: strengthMeta[strength].color } : undefined} />
+                    ))}
+                  </div>
+                  <span className="w-16 text-right text-[12px] text-lp-ink-subtle">
+                    {values.password ? strengthMeta[strength].label : ""}
+                  </span>
+                </div>
+                <p className="mt-1 text-[12px] text-lp-ink-subtle">
+                  Use 8+ characters with a mix of letters, numbers and symbols.
+                </p>
+              </div>
+              <div>
+                <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
+                <Input
+                  id="confirmPassword"
+                  type={showPassword ? "text" : "password"}
+                  value={values.confirmPassword}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder="Re-enter your password"
+                  className={inputClass(errors.confirmPassword)}
+                  {...errProps("confirmPassword")}
+                />
+                <FieldError id="confirmPassword-error">{errors.confirmPassword}</FieldError>
+              </div>
+              <div className="space-y-3 rounded-lg border border-lp-border bg-lp-canvas p-4">
+                <div>
+                  <div className="flex items-start gap-2.5">
+                    <Checkbox
+                      id="agreeToTerms"
+                      checked={values.agreeToTerms}
+                      onCheckedChange={(checked) =>
+                        handleChange({
+                          target: { name: "agreeToTerms", value: checked },
+                        })
+                      }
+                      className="mt-0.5"
+                      aria-describedby={errors.agreeToTerms ? "agreeToTerms-error" : undefined}
+                    />
+                    <Label htmlFor="agreeToTerms" className="text-[14px] font-normal leading-5 text-lp-ink">
+                      I agree to the{" "}
+                      <Link to="/company/terms-conditions" target="_blank" className="lp-link">
+                        Terms of Service
+                      </Link>{" "}
+                      and{" "}
+                      <Link to="/company/privacy-policy" target="_blank" className="lp-link">
+                        Privacy Policy
+                      </Link>
+                    </Label>
+                  </div>
+                  <FieldError id="agreeToTerms-error">{errors.agreeToTerms}</FieldError>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Checkbox
+                    id="subscribeNewsletter"
+                    checked={values.subscribeNewsletter}
+                    onCheckedChange={(checked) =>
+                      handleChange({
+                        target: {
+                          name: "subscribeNewsletter",
+                          value: checked,
+                        },
+                      })
+                    }
+                    className="mt-0.5"
+                  />
+                  <Label htmlFor="subscribeNewsletter" className="text-[14px] font-normal leading-5 text-lp-ink-muted">
+                    Send me product updates and HR tips
+                  </Label>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Navigation Buttons */}
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-lp-border pt-6">
+            {currentStep > 1 ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 font-medium"
+                onClick={handlePrevious}
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back
+              </Button>
+            ) : (
+              <Link to="/company" className="text-[14px] font-medium text-lp-ink-muted hover:text-lp-ink">
+                Cancel
+              </Link>
+            )}
+            {currentStep < 3 ? (
+              <Button type="submit" className="group h-11 whitespace-nowrap px-5 font-semibold">
+                Continue
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                disabled={errors.agreeToTerms || init}
+                className="h-11 whitespace-nowrap px-5 font-semibold"
+              >
+                Create company account
+              </Button>
+            )}
+          </div>
+        </form>
+
+        <p className="mt-6 text-center text-[14px] text-lp-ink-muted lg:hidden">
+          Already have an account?{" "}
+          <Link to="/login" className="lp-link">
+            Sign in
+          </Link>
+        </p>
+      </AuthShell>
     </>
   );
 };

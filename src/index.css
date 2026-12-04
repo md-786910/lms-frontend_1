@@ -2,6 +2,7 @@
 @import "./styles/leanport.css";
 @import "./styles/friendly.css";
 @import "./styles/enterprise.css";
+@import "./styles/marketing.css";
 
 @tailwind base;
 @tailwind components;

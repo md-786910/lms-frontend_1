@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -9,21 +9,21 @@ import { ToastContainer } from "react-toastify";
 
 import Login from "./pages/Login";
 
-import AdminLayout from "./components/layout/AdminLayout";
-import EmployeeLayout from "./components/layout/EmployeeLayout";
+const AdminLayout = lazy(() => import("./components/layout/AdminLayout"));
+const EmployeeLayout = lazy(() => import("./components/layout/EmployeeLayout"));
 import CompanyLayout from "./components/layout/CompanyLayout";
 
-import AdminDashboard from "./pages/admin/Dashboard";
-import AdminEmployees from "./pages/admin/Employees";
-import AdminSalary from "./pages/admin/Salary";
-import AdminLeave from "./pages/admin/Leave";
-import AdminTiming from "./pages/admin/Timing";
-import AdminSettings from "./pages/admin/Settings";
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminEmployees = lazy(() => import("./pages/admin/Employees"));
+const AdminSalary = lazy(() => import("./pages/admin/Salary"));
+const AdminLeave = lazy(() => import("./pages/admin/Leave"));
+const AdminTiming = lazy(() => import("./pages/admin/Timing"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 
-import EmployeeDashboard from "./pages/employee/Dashboard";
-import EmployeeLeave from "./pages/employee/Leave";
-import EmployeeTimeLogs from "./pages/employee/TimeLogs";
-import EmployeeSalary from "./pages/employee/Salary";
+const EmployeeDashboard = lazy(() => import("./pages/employee/Dashboard"));
+const EmployeeLeave = lazy(() => import("./pages/employee/Leave"));
+const EmployeeTimeLogs = lazy(() => import("./pages/employee/TimeLogs"));
+const EmployeeSalary = lazy(() => import("./pages/employee/Salary"));
 
 import CompanyGetStarted from "./pages/company-listing/GetStarted";
 import {
@@ -41,32 +41,40 @@ import {
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
-import Company from "./components/settings/Company";
-import SettingLayout from "./components/layout/SettingLayout";
-import Prefix from "./components/settings/Prefix";
-import Currency from "./components/settings/Currency";
-import Departments from "./components/settings/Departments";
-import Designations from "./components/settings/Designations";
-import Leave from "./components/settings/Leave";
-import Templates from "./components/settings/Templates";
-import Documents from "./components/settings/Documents";
+const Company = lazy(() => import("./components/settings/Company"));
+const SettingLayout = lazy(() => import("./components/layout/SettingLayout"));
+const Prefix = lazy(() => import("./components/settings/Prefix"));
+const Currency = lazy(() => import("./components/settings/Currency"));
+const Departments = lazy(() => import("./components/settings/Departments"));
+const Designations = lazy(() => import("./components/settings/Designations"));
+const Leave = lazy(() => import("./components/settings/Leave"));
+const Templates = lazy(() => import("./components/settings/Templates"));
+const Documents = lazy(() => import("./components/settings/Documents"));
 
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPasswordPage from "./pages/ResetPassword";
 import SetNewPassword from "./pages/SetNewPassword";
-import EmployeeHistory from "./pages/admin/EmployeeHistory";
-import EmployeProfileLayout from "./components/layout/EmployeProfileLayout";
-import BasicInfo from "./pages/employee/profile/BasicInfo";
-import Address from "./pages/employee/profile/Address";
-import Document from "./pages/employee/profile/Document";
-import PersonanInfo from "./pages/employee/profile/PersonanInfo";
-import Salary from "./pages/employee/Salary";
-import SalaryInfo from "./pages/employee/profile/SalaryInfo";
-import User from "./pages/admin/User";
+const EmployeeHistory = lazy(() => import("./pages/admin/EmployeeHistory"));
+const EmployeProfileLayout = lazy(() => import("./components/layout/EmployeProfileLayout"));
+const BasicInfo = lazy(() => import("./pages/employee/profile/BasicInfo"));
+const Address = lazy(() => import("./pages/employee/profile/Address"));
+const Document = lazy(() => import("./pages/employee/profile/Document"));
+const PersonanInfo = lazy(() => import("./pages/employee/profile/PersonanInfo"));
+const Salary = lazy(() => import("./pages/employee/Salary"));
+const SalaryInfo = lazy(() => import("./pages/employee/profile/SalaryInfo"));
+const User = lazy(() => import("./pages/admin/User"));
 import { SocketProvider } from "./contexts/SocketContext";
 import ScrollToTop from "./components/navigation/ScrollToTop";
-import EmployeeResetPassword from "./pages/employee/ResetPassword";
+const EmployeeResetPassword = lazy(() => import("./pages/employee/ResetPassword"));
 import LandingPage from "./components/landing/LandingPage";
+
+// Admin / employee screens are code-split so public pages (landing, login,
+// signup) load fast; they're fetched on first visit to a protected route.
+const RouteFallback = () => (
+  <div className="flex min-h-screen items-center justify-center bg-lp-canvas" role="status" aria-label="Loading">
+    <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-lp-primary border-t-transparent" />
+  </div>
+);
 
 const App = () => {
   useEffect(() => {
@@ -114,7 +122,12 @@ const App = () => {
         <SocketProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <Suspense fallback={<RouteFallback />}>
             <Routes>
+              {/* Company signup — full-screen auth layout (outside the marketing header/footer) */}
+              <Route path="/company/get-started" element={<CompanyGetStarted />} />
+              <Route path="/signup" element={<Navigate to="/company/get-started" replace />} />
+
               {/* Company Website Routes */}
               <Route path="/company" element={<CompanyLayout />}>
                 <Route index element={<LandingPage />} />
@@ -128,7 +141,6 @@ const App = () => {
                 <Route path="terms-conditions" element={<CompanyTermsConditions />} />
                 <Route path="cookie-policy" element={<CompanyCookiePolicy />} />
                 <Route path="why-us" element={<CompanyWhyUs />} />
-                <Route path="get-started" element={<CompanyGetStarted />} />
               </Route>
 
               {/* Auth Routes */}
@@ -219,6 +231,7 @@ const App = () => {
                 </Route>
               </Route>
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </SocketProvider>
       </AuthProvider>

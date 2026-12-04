@@ -30,6 +30,9 @@ import { useSocketContext } from "../../contexts/SocketContext";
 import { toast } from "sonner";
 import { showNotification } from "../../utils/customToast";
 import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+
+dayjs.extend(relativeTime);
 import { companyAPI } from "../../api/companyApi";
 
 const AdminLayout = () => {
