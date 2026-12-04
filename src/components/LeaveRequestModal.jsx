@@ -874,20 +874,20 @@ const LeaveRequestModal = ({
                       </div>
 
                       <div className="space-y-3">
-                        <div className="grid grid-cols-3 gap-2">
-                        <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
+                        <div className="lp-tone--green flex items-center justify-between gap-2 rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5 sm:block sm:text-center lg:flex lg:text-left">
                           <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">
                             {isExtraWorkLeave ? "Available balance" : "Cycle available balance"}
                           </span>
-                          <span className={`mt-1 block text-[15px] font-semibold tabular-nums ${availableBalanceClass}`}>{formattedAvailableBalance}</span>
+                          <span className={`block text-[15px] font-semibold tabular-nums sm:mt-1 lg:mt-0 ${availableBalanceClass}`}>{formattedAvailableBalance}</span>
                         </div>
-                        <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                        <div className="lp-tone--blue flex items-center justify-between gap-2 rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5 sm:block sm:text-center lg:flex lg:text-left">
                           <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">Working days selected</span>
-                          <span className="mt-1 block text-[15px] font-semibold tabular-nums text-lp-ink">{dayCount || 0}</span>
+                          <span className="block text-[15px] font-semibold tabular-nums text-lp-ink sm:mt-1 lg:mt-0">{dayCount || 0}</span>
                         </div>
-                        <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                        <div className="lp-tone--orange flex items-center justify-between gap-2 rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5 sm:block sm:text-center lg:flex lg:text-left">
                           <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">Remaining after request</span>
-                          <span className={`mt-1 block text-[15px] font-semibold tabular-nums ${remainingAfterClass}`}>
+                          <span className={`block text-[15px] font-semibold tabular-nums sm:mt-1 lg:mt-0 ${remainingAfterClass}`}>
                             {formattedRemainingAfterRequest}
                           </span>
                         </div>

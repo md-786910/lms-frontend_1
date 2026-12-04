@@ -237,12 +237,12 @@ const User = () => {
                 <p className="text-xs text-lp-ink-subtle break-all">{dept.email}</p>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 items-center">
-              <div className="flex items-center gap-2 rounded-lg bg-lp-canvas py-1 pl-2.5 pr-1">
-                <KeyRound className="h-3.5 w-3.5 text-lp-ink-subtle" />
-                <Label className="text-[13px] font-medium text-lp-ink-subtle">Password</Label>
+            <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto">
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg bg-lp-canvas py-1 pl-2.5 pr-1 sm:flex-initial">
+                <KeyRound className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle" />
+                <Label className="hidden text-[13px] font-medium text-lp-ink-subtle sm:inline">Password</Label>
                 <Input
-                  className="h-8 w-36 rounded-md text-[13px]"
+                  className="h-8 w-full min-w-0 rounded-md text-[13px] sm:w-36"
                   placeholder="password"
                   type={`${viewPassword ? "text" : "password"}`}
                   name="password"

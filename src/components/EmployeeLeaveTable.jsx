@@ -232,7 +232,7 @@ const EmployeeLeaveTable = () => {
                 <TableRow className={headTint}>
                   <TableHead
                     rowSpan={2}
-                    className={`min-w-[160px] w-[160px] sticky left-0 z-30 align-middle px-4 pl-4 text-xs font-semibold normal-case tracking-normal text-lp-ink-muted border-r border-lp-border ${headTint}`}
+                    className={`min-w-[140px] w-[140px] sm:min-w-[160px] sm:w-[160px] md:sticky md:left-0 z-30 align-middle px-4 pl-4 text-xs font-semibold normal-case tracking-normal text-lp-ink-muted border-r border-lp-border ${headTint}`}
                   >
                     Employee name
                   </TableHead>
@@ -248,14 +248,14 @@ const EmployeeLeaveTable = () => {
 
                   <TableHead
                     rowSpan={2}
-                    className={`align-middle sticky right-[90px] z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-success border-l border-lp-border bg-lp-success-soft`}
+                    className={`align-middle md:sticky md:right-[90px] z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-success border-l border-lp-border bg-lp-success-soft`}
                   >
                     Total leave
                   </TableHead>
 
                   <TableHead
                     rowSpan={2}
-                    className={`align-middle sticky right-0 z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-danger bg-lp-danger-soft`}
+                    className={`align-middle md:sticky md:right-0 z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-danger bg-lp-danger-soft`}
                   >
                     Total deduction
                   </TableHead>
@@ -297,7 +297,7 @@ const EmployeeLeaveTable = () => {
                           key={employee.employee_id || index}
                           className="group hover:bg-lp-canvas"
                         >
-                          <TableCell className="h-11 py-0 px-4 pl-4 min-w-[160px] w-[160px] text-sm font-semibold capitalize text-lp-ink sticky left-0 bg-lp-surface group-hover:bg-lp-canvas z-20 border-r border-lp-border">
+                          <TableCell className="h-11 py-0 px-4 pl-4 min-w-[140px] w-[140px] sm:min-w-[160px] sm:w-[160px] text-sm font-semibold capitalize text-lp-ink md:sticky md:left-0 bg-lp-surface group-hover:bg-lp-canvas z-20 border-r border-lp-border">
                             {String(employee.name ?? "").toLowerCase()}
                           </TableCell>
                           {columnsToShow.map((month, monthIndex) => {
@@ -322,12 +322,12 @@ const EmployeeLeaveTable = () => {
                             );
                           })}
                           <TableCell
-                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas sticky right-[90px] z-20 border-l border-lp-border ${totalClass}`}
+                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas md:sticky md:right-[90px] z-20 border-l border-lp-border ${totalClass}`}
                           >
                             {totalValue}
                           </TableCell>
                           <TableCell
-                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas sticky right-0 z-20 ${totalDeduction > 0 ? "text-lp-danger" : "text-lp-ink-subtle"}`}
+                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas md:sticky md:right-0 z-20 ${totalDeduction > 0 ? "text-lp-danger" : "text-lp-ink-subtle"}`}
                           >
                             {totalDeduction}
                           </TableCell>

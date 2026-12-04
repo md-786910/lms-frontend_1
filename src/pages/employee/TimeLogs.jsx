@@ -228,8 +228,8 @@ const TimeLogs = () => {
                 <Button
                   onClick={handleClockOut}
                   disabled={!clockedIn || isLoading}
-                  variant="outline"
-                  className="flex-1 h-10 px-4 text-[15px] font-semibold rounded-xl border-transparent bg-lp-danger text-white hover:bg-lp-danger-hover hover:text-white"
+                  variant="destructive"
+                  className="flex-1 h-10 px-4 text-[15px] font-semibold rounded-xl"
                 >
                   <Square className="h-4 w-4 mr-2" />
                   {isLoading && clockedIn === true

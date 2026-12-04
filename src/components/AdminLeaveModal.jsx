@@ -791,17 +791,17 @@ const AdminLeaveModal = ({ onClose, onSuccess }) => {
                         if (isExtraWorkLeave) {
                           return (
                             <div className="grid grid-cols-3 gap-2">
-                              <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                                <span className="block text-xs font-medium text-[var(--t-ink)]">Earned</span>
-                                <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{selectedEmployeeData?.extra_work_leave_balance?.total_earned ?? 0}</span>
+                              <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                                <span className="block text-[11px] font-medium text-[var(--t-ink)]">Earned</span>
+                                <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{selectedEmployeeData?.extra_work_leave_balance?.total_earned ?? 0}</span>
                               </div>
-                              <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                                <span className="block text-xs font-medium text-[var(--t-ink)]">Used</span>
-                                <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{selectedEmployeeData?.extra_work_leave_balance?.total_used ?? 0}</span>
+                              <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                                <span className="block text-[11px] font-medium text-[var(--t-ink)]">Used</span>
+                                <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{selectedEmployeeData?.extra_work_leave_balance?.total_used ?? 0}</span>
                               </div>
-                              <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                                <span className="block text-xs font-medium text-[var(--t-ink)]">Available</span>
-                                <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{extraWorkBalance}</span>
+                              <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                                <span className="block text-[11px] font-medium text-[var(--t-ink)]">Available</span>
+                                <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{extraWorkBalance}</span>
                               </div>
                             </div>
                           );
@@ -810,17 +810,17 @@ const AdminLeaveModal = ({ onClose, onSuccess }) => {
                         if (!policy) return null;
                         return (
                           <div className="grid grid-cols-3 gap-2">
-                            <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                              <span className="block text-xs font-medium text-[var(--t-ink)]">Total annual</span>
-                              <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{policy.leave_count ?? 0}</span>
+                            <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                              <span className="block text-[11px] font-medium text-[var(--t-ink)]">Annual</span>
+                              <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{policy.leave_count ?? 0}</span>
                             </div>
-                            <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                              <span className="block text-xs font-medium text-[var(--t-ink)]">Used to date</span>
-                              <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{policy.leave_used ?? 0}</span>
+                            <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                              <span className="block text-[11px] font-medium text-[var(--t-ink)]">Used</span>
+                              <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{policy.leave_used ?? 0}</span>
                             </div>
-                            <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
-                              <span className="block text-xs font-medium text-[var(--t-ink)]">Remaining</span>
-                              <span className="mt-1 block text-xl font-semibold tabular-nums text-lp-ink">{policy.leave_remaing ?? 0}</span>
+                            <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2 py-2.5 text-center">
+                              <span className="block text-[11px] font-medium text-[var(--t-ink)]">Left</span>
+                              <span className="mt-1 block text-lg font-semibold tabular-nums text-lp-ink">{policy.leave_remaing ?? 0}</span>
                             </div>
                           </div>
                         );
