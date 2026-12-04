@@ -20,6 +20,7 @@ import {
   Filter,
   Plane,
   Inbox,
+  PartyPopper,
 } from "lucide-react";
 import {
   Select,
@@ -33,7 +34,7 @@ import LeaveRequestModal from "@/components/LeaveRequestModal";
 import { employeeLeaveApi } from "../../api/employee/leaveApi";
 import ConfirmFn from "../../utility/confirmFn";
 import NoDataFound from "../../common/NoDataFound";
-import { formatLeaveDays } from "../../utility/utility";
+import { formatLeaveDays, formatDeductionMonths } from "../../utility/utility";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 
@@ -195,7 +196,7 @@ const EmployeeLeave = () => {
             label="Approved leave"
             value={
               <>
-                {leaveDash?.cycle_availed ?? leaveDash?.total_approved ?? leaveDash?.cycle_used ?? 0}
+                {leaveDash?.cycle_used ?? leaveDash?.cycle_availed ?? leaveDash?.total_approved ?? 0}
                 <span className="text-[13px] font-medium tracking-normal text-lp-ink-subtle"> days</span>
               </>
             }
@@ -279,7 +280,7 @@ const EmployeeLeave = () => {
           <div className="grid grid-cols-1 content-start gap-2 sm:grid-cols-3 md:grid-cols-1">
             {[
               { label: "Days allowed", value: formatLeaveDays(leaveDash?.cycle_total ?? 0), tone: "blue", icon: CalendarDays },
-              { label: "Days taken", value: formatLeaveDays(leaveDash?.cycle_availed ?? leaveDash?.cycle_used ?? 0), tone: "orange", icon: CheckCircle },
+              { label: "Days taken", value: formatLeaveDays(leaveDash?.cycle_used ?? leaveDash?.cycle_availed ?? 0), tone: "orange", icon: CheckCircle },
               { label: "Days deducted", value: formatLeaveDays(leaveDash?.cycle_deduction ?? 0), tone: "red", icon: XCircle },
             ].map((item) => (
               <div key={item.label} className={`lp-tone--${item.tone} flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2`}>
@@ -290,6 +291,16 @@ const EmployeeLeave = () => {
                 <span className="shrink-0 text-[15px] font-semibold tabular-nums text-lp-ink">{item.value}</span>
               </div>
             ))}
+            {(() => {
+              const currentCycle =
+                leaveDash?.cycle === "first"
+                  ? leaveDash?.first_cycle_leave_summary
+                  : leaveDash?.second_cycle_leave_summary;
+              const note = formatDeductionMonths(currentCycle?.deduction_months, currentCycle?.year);
+              return note ? (
+                <p className="px-1 text-[11px] leading-4 text-lp-danger sm:col-span-3 md:col-span-1">Deducted: {note}</p>
+              ) : null;
+            })()}
           </div>
 
           {/* Taken by leave type */}
@@ -310,7 +321,33 @@ const EmployeeLeave = () => {
                   </div>
                 );
               })}
+              {leaveDash?.floating_leave_summary && (() => {
+                const floating = leaveDash.floating_leave_summary;
+                return (
+                  <div className="flex items-center justify-between gap-3 px-3 py-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <IconTile tone="violet" icon={PartyPopper} size="sm" />
+                      <div className="min-w-0">
+                        <span className="block truncate text-[13px] font-medium text-lp-ink">{floating.leave_type}</span>
+                        <span className="block truncate text-[11px] text-lp-ink-subtle">
+                          {formatLeaveDays(floating.remaining)} of {formatLeaveDays(floating.total)} left this year
+                          {floating.pending ? ` · ${formatLeaveDays(floating.pending)} pending` : ""}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[13px] font-semibold tabular-nums text-lp-ink">
+                      {formatLeaveDays(floating.used)}
+                      <span className="font-normal text-lp-ink-subtle"> / {formatLeaveDays(floating.total)}</span>
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
+            {leaveDash?.floating_leave_summary && (
+              <p className="border-t border-lp-border px-3 py-2 text-[11px] leading-4 text-lp-ink-subtle">
+                Floating leave is for restricted holidays and is not deducted from your leave balance.
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -573,6 +610,7 @@ const EmployeeLeave = () => {
             onSuccess={() => handleRequestSuccess()}
             leaves={leaveDash?.leaves}
             extraWorkLeaveBalance={leaveDash?.extra_work_leave_balance}
+            floatingSummary={leaveDash?.floating_leave_summary}
             readOnly={readOnly || false}
             leaveRequestViewMode={leaveRequestViewMode}
           />

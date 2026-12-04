@@ -37,6 +37,7 @@ import {
   Plane,
   Info,
   Inbox,
+  PartyPopper,
 } from "lucide-react";
 import { leaveApi } from "../../api/leave/leave";
 import { leaveAPI } from "../../api/settingsApi/leaveApi";
@@ -61,6 +62,9 @@ import { useSocketContext } from "../../contexts/SocketContext";
 import { useToast } from "@/hooks/use-toast";
 import { PageHero, StatTile, SectionHeader, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
 import { TableSkeleton } from "../../components/LoadingSpinner";
+
+// Floating leave (restricted holidays) allowed per year; matches FLOATING_LEAVE_LIMIT in the backend.
+const FLOATING_LEAVE_DAYS_PER_YEAR = 2;
 
 const LEAVE_STATUS = {
   approved: "Approved",
@@ -356,6 +360,7 @@ const Leave = () => {
                       {policy.type}
                     </SelectItem>
                   ))}
+                  <SelectItem value="floating">Floating Leave</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -611,6 +616,17 @@ const Leave = () => {
               ) : (
                 <p className="rounded-xl bg-lp-canvas px-4 py-3 text-[13px] text-lp-ink-muted">No leave types set up yet — add them in Settings.</p>
               )}
+              {/* Floating leave: fixed yearly limit (FLOATING_LEAVE_LIMIT in the backend), not a Settings leave type */}
+              <div className="lp-tone--violet flex items-center gap-3 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5">
+                <IconTile tone="violet" icon={PartyPopper} size="sm" className="bg-lp-surface" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-medium text-lp-ink">Floating Leave</p>
+                  <p className="truncate text-[11px] text-lp-ink-subtle">Restricted holidays · not from leave balance</p>
+                </div>
+                <p className="shrink-0 text-[15px] font-semibold tabular-nums text-[var(--t-ink)]">
+                  {FLOATING_LEAVE_DAYS_PER_YEAR} days
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>

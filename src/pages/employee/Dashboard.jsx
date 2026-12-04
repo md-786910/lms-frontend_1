@@ -47,7 +47,7 @@ import dayjs from "dayjs";
 import NoDataFound from "../../common/NoDataFound";
 import { employeeLeaveApi } from "../../api/employee/leaveApi";
 import { proofOfWorkApi } from "../../api/proofOfWorkApi";
-import { formatLeaveDays } from "../../utility/utility";
+import { formatLeaveDays, formatDeductionMonths } from "../../utility/utility";
 
 const EmployeeDashboard = () => {
   const { updateDashboard } = useSocketContext();
@@ -197,7 +197,8 @@ const EmployeeDashboard = () => {
         const profile = profileRes.data?.data || {};
         const leaves = leaveRes.data?.data || {};
         const leavePolicyValue = leaves.yearly_total ?? 0;
-        const approvedLeaveValue = leaves.yearly_availed ?? leaves.yearly_used ?? 0;
+        // Deducted days are paid for (salary deduction), so they are not counted as leave used.
+        const approvedLeaveValue = leaves.yearly_used ?? leaves.yearly_availed ?? 0;
         const leaveDeductionValue = leaves.yearly_deduction ?? 0;
         const leaveBalanceValue = leaves.yearly_remaining ?? dashboard.leave_balance ?? 0;
         const leaveBalanceText = formatLeaveDays(leaveBalanceValue);
@@ -601,7 +602,7 @@ const EmployeeDashboard = () => {
               },
               {
                 label: "Leave used",
-                value: formatLeaveDays(summary?.availed ?? summary?.used ?? 0),
+                value: formatLeaveDays(summary?.used ?? summary?.availed ?? 0),
                 tone: "orange",
                 icon: Hourglass,
                 note: "Already taken",
@@ -611,7 +612,8 @@ const EmployeeDashboard = () => {
                 value: formatLeaveDays(summary?.deduction ?? 0),
                 tone: "red",
                 icon: CalendarX,
-                note: "Deducted in this cycle",
+                note: formatDeductionMonths(summary?.deduction_months, summary?.year) || "Deducted in this cycle",
+                detail: formatDeductionMonths(summary?.deduction_months, summary?.year),
               },
               {
                 label: "Extra work",
@@ -692,6 +694,9 @@ const EmployeeDashboard = () => {
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium text-lp-ink-muted">{item.label}</p>
                           <p className="truncate text-[15px] font-semibold leading-5 tabular-nums text-lp-ink">{item.value}</p>
+                          {item.detail && (
+                            <p className="text-[11px] font-medium leading-4 text-lp-danger">{item.detail}</p>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -1147,6 +1152,7 @@ const EmployeeDashboard = () => {
             onSuccess={() => handleRequestSuccess()}
             leaves={leaveDash?.leaves}
             extraWorkLeaveBalance={leaveDash?.extra_work_leave_balance}
+            floatingSummary={leaveDash?.floating_leave_summary}
             readOnly={readOnly || false}
             leaveRequestViewMode={leaveRequestViewMode}
           />

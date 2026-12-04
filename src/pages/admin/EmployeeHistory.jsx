@@ -39,7 +39,7 @@ import { StatTile, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
 import { employeeAPI } from "../../api/employeeApi";
 import { leaveApi as leaveHistoryApi } from "../../api/leave/leave";
 import { leaveApi as employeeLeaveApi } from "../../api/employeeLeave/employeeLeave";
-import { formatLeaveDays } from "../../utility/utility";
+import { formatLeaveDays, formatDeductionMonths } from "../../utility/utility";
 import { useToast } from "@/hooks/use-toast";
 
 // Sub-forms from Edit Employee
@@ -105,7 +105,7 @@ const getCycleSummaryFromLeaveInfo = (leaveInfo, cycle) => {
 
       acc.total += total;
       acc.availed += availed;
-      acc.used += availed;
+      acc.used += Math.max(0, availed - deduction); // deducted days are paid, not leave
       acc.deduction += deduction;
       acc.remaining +=
         explicitRemaining === null || explicitRemaining === undefined
@@ -166,6 +166,7 @@ const EmployeeHistory = () => {
   const [leaveSummaryMeta, setLeaveSummaryMeta] = useState({
     firstCycle: null,
     secondCycle: null,
+    floating: null,
   });
 
   // Refs for validation
@@ -250,6 +251,7 @@ const EmployeeHistory = () => {
           setLeaveSummaryMeta({
             firstCycle: res.first_cycle_leave_summary ?? null,
             secondCycle: res.second_cycle_leave_summary ?? null,
+            floating: res.floating_leave_summary ?? null,
           });
         }
       } catch (error) {
@@ -368,7 +370,7 @@ const EmployeeHistory = () => {
     () =>
       leaveRecords.filter((leave) =>
         [leave?.start_date, leave?.end_date].some(
-          (d) => d && dayjs(d).isValid() && dayjs(d).format("YYYY") === "2026"
+          (d) => d && dayjs(d).isValid() && dayjs(d).format("YYYY") === dayjs().format("YYYY")
         )
       ),
     [leaveRecords]
@@ -458,6 +460,8 @@ const EmployeeHistory = () => {
     const days = { approved: 0, pending: 0, rejected: 0 };
     let totalDays = 0;
     historyLeaveRecords.forEach((leave) => {
+      // Floating (restricted holiday) and extra-work leave are not policy leave.
+      if (leave?.request_type && leave.request_type !== "policy") return;
       const status = (leave?.status || "").toLowerCase();
       const leaveDays = Number(leave?.total_days || 0);
       if (days.hasOwnProperty(status)) days[status] += leaveDays;
@@ -608,13 +612,14 @@ const EmployeeHistory = () => {
                           tone="orange"
                           icon={CalendarClock}
                           label="Leave in cycle"
-                          value={formatLeaveDays(summary.availed ?? summary.used)}
+                          value={formatLeaveDays(summary.used ?? summary.availed)}
                         />
                         <StatTile
                           tone="red"
                           icon={CalendarX}
                           label="Deduction"
                           value={formatLeaveDays(summary.deduction ?? 0)}
+                          note={formatDeductionMonths(summary.deduction_months, summary.year) || undefined}
                         />
                         <StatTile
                           tone="green"
@@ -626,7 +631,7 @@ const EmployeeHistory = () => {
                     </div>
                   ))}
                 </div>
-                <LeaveInfoForm ref={leaveRef} leaveInfo={leaveInfo} setLeaveInfo={setLeaveInfo} />
+                <LeaveInfoForm ref={leaveRef} leaveInfo={leaveInfo} setLeaveInfo={setLeaveInfo} floatingSummary={leaveSummaryMeta.floating} />
               </div>
             </TabsContent>
 

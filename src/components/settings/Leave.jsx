@@ -10,6 +10,7 @@ import {
   Plus,
   Edit3,
   Trash2,
+  PartyPopper,
 } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
 import ConfirmFn from "../../utility/confirmFn";
@@ -17,6 +18,9 @@ import CustomeModel from "../../common/CustomeModel";
 import UpdateLeaveModel from "./departments/UpdateLeaveModel";
 import { useFormValidation } from "../../hooks/useFormValidation";
 import NoDataFound from "../../common/NoDataFound";
+
+// Floating leave (restricted holidays) allowed per year; matches FLOATING_LEAVE_LIMIT in the backend.
+const FLOATING_LEAVE_DAYS_PER_YEAR = 2;
 
 function Leave({ value }) {
   const [loader, setLoader] = useState(false);
@@ -199,6 +203,21 @@ function Leave({ value }) {
                 </div>
               </div>
             ))}
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-lp-surface px-4 py-2.5 hover:bg-lp-canvas">
+              <div className="flex min-w-0 items-center gap-3">
+                <IconTile tone="violet" icon={PartyPopper} size="sm" />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-lp-ink">Floating Leave</h4>
+                  <div className="mt-0.5 text-xs text-lp-ink-subtle">
+                    <span>Annual Days: {FLOATING_LEAVE_DAYS_PER_YEAR}</span>
+                    <span> · Restricted holidays · not deducted from leave balance</span>
+                  </div>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full bg-lp-sunken px-2.5 py-1 text-xs font-medium text-lp-ink-muted">
+                Fixed by policy
+              </span>
+            </div>
           </div>
           {leaveTypes?.length == 0 && (
             <FriendlyEmpty

@@ -42,6 +42,14 @@ import { employeeAPI } from "../api/employeeApi";
 import { useFormValidation } from "../hooks/useFormValidation";
 import holidayJsonData from "../data/holiday.json";
 
+// Fixed public holidays are non-working days: like weekends, they are never
+// counted as leave (the server rejects them too).
+const FIXED_HOLIDAY_DATES = new Set(
+  (holidayJsonData.holiday_data || []).flatMap((year) =>
+    (year.fixed_holidays || []).map((holiday) => holiday.date)
+  )
+);
+
 const FLOATING_LEAVE_VALUE = "floating_leave";
 const FLOATING_LEAVE_LABEL = "Floating Leave";
 const EXTRA_WORK_LEAVE_VALUE = "extra_work_leave";
@@ -309,6 +317,7 @@ const AdminLeaveModal = ({ onClose, onSuccess }) => {
           const dayOfWeek = currentDate.day();
 
           if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+          if (FIXED_HOLIDAY_DATES.has(currentDate.format("YYYY-MM-DD"))) continue;
 
           validDayCount += 1;
 

@@ -1,6 +1,6 @@
 import React, { forwardRef, useImperativeHandle } from "react";
 import { cn } from "@/lib/utils";
-import { CalendarCheck, Sun, Timer, Ban, Baby, Repeat, HeartHandshake, Stethoscope } from "lucide-react";
+import { CalendarCheck, Sun, Timer, Ban, Baby, Repeat, HeartHandshake, Stethoscope, PartyPopper } from "lucide-react";
 import { SectionHeader, FriendlyEmpty } from "@/components/kit";
 import { formatLeaveDays } from "../../utility/utility";
 
@@ -56,7 +56,7 @@ const leaveTypes = [
   },
 ];
 
-const LeaveInfoForm = forwardRef(({ leaveInfo }, ref) => {
+const LeaveInfoForm = forwardRef(({ leaveInfo, floatingSummary }, ref) => {
   useImperativeHandle(ref, () => ({
     validate: () => true,
   }));
@@ -114,6 +114,37 @@ const LeaveInfoForm = forwardRef(({ leaveInfo }, ref) => {
           </div>
         );
       })}
+
+      {floatingSummary && (
+        <div className="flex flex-col gap-4 px-4 py-2.5 sm:px-4 bg-lp-surface rounded-xl border border-lp-border hover:bg-lp-canvas transition-colors group sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="h-10 w-10 shrink-0 rounded-lg border border-lp-border flex items-center justify-center bg-lp-sunken text-lp-ink-muted">
+              <PartyPopper className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-sm font-semibold text-lp-ink">
+                {floatingSummary.leave_type || "Floating Leave"}
+              </div>
+              <div className="text-xs text-lp-ink-subtle">
+                Restricted holidays in {floatingSummary.year} · Used {formatLeaveDays(floatingSummary.used)}
+                {floatingSummary.pending ? ` · Pending ${formatLeaveDays(floatingSummary.pending)}` : ""}
+                {" "}· Left {formatLeaveDays(floatingSummary.remaining)}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center">
+            <div className="min-w-28 rounded-xl bg-lp-success-soft px-4 py-2 text-center">
+              <div className="text-xs font-semibold text-lp-success">
+                Total leave
+              </div>
+              <div className="mt-0.5 text-[15px] font-semibold tabular-nums text-lp-ink">
+                {formatLeaveDays(floatingSummary.total)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {leaveInfo?.length === 0 && (
         <FriendlyEmpty
