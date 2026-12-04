@@ -130,11 +130,11 @@ const Login = () => {
             Enterprise Grade Security
           </span>
           <h1 className="lp-auth__headline text-lp-ink">
-            Hello again 👋{" "}
-            <span className="text-[color:var(--t-strong)]">Good to see you.</span>
+            Welcome back.{" "}
+            <span className="text-[color:var(--t-strong)]">Sign in to continue.</span>
           </h1>
           <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
-            Sign in to apply for leave, check your attendance and see what your team is up to — all in one friendly place.
+            Sign in to apply for leave, check your attendance and see what your team is up to — all in one place.
           </p>
 
           <ul className="relative mt-6 flex flex-col gap-3">
@@ -175,7 +175,7 @@ const Login = () => {
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               Back to site
             </Button>
-            <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Welcome back 👋</h2>
+            <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Sign in to your account</h2>
             <p className="mt-1.5 text-sm text-lp-ink-muted">Please enter your details to sign in</p>
           </div>
 

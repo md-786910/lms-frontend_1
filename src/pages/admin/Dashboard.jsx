@@ -330,7 +330,7 @@ const AdminDashboard = () => {
         <PageHero
           tone="blue"
           icon={Sun}
-          title={<>{greeting}, Admin 👋</>}
+          title={<>{greeting}, Admin</>}
           subtitle="Here's what's happening in your organization today — who's away, what needs your approval and the latest activity."
           actions={
             <>

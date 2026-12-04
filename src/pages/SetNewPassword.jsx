@@ -87,7 +87,7 @@ const SetNewPassword = () => {
                 </div>
                 <div className="relative">
                     <h1 className="lp-auth__headline text-lp-ink">
-                        Welcome aboard 👋 <span className="text-[color:var(--t-strong)]">Let's activate your account.</span>
+                        Welcome aboard. <span className="text-[color:var(--t-strong)]">Let's activate your account.</span>
                     </h1>
                     <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
                         Choose a strong password to finish setting up your employee account.

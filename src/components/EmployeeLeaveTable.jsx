@@ -365,7 +365,7 @@ const EmployeeLeaveTable = () => {
             onClick={() => setShowModal(false)}
           />
           {/* Modal Content */}
-          <div className="relative w-full max-w-6xl max-h-[90vh] overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg mx-4 flex flex-col">
+          <div className="relative w-full max-w-6xl max-h-[90vh] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg mx-4 flex flex-col">
             {/* Header */}
             <div className="flex justify-between items-center gap-3 px-4 pt-4 pb-4 border-b border-lp-border">
               <h2 className="text-[15px] font-semibold text-lp-ink flex items-center gap-2">

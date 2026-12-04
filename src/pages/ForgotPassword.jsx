@@ -88,7 +88,7 @@ const ForgotPassword = () => {
             Premium HR Suite
           </span>
           <h1 className="lp-auth__headline text-lp-ink">
-            Locked out? <span className="text-[color:var(--t-strong)]">No problem 🔑</span>
+            Locked out? <span className="text-[color:var(--t-strong)]">No problem.</span>
           </h1>
           <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
             Don't worry, it happens to the best of us. We'll help you get back into your account safely and quickly.
@@ -137,7 +137,7 @@ const ForgotPassword = () => {
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               Back to login
             </Button>
-            <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Forgot password? 🤔</h2>
+            <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Forgot password?</h2>
             <p className="mt-1 text-sm text-lp-ink-muted">Enter your email and we'll send you a link to reset your password.</p>
           </div>
 

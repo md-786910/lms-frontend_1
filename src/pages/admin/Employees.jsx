@@ -889,7 +889,7 @@ const Employees = ({
       <ConfirmationModal open={showConfirmDelete} onClose={() => setShowConfirmDelete(false)} onConfirm={() => handleDeleteEmployee()} employee={employeeToDelete} />
       {showResendConfirm && resendTarget && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--lp-overlay)] p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[400px] overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg">
+          <div className="w-full max-w-[400px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
             <div className="flex items-center gap-3 px-4 pt-4">
               <Mail className="h-5 w-5 shrink-0 text-lp-primary-ink" />
               <h3 className="text-[15px] font-semibold text-lp-ink">Resend Invite</h3>

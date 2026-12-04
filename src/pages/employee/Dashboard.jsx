@@ -421,7 +421,7 @@ const EmployeeDashboard = () => {
         <PageHero
           tone="blue"
           icon={Sun}
-          title={<>{greeting}, {basicProfile?.first_name + " " + basicProfile?.last_name} 👋</>}
+          title={<>{greeting}, {basicProfile?.first_name + " " + basicProfile?.last_name}</>}
           subtitle="See how much leave you have left, who's away today and your latest updates — all in one place."
           actions={
             <>

@@ -1,6 +1,7 @@
 @import "react-day-picker/dist/style.css";
 @import "./styles/leanport.css";
 @import "./styles/friendly.css";
+@import "./styles/enterprise.css";
 
 @tailwind base;
 @tailwind components;

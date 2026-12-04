@@ -1,0 +1,249 @@
+/* ═══════════ LeanPort HR — enterprise layer ═══════════
+   Loaded after leanport.css and friendly.css. It turns the "colorful & friendly"
+   kit into a restrained enterprise look: neutral surfaces, one blue accent, and
+   colour kept for meaning only (success / warning / danger).
+   Pages keep their tone="..." props; this file decides what each tone looks like. */
+
+/* ── 0. Token tweaks: info + accent fold into the blue family ── */
+:root:not(.dark) {
+  --lp-info: #1d4ed8;
+  --lp-info-soft: #eff6ff;
+  --lp-accent: #0369a1;
+  --lp-accent-soft: #f0f9ff;
+  --lp-accent-ink: #075985;
+}
+
+/* ── 1. Tone palette ──────────────────────────────────────────
+   Decorative section tones → neutral surface + brand-blue accent.
+   Status tones (green / amber / orange / red) keep a calm semantic colour. */
+.lp-tone--blue,
+.lp-tone--violet,
+.lp-tone--teal,
+.lp-tone--sky,
+.lp-tone--pink,
+.lp-tone--slate {
+  --t-soft: #f8fafc;
+  --t-border: #e5e7eb;
+  --t-strong: #2563eb;
+  --t-ink: #475569;
+}
+.lp-tone--green  { --t-soft: #f0fdf4; --t-border: #dcfce7; --t-strong: #16a34a; --t-ink: #15803d; }
+.lp-tone--amber,
+.lp-tone--orange { --t-soft: #fffbeb; --t-border: #fdecc8; --t-strong: #d97706; --t-ink: #b45309; }
+.lp-tone--red    { --t-soft: #fef2f2; --t-border: #fee2e2; --t-strong: #dc2626; --t-ink: #b91c1c; }
+
+/* ── 2. Page header: flat, no card, no decoration ─────────────── */
+.lp-pagehero {
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  align-items: flex-end;
+}
+.lp-pagehero::before,
+.lp-pagehero::after { content: none; }
+.lp-pagehero__main { align-items: center; gap: 12px; }
+.lp-pagehero__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  color: var(--lp-ink-muted);
+  box-shadow: var(--lp-shadow-xs);
+}
+.lp-pagehero__icon svg { width: 18px; height: 18px; }
+.lp-pagehero__eyebrow {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lp-ink-subtle);
+}
+.lp-pagehero__title { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.015em; }
+.lp-pagehero__sub { font-size: 13px; line-height: 20px; color: var(--lp-ink-subtle); }
+@media (max-width: 640px) {
+  .lp-pagehero { padding: 0; }
+  .lp-pagehero__icon { display: none; }
+}
+
+/* ── 3. Stat card: white, bordered, label + icon on top, number below ── */
+.lp-stattile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label icon" "value icon" "note note";
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid var(--lp-border);
+  border-radius: var(--lp-radius-lg);
+  background: var(--lp-surface);
+  box-shadow: var(--lp-shadow-xs);
+}
+.lp-stattile::before,
+.lp-stattile::after { content: none; }
+.lp-stattile:hover { box-shadow: var(--lp-shadow-xs); }
+.lp-stattile.is-clickable:hover { border-color: var(--lp-border-strong); box-shadow: var(--lp-shadow-sm); }
+.lp-stattile__label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--lp-ink-muted); }
+.lp-stattile__value { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.02em; }
+.lp-stattile__note { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--lp-ink-subtle); }
+.lp-stattile__icon {
+  align-self: start;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--t-soft);
+  color: var(--t-strong);
+  border: 1px solid var(--t-border);
+}
+/* decorative tones: soft brand chip rather than grey */
+.lp-stattile.lp-tone--blue .lp-stattile__icon,
+.lp-stattile.lp-tone--violet .lp-stattile__icon,
+.lp-stattile.lp-tone--teal .lp-stattile__icon,
+.lp-stattile.lp-tone--sky .lp-stattile__icon,
+.lp-stattile.lp-tone--pink .lp-stattile__icon,
+.lp-stattile.lp-tone--slate .lp-stattile__icon {
+  background: var(--lp-primary-soft);
+  border-color: #dbeafe;
+  color: var(--lp-primary);
+}
+.lp-stattile__icon svg { width: 18px; height: 18px; }
+
+/* ── 4. Icon tiles: neutral everywhere; red keeps its meaning ── */
+.lp-icontile {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--lp-surface-sunken);
+  border: 1px solid var(--lp-border);
+  color: var(--lp-ink-muted);
+}
+.lp-icontile svg { width: 16px; height: 16px; }
+.lp-icontile--sm { width: 28px; height: 28px; border-radius: 7px; }
+.lp-icontile--sm svg { width: 14px; height: 14px; }
+.lp-icontile.lp-tone--red { background: var(--t-soft); border-color: var(--t-border); color: var(--t-strong); }
+
+/* ── 5. Card section header ── */
+.lp-sectionhead { padding: 14px 16px 12px; }
+.lp-sectionhead__main { gap: 10px; }
+.lp-sectionhead__title { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.005em; }
+.lp-sectionhead__sub { margin-top: 1px; font-size: 12px; line-height: 16px; color: var(--lp-ink-subtle); }
+
+/* ── 6. Hint strip: quiet info callout ── */
+.lp-hint { padding: 10px 12px; border-radius: var(--lp-radius-md); font-size: 13px; line-height: 19px; color: var(--lp-ink-muted); }
+
+/* ── 7. Empty state ── */
+.lp-friendlyempty { padding: 32px 16px; }
+.lp-friendlyempty__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-sunken);
+  color: var(--lp-ink-subtle);
+  box-shadow: none;
+}
+.lp-friendlyempty__title { font-size: 14px; font-weight: 600; }
+.lp-friendlyempty__desc { font-size: 13px; line-height: 19px; color: var(--lp-ink-subtle); }
+
+/* ── 8. Sidebar: flat icons, soft active state, neutral quick actions ── */
+.lp-sshell__side { --lp-sidebar: #ffffff; --lp-sidebar-hover: #f1f5f9; --lp-sidebar-muted: #475569; }
+.lp-sshell .lp-sidebar { padding: 0 12px 12px; gap: 16px; }
+.lp-sshell .lp-sidebar__brand {
+  align-items: center;
+  min-height: var(--lp-header-height);
+  margin: 0 -12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--lp-border);
+}
+.lp-sshell .lp-sidebar__brandtext b { font-size: 14px; line-height: 18px; }
+.lp-sshell .lp-sidebar__logo { width: 32px; height: 32px; border-radius: 8px; }
+.lp-sshell .lp-sidebar__nav ul { gap: 2px; }
+.lp-sshell .lp-navitem {
+  height: 36px;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--lp-ink-muted);
+}
+.lp-sshell .lp-navitem:hover { background: var(--lp-sidebar-hover); color: var(--lp-ink); }
+.lp-sshell .lp-navitem__icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lp-ink-subtle);
+}
+.lp-sshell .lp-navitem__icon svg { width: 18px; height: 18px; }
+.lp-sshell .lp-navitem:hover .lp-navitem__icon { color: var(--lp-ink-muted); }
+.lp-sshell .lp-navitem.is-active {
+  background: var(--lp-primary-soft);
+  color: var(--lp-primary-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
+.lp-sshell .lp-navitem.is-active svg,
+.lp-sshell .lp-navitem.is-active .lp-navitem__icon { background: transparent; color: var(--lp-primary); }
+.lp-sshell .lp-navitem.is-active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--lp-primary);
+}
+
+.lp-quick { gap: 2px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.lp-quick__title { margin: 0 0 4px; padding: 0 10px; font-size: 11px; color: var(--lp-ink-subtle); }
+.lp-quick__item,
+.lp-quick__item--green,
+.lp-quick__item--blue,
+.lp-quick__item--red,
+.lp-quick__item--violet {
+  height: 34px;
+  padding: 0 10px;
+  gap: 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lp-ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.lp-quick__item svg { color: var(--lp-ink-subtle); }
+.lp-quick__item:hover { filter: none; background: var(--lp-sidebar-hover); color: var(--lp-ink); }
+.lp-quick__item:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: -2px; }
+
+.lp-sshell .lp-sidebar__foot { gap: 8px; }
+.lp-sshell .lp-sidebar__foot .lp-avatar { background: var(--lp-primary-soft); color: var(--lp-primary-ink); }
+.lp-sshell .lp-sidebar__usertext b { font-size: 13px; }
+.lp-sidebar__signout { height: 36px; box-shadow: none; font-size: 13px; }
+
+/* ── 9. Top bar: breadcrumb trail + page name ── */
+.lp-sshell__head { gap: 12px; }
+.lp-sshell__head .lp-sshell__trail { font-size: 13px; color: var(--lp-ink-subtle); }
+.lp-sshell__head .lp-sshell__trail svg { width: 14px; height: 14px; color: var(--lp-border-strong); }
+.lp-sshell__head .lp-sshell__current { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0; }
+.lp-sshell__head .lp-topbar__user .lp-avatar { width: 32px; height: 32px; font-size: 12px; }
+.lp-sshell__head .lp-topbar__username { font-size: 13px; }
+.lp-sshell__divider { height: 28px; }
+.lp-sshell__content { padding: 24px 24px 40px; }
+@media (max-width: 1023px) { .lp-sshell__content { padding: 20px 20px 40px; } }
+@media (max-width: 640px) { .lp-sshell__content { padding: 16px 12px 32px; } }
+
+/* ── 10. Tables: quiet header row ── */
+.lp-friendly-th { height: 40px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--lp-ink-subtle); background: var(--lp-canvas); border-bottom: 1px solid var(--lp-border); }
+
+/* ── 11. Approve / reject buttons: outline style, fill on hover ── */
+.lp-actbtn.lp-actbtn--approve { background: var(--lp-surface); border-color: #bbe5c8; }
+.lp-actbtn.lp-actbtn--reject { background: var(--lp-surface); border-color: #f3c7c7; }
+
+/* ── 12. Auth screens: calm neutral art panel ── */
+.lp-auth__art { background: var(--lp-canvas) !important; }
+/* decorative circles on the auth art panel are no longer used */
+.lp-auth__art > .pointer-events-none.rounded-full { display: none; }

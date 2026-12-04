@@ -25,6 +25,7 @@ import {
   Settings,
   CalendarPlus,
   FileText,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { showNotification } from "../../utils/customToast";
@@ -253,7 +254,13 @@ const EmployeeLayout = () => {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <h1 className="lp-sshell__current">{currentPage}</h1>
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="lp-sshell__trail hidden sm:inline-flex">
+              {currentGroup}
+              <ChevronRight aria-hidden="true" />
+            </span>
+            <h1 className="lp-sshell__current">{currentPage}</h1>
+          </div>
 
           <div className="lp-topbar__spacer" />
 

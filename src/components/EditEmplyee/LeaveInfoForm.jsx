@@ -1,6 +1,6 @@
 import React, { forwardRef, useImperativeHandle } from "react";
 import { cn } from "@/lib/utils";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck, Sun, Timer, Ban, Baby, Repeat, HeartHandshake, Stethoscope } from "lucide-react";
 import { SectionHeader, FriendlyEmpty } from "@/components/kit";
 import { formatLeaveDays } from "../../utility/utility";
 
@@ -8,49 +8,49 @@ const leaveTypes = [
   {
     key: "casual",
     label: "Casual Leave",
-    icon: "🌤️",
+    icon: <Sun className="h-5 w-5" />,
     bg: "bg-lp-primary-soft",
     iconColor: "text-lp-primary-ink",
   },
   {
     key: "earned",
     label: "Earned Leave",
-    icon: "⏱️",
+    icon: <Timer className="h-5 w-5" />,
     bg: "bg-lp-success-soft",
     iconColor: "text-lp-success",
   },
   {
     key: "lop",
     label: "Leave Without Pay",
-    icon: "🚫",
+    icon: <Ban className="h-5 w-5" />,
     bg: "bg-lp-danger-soft",
     iconColor: "text-lp-danger",
   },
   {
     key: "paternity",
     label: "Paternity Leave",
-    icon: "👶",
+    icon: <Baby className="h-5 w-5" />,
     bg: "bg-lp-warning-soft",
     iconColor: "text-lp-warning",
   },
   {
     key: "sabbatical",
     label: "Sabbatical Leave",
-    icon: "🔁",
+    icon: <Repeat className="h-5 w-5" />,
     bg: "bg-lp-accent-soft",
     iconColor: "text-lp-accent-ink",
   },
   {
     key: "maternity",
     label: "Maternity Leave",
-    icon: "M",
+    icon: <HeartHandshake className="h-5 w-5" />,
     bg: "bg-lp-sunken",
     iconColor: "text-lp-ink-muted",
   },
   {
     key: "sick",
     label: "Sick Leave",
-    icon: "🩺",
+    icon: <Stethoscope className="h-5 w-5" />,
     bg: "bg-lp-info-soft",
     iconColor: "text-lp-info",
   },
@@ -80,7 +80,7 @@ const LeaveInfoForm = forwardRef(({ leaveInfo }, ref) => {
               t.key === normalizedLeaveType ||
               t.label.toLowerCase().includes(normalizedLeaveType)
           ) || leaveTypes[index % leaveTypes.length];
-        const { icon, bg, iconColor } = config;
+        const { icon } = config;
 
         return (
           <div
@@ -88,7 +88,7 @@ const LeaveInfoForm = forwardRef(({ leaveInfo }, ref) => {
             className="flex flex-col gap-4 px-4 py-2.5 sm:px-4 bg-lp-surface rounded-xl border border-lp-border hover:bg-lp-canvas transition-colors group sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className={cn("h-11 w-11 shrink-0 rounded-xl flex items-center justify-center text-[15px] font-semibold", bg, iconColor)}>
+              <div className={cn("h-10 w-10 shrink-0 rounded-lg border border-lp-border flex items-center justify-center bg-lp-sunken text-lp-ink-muted")}>
                 {icon}
               </div>
               <div className="min-w-0 space-y-0.5">

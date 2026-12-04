@@ -55,7 +55,7 @@ const TableHead = React.forwardRef(({ className, ...props }, ref) => (
   <th
     ref={ref}
     className={cn(
-      "lp-th h-10 whitespace-nowrap bg-lp-surface px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[.06em] text-lp-ink-subtle [&:has([role=checkbox])]:pr-0",
+      "lp-th h-10 whitespace-nowrap bg-lp-canvas px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[.06em] text-lp-ink-subtle [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -66,7 +66,7 @@ TableHead.displayName = "TableHead"
 const TableCell = React.forwardRef(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("h-14 px-4 py-2 align-middle text-lp-ink [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("h-12 px-4 py-2 align-middle text-lp-ink [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ))

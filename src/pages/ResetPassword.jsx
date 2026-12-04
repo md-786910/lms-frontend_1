@@ -91,7 +91,7 @@ const ResetPassword = () => {
                   </div>
                   <div className="space-y-2">
                     <p className="text-[13px] font-semibold text-[color:var(--t-ink)]">Password recovery</p>
-                    <h1 className="text-2xl leading-10 font-semibold tracking-[-0.02em] text-lp-ink">Almost there 🎉 <span className="text-[color:var(--t-strong)]">Pick a fresh, strong password.</span></h1>
+                    <h1 className="text-2xl leading-10 font-semibold tracking-[-0.02em] text-lp-ink">Almost there. <span className="text-[color:var(--t-strong)]">Pick a fresh, strong password.</span></h1>
                     <p className="max-w-sm text-[15px] leading-6 text-lp-ink-muted">Finish this quick step to keep your employee account protected and continue where you left off.</p>
                   </div>
                   <div className="space-y-3 text-sm text-lp-ink">
@@ -209,7 +209,7 @@ const ResetPassword = () => {
                 </form>
 
                 <div className="lp-tone--amber mt-4 rounded-xl border border-[color:var(--t-border)] bg-[color:var(--t-soft)] px-4 py-3">
-                  <p className="text-[13px] font-semibold text-[color:var(--t-ink)]">💡 Password tips</p>
+                  <p className="text-[13px] font-semibold text-[color:var(--t-ink)]">Password tips</p>
                   <ul className="mt-2 list-inside list-disc space-y-1 text-[13px] text-lp-ink-muted">
                     <li>Use a phrase with letters, numbers, and symbols.</li>
                     <li>Avoid reusing work or personal passwords.</li>

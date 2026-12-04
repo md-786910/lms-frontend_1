@@ -608,7 +608,7 @@ const Leave = () => {
         open={showCreateLeaveModal}
         onOpenChange={setShowCreateLeaveModal}
       >
-        <DialogContent className="p-0 max-w-4xl max-h-[95vh] overflow-y-auto rounded-3xl border border-lp-border shadow-lg">
+        <DialogContent className="p-0 max-w-4xl max-h-[95vh] overflow-y-auto rounded-xl border border-lp-border shadow-lg">
           <AdminLeaveModal
             onClose={() => setShowCreateLeaveModal(false)}
             onSuccess={() => {
@@ -624,7 +624,7 @@ const Leave = () => {
         open={showLeavePolicyModal}
         onOpenChange={(open) => setShowLeavePolicyModal(open)}
       >
-        <DialogContent className="max-w-[720px] max-h-[90vh] overflow-y-auto rounded-3xl border border-lp-border shadow-lg p-0 gap-0">
+        <DialogContent className="max-w-[720px] max-h-[90vh] overflow-y-auto rounded-xl border border-lp-border shadow-lg p-0 gap-0">
           <div className="px-4 pt-4">
             <DialogHeader>
               <DialogTitle className="text-[15px] font-semibold text-lp-ink">Company Leave Policy</DialogTitle>
