@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import NoDataFound from "../../common/NoDataFound";
 import ConfirmFn from "../../utility/confirmFn";
-import { Edit3, Eye, Plus, Trash2, Users } from "lucide-react";
+import { Edit3, Eye, Plus, Trash2, Users, UserPlus, UserCog, KeyRound } from "lucide-react";
+import { PageHero, SectionHeader, FriendlyEmpty } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { authAPI } from "../../api/authapi/authAPI";
@@ -110,65 +111,56 @@ const User = () => {
   }, []);
 
   return (
-    <div className="space-y-6 mb-7">
-      <Card className="border border-slate-200 shadow-lg rounded-md bg-slate-900 text-white">
-        <CardContent className="p-5 md:p-7">
-          <div className="grid grid-cols-12 items-center gap-4">
-            <div className="col-span-12 md:col-span-8 space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold font-graphik text-[#FFFFFF]">
-                  User Management
-                </h1>
-              </div>
-              <p className="text-[#FFFFFF] font-medium text-sm font-graphik">
-                Manage users to your HR system
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="space-y-4 pb-4">
+      <PageHero
+        tone="pink"
+        icon={UserCog}
+        title="User management"
+        subtitle="Give teammates access to your HR system and manage their logins in one place."
+      />
 
-      <div className="p-6 bg-[#FFFFFF] border border-slate-200 rounded-lg shadow-md">
-        <div className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">
-          <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-            <Users className="h-5 w-5" />
-          </span>
-          <span>
-            User Management
-          </span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
+      {/* Add user form */}
+      <div className="min-w-0 overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-xs">
+        <SectionHeader
+          tone="pink"
+          icon={UserPlus}
+          title="Add a new user"
+          subtitle="Create a login for a teammate."
+          className="border-b border-lp-border"
+        />
+        <div className="grid grid-cols-1 gap-4 px-4 pt-4 sm:grid-cols-2 xl:grid-cols-1">
           <div>
-            <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">First name *</Label>
+            <Label className="mb-1.5 block text-[13px] font-semibold text-lp-ink">First name *</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
-              placeholder="first name"
+              className="w-full"
+              placeholder="e.g. Priya"
               name="first name"
               value={user.first_name}
               onChange={(e) => setUser({ ...user, first_name: e.target.value })}
             />
             {errors.first_name && (
-              <p className="text-red-500 text-sm">{errors.first_name}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.first_name}</p>
             )}
           </div>
           <div>
-            <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">Last name</Label>
+            <Label className="mb-1.5 block text-[13px] font-semibold text-lp-ink">Last name</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
-              placeholder="first name"
+              className="w-full"
+              placeholder="e.g. Sharma"
               name="last name"
               value={user.last_name}
               onChange={(e) => setUser({ ...user, last_name: e.target.value })}
             />
             {errors.last_name && (
-              <p className="text-red-500 text-sm">{errors.last_name}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.last_name}</p>
             )}
           </div>{" "}
           <div>
-            <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">Phone number</Label>
+            <Label className="mb-1.5 block text-[13px] font-semibold text-lp-ink">Phone number</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
-              placeholder="first name"
+              className="w-full"
+              placeholder="e.g. 98765 43210"
               name="phone number"
               value={user.phone_number}
               onChange={(e) =>
@@ -176,63 +168,80 @@ const User = () => {
               }
             />
             {errors.phone_number && (
-              <p className="text-red-500 text-sm">{errors.phone_number}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.phone_number}</p>
             )}
           </div>
           <div>
-            <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">Email *</Label>
+            <Label className="mb-1.5 block text-[13px] font-semibold text-lp-ink">Email *</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
-              placeholder="Email"
+              className="w-full"
+              placeholder="name@company.com"
               name="email"
               value={user.email}
               onChange={(e) => setUser({ ...user, email: e.target.value })}
             />
             {errors.email && (
-              <p className="text-red-500 text-sm">{errors.email}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.email}</p>
             )}
           </div>
           <div>
-            <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5">Password *</Label>
+            <Label className="mb-1.5 block text-[13px] font-semibold text-lp-ink">Password *</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
-              placeholder="password"
+              className="w-full"
+              placeholder="Choose a password"
               name="password"
               value={user.password}
               onChange={(e) => setUser({ ...user, password: e.target.value })}
             />
             {errors.password && (
-              <p className="text-red-500 text-sm">{errors.password}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.password}</p>
             )}
           </div>{" "}
         </div>
+        <div className="mt-4 flex justify-end border-t border-lp-border bg-lp-canvas px-4 py-4">
         <Button
-          className="mt-4 border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-md shadow-slate-900/20 font-graphik"
+          className="h-10 w-full sm:w-auto"
           onClick={() => handleSubmit()}
         >
           <Plus className="h-4 w-4" />
-          {loader ? "saving data..." : "Add User"}
+          {loader ? "Saving..." : "Add user"}
         </Button>
+        </div>
       </div>
 
-      {/* Existing Departments */}
-      <div className="space-y-4">
+      {/* Existing users */}
+      <div className="min-w-0 overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-xs">
+      <SectionHeader
+        tone="pink"
+        icon={Users}
+        title="People with access"
+        subtitle="Everyone who can sign in to HR."
+        className="border-b border-lp-border"
+      />
+      <div className="divide-y divide-lp-border">
         {listUser?.map((dept) => (
           <div
             key={dept.id}
-            className="flex items-center justify-between p-4 border border-slate-200 bg-[#FFFFFF] rounded-lg"
+            className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-lp-canvas"
           >
-            <div>
-              <h4 className="font-medium text-slate-800 font-graphik">
-                {dept.first_name + " " + dept.last_name + ""}
-              </h4>
-              <p className="text-sm font-medium text-slate-800 font-graphik">{dept.email}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="lp-tone--pink flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--t-soft)] text-[13px] font-semibold uppercase text-[var(--t-ink)] ring-2 ring-[var(--t-border)]">
+                {dept.first_name?.[0]}
+                {dept.last_name?.[0]}
+              </span>
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-lp-ink">
+                  {dept.first_name + " " + dept.last_name + ""}
+                </h4>
+                <p className="text-xs text-lp-ink-subtle break-all">{dept.email}</p>
+              </div>
             </div>
-            <div className="flex space-x-2 items-center">
-              <div className="flex items-center">
-                <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mr-1">password</Label>
+            <div className="flex flex-wrap gap-2 items-center">
+              <div className="flex items-center gap-2 rounded-lg bg-lp-canvas py-1 pl-2.5 pr-1">
+                <KeyRound className="h-3.5 w-3.5 text-lp-ink-subtle" />
+                <Label className="text-[13px] font-medium text-lp-ink-subtle">Password</Label>
                 <Input
-                  className="h-8 border border-slate-200 mx-2 focus:border-slate-900 transition-all font-graphik"
+                  className="h-8 w-36 rounded-md text-[13px]"
                   placeholder="password"
                   type={`${viewPassword ? "text" : "password"}`}
                   name="password"
@@ -241,7 +250,7 @@ const User = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-slate-600"
+                  className="h-8 w-8 p-0 rounded-md text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink"
                   onClick={() => {
                     setViewPassword(!viewPassword);
                   }}
@@ -252,7 +261,7 @@ const User = () => {
               <Button
                 variant="ghost"
                 size="sm"
-                className="text-red-600"
+                className="h-8 w-8 p-0 rounded-md text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger"
                 onClick={() => {
                   ConfirmFn({
                     onDelete: async () => {
@@ -279,7 +288,16 @@ const User = () => {
         ))}
       </div>
 
-      {listUser?.length == 0 && <NoDataFound />}
+      {listUser?.length == 0 && (
+        <FriendlyEmpty
+          tone="pink"
+          icon={Users}
+          title="No users yet"
+          description="Add your first teammate using the form — they'll show up here."
+        />
+      )}
+      </div>
+      </div>
     </div>
   );
 };

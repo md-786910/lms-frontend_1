@@ -284,8 +284,8 @@ const EditEmployeeForm = ({
   };
 
   return (
-    <Card className="w-full  mx-auto min-h-[80vh] max-h-[80vh] flex flex-col">
-      <CardContent className="flex-1 overflow-y-auto px-6">
+    <Card className="mx-auto flex min-h-[80vh] max-h-[80vh] w-full flex-col overflow-hidden">
+      <CardContent className="flex-1 overflow-y-auto px-4 pb-4 sm:px-4">
         <Tabs
           value={activeTab}
           onValueChange={(val) => {
@@ -294,46 +294,46 @@ const EditEmployeeForm = ({
           }}
           className="w-full"
         >
-          <div className="sticky top-0 z-10 bg-white py-4">
-            <TabsList className="grid w-full grid-cols-6">
+          <div className="lp-tone--violet sticky top-0 z-10 -mx-4 mb-4 border-b border-lp-border bg-lp-canvas px-3 py-2.5 sm:-mx-4 sm:px-4">
+            <TabsList className="flex h-auto w-full justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent p-0">
               <TabsTrigger
                 value="basic"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <User className="h-4 w-4" />
                 <span className="hidden sm:inline">Basic Info</span>
               </TabsTrigger>
               <TabsTrigger
                 value="address"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <MapPin className="h-4 w-4" />
                 <span className="hidden sm:inline">Address</span>
               </TabsTrigger>
               <TabsTrigger
                 value="documents"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <FileText className="h-4 w-4" />
                 <span className="hidden sm:inline">Documents</span>
               </TabsTrigger>
               <TabsTrigger
                 value="personal"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <Heart className="h-4 w-4" />
                 <span className="hidden sm:inline">Personal</span>
               </TabsTrigger>
               <TabsTrigger
                 value="salary"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <IndianRupee className="h-4 w-4" />
                 <span className="hidden sm:inline">Salary</span>
               </TabsTrigger>
               <TabsTrigger
                 value="leave"
-                className="flex items-center space-x-2"
+                className="h-10 shrink-0 gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
               >
                 <Calendar className="h-4 w-4" />
                 <span className="hidden sm:inline">Leave</span>
@@ -341,7 +341,7 @@ const EditEmployeeForm = ({
             </TabsList>
           </div>
 
-          <TabsContent value="basic">
+          <TabsContent value="basic" className="mt-0">
             <BasicInfoForm
               key={activeTab} //Prop to Force Re-render with Updated data
               ref={basicInfoRef}
@@ -352,7 +352,7 @@ const EditEmployeeForm = ({
             />
           </TabsContent>
 
-          <TabsContent value="address">
+          <TabsContent value="address" className="mt-0">
             <AddressForm
               key={activeTab} //Prop to Force Re-render with Updated data
               ref={addressInfoRef}
@@ -361,7 +361,7 @@ const EditEmployeeForm = ({
             />
           </TabsContent>
 
-          <TabsContent value="documents">
+          <TabsContent value="documents" className="mt-0">
             <DocumentsForm
               key={activeTab}
               ref={documentsRef}
@@ -373,7 +373,7 @@ const EditEmployeeForm = ({
             />
           </TabsContent>
 
-          <TabsContent value="personal">
+          <TabsContent value="personal" className="mt-0">
             <PersonalInfoForm
               key={activeTab} //Prop to Force Re-render with Updated data
               ref={personalRef}
@@ -382,7 +382,7 @@ const EditEmployeeForm = ({
             />
           </TabsContent>
 
-          <TabsContent value="salary">
+          <TabsContent value="salary" className="mt-0">
             <SalaryForm
               key={activeTab} //Prop to Force Re-render with Updated data
               ref={salaryRef}
@@ -391,7 +391,7 @@ const EditEmployeeForm = ({
             />
           </TabsContent>
 
-          <TabsContent value="leave">
+          <TabsContent value="leave" className="mt-0">
             <LeaveInfoForm
               key={activeTab} //Prop to Force Re-render with Updated data
               ref={leaveRef}
@@ -401,17 +401,17 @@ const EditEmployeeForm = ({
           </TabsContent>
         </Tabs>
       </CardContent>
-      <div className="flex justify-end space-x-4 py-4 mr-4">
-        <Button type="button" variant="outline" onClick={onClose}>
+      <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end sm:px-4">
+        <Button type="button" variant="outline" className="h-10 bg-lp-surface" onClick={onClose}>
           Cancel
         </Button>
         {activeTab !== "leave" && (
           <Button
             onClick={handleSave}
-            className="bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-10 min-w-[140px]"
             disabled={loader}
           >
-            {loader ? "Saving..." : "Save Changes"}
+            {loader ? "Saving..." : "Save changes"}
           </Button>
         )}
       </div>

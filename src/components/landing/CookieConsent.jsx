@@ -92,20 +92,20 @@ const CookieConsent = () => {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[120] px-4 pb-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20">
+      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg">
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="flex gap-4">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#222875] text-white sm:flex">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-lp-primary text-white sm:flex">
               <Cookie className="h-6 w-6" />
             </div>
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">Cookie preferences</h2>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+                  <h2 className="text-lg font-semibold text-lp-ink">Cookie preferences</h2>
+                  <p className="mt-2 max-w-3xl text-sm leading-6 text-lp-ink-muted">
                     We use essential browser storage for login/session behavior and core site operation.
                     Optional cookies or storage are used only if you accept them. Read the{" "}
-                    <Link to="/company/cookie-policy" className="font-bold text-[#222875] hover:underline">
+                    <Link to="/company/cookie-policy" className="font-medium text-lp-primary-ink hover:underline">
                       Cookie Policy
                     </Link>
                     .
@@ -114,7 +114,7 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => setIsVisible(false)}
-                  className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-lp-ink-subtle transition-colors hover:bg-lp-hover hover:text-lp-ink"
                   aria-label="Close cookie notice"
                 >
                   <X className="h-5 w-5" />
@@ -128,20 +128,20 @@ const CookieConsent = () => {
                       key={item.id}
                       type="button"
                       onClick={() => togglePreference(item.id)}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition hover:border-[#90D7F5]"
+                      className="flex items-center justify-between gap-4 rounded-lg border border-lp-border bg-lp-surface p-4 text-left transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
                     >
                       <span>
-                        <span className="block font-bold text-slate-950">{item.title}</span>
-                        <span className="mt-1 block text-sm leading-6 text-slate-600">{item.description}</span>
+                        <span className="block text-sm font-semibold text-lp-ink">{item.title}</span>
+                        <span className="mt-1 block text-[13px] leading-[18px] text-lp-ink-muted">{item.description}</span>
                       </span>
                       <span
-                        className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                          preferences[item.id] ? "bg-[#222875]" : "bg-slate-300"
+                        className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
+                          preferences[item.id] ? "bg-lp-primary" : "bg-lp-border-strong"
                         } ${item.required ? "opacity-70" : ""}`}
                       >
                         <span
-                          className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
-                            preferences[item.id] ? "left-6" : "left-1"
+                          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-all ${
+                            preferences[item.id] ? "left-[18px]" : "left-0.5"
                           }`}
                         />
                       </span>
@@ -158,14 +158,14 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => closeWithConsent("custom", preferences)}
-                  className="inline-flex items-center justify-center rounded-full bg-[#222875] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1a1f5c]"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-lp-primary px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
                 >
                   Save choices
                 </button>
                 <button
                   type="button"
                   onClick={() => closeWithConsent("rejected", defaultPreferences)}
-                  className="inline-flex items-center justify-center rounded-full border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#222875] hover:text-[#222875]"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-5 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
                 >
                   Reject optional
                 </button>
@@ -175,21 +175,21 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => closeWithConsent("accepted", { essential: true, preferences: true, analytics: true })}
-                  className="inline-flex items-center justify-center rounded-full bg-[#222875] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1a1f5c]"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-lp-primary px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
                 >
                   Accept all
                 </button>
                 <button
                   type="button"
                   onClick={() => closeWithConsent("rejected", defaultPreferences)}
-                  className="inline-flex items-center justify-center rounded-full border border-slate-300 px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#222875] hover:text-[#222875]"
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-5 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
                 >
                   Reject optional
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsManaging(true)}
-                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-[#222875] transition hover:bg-[#eefaff]"
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
                 >
                   <Settings2 className="h-4 w-4" />
                   Manage choices

@@ -35,48 +35,48 @@ const CompanyHeader = () => {
           description: "Automate leave requests and approvals with ease.",
           href: "/company/features#leave",
           icon: Calendar,
-          color: "text-blue-600",
-          bg: "bg-blue-50"
+          color: "text-lp-primary-ink",
+          bg: "bg-lp-primary-soft"
         },
         { 
           name: "Employee Directory", 
           description: "Centralized database for all your workforce info.",
           href: "/company/features#directory",
           icon: Users,
-          color: "text-indigo-600",
-          bg: "bg-indigo-50"
+          color: "text-lp-info",
+          bg: "bg-lp-info-soft"
         },
         { 
           name: "Attendance Tracking", 
           description: "Employee time-log UI for clock-in, clock-out, and monthly summaries.",
           href: "/company/features#analytics",
           icon: Clock,
-          color: "text-emerald-600",
-          bg: "bg-emerald-50"
+          color: "text-lp-success",
+          bg: "bg-lp-success-soft"
         },
         { 
           name: "Performance Analytics", 
           description: "Detailed insights into workforce productivity.",
           href: "/company/features#analytics",
           icon: BarChart3,
-          color: "text-amber-600",
-          bg: "bg-amber-50"
+          color: "text-lp-warning",
+          bg: "bg-lp-warning-soft"
         },
         { 
           name: "Policy Compliance", 
           description: "Ensure your company stays within legal bounds.",
           href: "/company/why-us",
           icon: ShieldCheck,
-          color: "text-rose-600",
-          bg: "bg-rose-50"
+          color: "text-lp-danger",
+          bg: "bg-lp-danger-soft"
         },
         { 
           name: "Smart Automation", 
           description: "Automated setup, leave balances, notifications, and monthly reports.",
           href: "/company/services",
           icon: Zap,
-          color: "text-purple-600",
-          bg: "bg-purple-50"
+          color: "text-lp-accent-ink",
+          bg: "bg-lp-accent-soft"
         },
       ]
     },
@@ -109,11 +109,11 @@ const CompanyHeader = () => {
   return (
     <header className="w-full relative z-[100]">
       {/* Top Header Row */}
-      <div className="bg-[#0f172a] text-slate-300 py-2.5 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
-        <div className="max-w-8xl mx-auto xl:mx-60 flex justify-between items-center text-sm font-medium">
+      <div className="bg-lp-sidebar text-lp-sidebar-muted py-2.5 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+        <div className="max-w-8xl mx-auto xl:mx-60 flex justify-between items-center text-[13px] font-medium">
           <div className="hidden lg:block">
-            <p className="text-slate-400 font-graphik">
-              <span className="text-[#90D7F5] font-semibold mr-2">New:</span> 
+            <p className="text-lp-sidebar-muted font-graphik">
+              <span className="text-lp-sidebar-accent font-semibold mr-2">New:</span> 
               Empowering your workforce with smart leave management solutions.
             </p>
           </div>
@@ -130,7 +130,7 @@ const CompanyHeader = () => {
                 </Link>
             </div>
             {!user && (
-                <Link to="/login" className="flex items-center space-x-1.5 text-white hover:text-[#90D7F5] transition-colors">
+                <Link to="/login" className="flex items-center space-x-1.5 text-lp-sidebar-ink hover:text-lp-sidebar-accent transition-colors">
                     <LogIn className="h-4 w-4" />
                     <span>Login</span>
                 </Link>
@@ -144,18 +144,18 @@ const CompanyHeader = () => {
         className={`w-full transition-all duration-300 border-b border-transparent
         ${
           isSticky
-            ? "fixed top-0 left-0 bg-white/80 backdrop-blur-xl shadow-sm border-slate-200 py-3"
-            : "bg-white py-5"
+            ? "fixed top-0 left-0 bg-lp-surface/90 backdrop-blur-xl shadow-xs border-lp-border py-3"
+            : "bg-lp-surface py-5"
         }`}
       >
         <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           {/* Logo */}
           <Link to="/company" className="flex items-center space-x-2 group shrink-0">
-            <div className="p-2 bg-[#222875] rounded-xl group-hover:scale-105 transition-transform">
+            <div className="p-2 bg-lp-primary rounded-md transition-colors group-hover:bg-lp-primary-hover">
                 <Building className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
             </div>
-            <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight font-graphik">
-                Leanport <span className="text-[#222875]">HR</span>
+            <span className="text-xl sm:text-2xl font-semibold text-lp-ink tracking-[-0.02em] font-graphik">
+                Leanport <span className="text-lp-primary">HR</span>
             </span>
           </Link>
 
@@ -167,8 +167,8 @@ const CompanyHeader = () => {
                   {item.submenu ? (
                     <div className="relative">
                         <button
-                        className={`flex items-center space-x-1 px-4 py-2 rounded-lg text-base font-semibold transition-all duration-200 font-graphik
-                            ${isActive(item.href) ? "text-[#222875]" : "text-slate-600 hover:text-[#222875] hover:bg-slate-50"}`}
+                        className={`flex items-center space-x-1 px-3 lg:px-4 h-10 rounded-md text-[15px] font-medium transition-colors font-graphik
+                            ${isActive(item.href) ? "text-lp-primary-ink bg-lp-primary-soft" : "text-lp-ink-muted hover:text-lp-ink hover:bg-lp-hover"}`}
                         >
                             <span>{item.name}</span>
                             <ChevronDown className="h-4 w-4 transition-transform group-hover/nav:rotate-180" />
@@ -176,23 +176,23 @@ const CompanyHeader = () => {
                         
                         {/* Mega Dropdown */}
                         <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 invisible group-hover/nav:visible opacity-0 group-hover/nav:opacity-100 transition-all duration-300 transform scale-95 group-hover/nav:scale-100 z-50">
-                            <div className="w-[940px] bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+                            <div className="w-[940px] bg-lp-surface rounded-lg shadow-md border border-lp-border overflow-hidden">
                                 <div className="p-6 grid grid-cols-3 gap-x-6 gap-y-4">
                                     {item.submenu.map((sub) => (
                                     <Link
                                         key={sub.name}
                                         to={sub.href}
-                                        className="flex items-start space-x-4 p-4 rounded-xl hover:bg-slate-50 transition-all duration-200 group/item border border-transparent hover:border-slate-100 hover:shadow-sm"
+                                        className="flex items-start space-x-4 p-4 rounded-md hover:bg-lp-hover transition-colors group/item"
                                     >
-                                        <div className={`p-3 rounded-lg ${sub.bg} ${sub.color} group-hover/item:scale-110 transition-transform shadow-sm`}>
+                                        <div className={`p-2.5 rounded-full ${sub.bg} ${sub.color} shrink-0`}>
                                             <sub.icon className="h-5 w-5" />
                                         </div>
                                         <div className="flex-1">
-                                            <div className="text-sm font-bold text-slate-900 mb-1 flex items-center justify-between">
+                                            <div className="text-sm font-semibold text-lp-ink mb-1 flex items-center justify-between">
                                                 <span className="font-graphik">{sub.name}</span>
-                                                <ArrowRight className="h-3 w-3 opacity-0 group-hover/item:opacity-100 -translate-x-2 group-hover/item:translate-x-0 transition-transform" />
+                                                <ArrowRight className="h-3 w-3 text-lp-primary-ink opacity-0 group-hover/item:opacity-100 -translate-x-2 group-hover/item:translate-x-0 transition-transform" />
                                             </div>
-                                            <p className="text-xs text-slate-500 leading-relaxed font-graphik">{sub.description}</p>
+                                            <p className="text-[13px] leading-[18px] text-lp-ink-muted font-graphik">{sub.description}</p>
                                         </div>
                                     </Link>
                                     ))}
@@ -203,10 +203,10 @@ const CompanyHeader = () => {
                   ) : (
                     <Link
                       to={item.href}
-                      className={`px-4 py-2 rounded-lg text-base font-semibold transition-all duration-200 font-graphik
+                      className={`inline-flex items-center px-3 lg:px-4 h-10 rounded-md text-[15px] font-medium transition-colors font-graphik
                         ${isActive(item.href)
-                            ? "text-[#222875] bg-slate-50"
-                            : "text-slate-600 hover:text-[#222875] hover:bg-slate-50"
+                            ? "text-lp-primary-ink bg-lp-primary-soft"
+                            : "text-lp-ink-muted hover:text-lp-ink hover:bg-lp-hover"
                         }`}
                     >
                       {item.name}
@@ -219,7 +219,7 @@ const CompanyHeader = () => {
             {/* CTA Button */}
             <Link
               to={user ? (user.role === "employee" ? "/employee/dashboard" : "/admin/dashboard") : "/company/get-started"}
-              className="px-6 py-2.5 bg-[#222875] text-white rounded-full font-bold text-base hover:bg-[#1a1f5c] hover:shadow-lg hover:shadow-indigo-200 transition-all duration-300 active:scale-95 whitespace-nowrap font-graphik"
+              className="inline-flex h-10 items-center px-5 bg-lp-primary text-white rounded-full font-medium text-sm shadow-[0_1px_2px_rgba(37,99,235,.25)] hover:bg-lp-primary-hover transition-colors whitespace-nowrap font-graphik"
             >
               {user ? "Dashboard" : "Get Started"}
             </Link>
@@ -227,7 +227,7 @@ const CompanyHeader = () => {
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 rounded-lg bg-slate-100 text-slate-900 transition-colors hover:bg-slate-200"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-md border border-lp-border bg-lp-surface text-lp-ink shadow-xs transition-colors hover:bg-lp-hover"
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -236,7 +236,7 @@ const CompanyHeader = () => {
 
         {/* Mobile Menu */}
         <div
-          className={`md:hidden absolute top-full left-0 w-full bg-white border-b border-slate-200 shadow-2xl transition-all duration-300 ease-in-out overflow-hidden z-50
+          className={`md:hidden absolute top-full left-0 w-full bg-lp-surface border-b border-lp-border shadow-md transition-all duration-300 ease-in-out overflow-hidden z-50
           ${menuOpen ? "max-h-[90vh] opacity-100" : "max-h-0 opacity-0"}`}
         >
           <div className="px-6 py-8 flex flex-col space-y-2 overflow-y-auto">
@@ -246,8 +246,8 @@ const CompanyHeader = () => {
                   <>
                     <button
                       onClick={() => setFeaturesOpen(!featuresOpen)}
-                      className={`flex items-center justify-between text-lg font-bold p-3 rounded-xl transition-all ${
-                        featuresOpen ? "bg-slate-50 text-[#222875]" : "text-slate-600"
+                      className={`flex items-center justify-between text-base font-medium p-3 rounded-md transition-colors ${
+                        featuresOpen ? "bg-lp-primary-soft text-lp-primary-ink" : "text-lp-ink-muted hover:bg-lp-hover"
                       }`}
                     >
                       <span className="font-graphik">{item.name}</span>
@@ -259,14 +259,14 @@ const CompanyHeader = () => {
                           <Link
                             key={sub.name}
                             to={sub.href}
-                            className="flex items-center space-x-4 p-4 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-colors border border-transparent hover:border-slate-100"
+                            className="flex items-center space-x-4 p-3 rounded-md hover:bg-lp-hover active:bg-lp-sunken transition-colors"
                           >
-                            <div className={`p-2.5 rounded-xl ${sub.bg} ${sub.color} shadow-sm`}>
+                            <div className={`p-2.5 rounded-full ${sub.bg} ${sub.color} shrink-0`}>
                               <sub.icon className="h-5 w-5" />
                             </div>
                             <div className="flex-1">
-                                <div className="text-sm font-bold text-slate-900 font-graphik">{sub.name}</div>
-                                <div className="text-xs text-slate-500 font-graphik line-clamp-1">{sub.description}</div>
+                                <div className="text-sm font-semibold text-lp-ink font-graphik">{sub.name}</div>
+                                <div className="text-xs text-lp-ink-subtle font-graphik line-clamp-1">{sub.description}</div>
                             </div>
                           </Link>
                         ))}
@@ -276,8 +276,8 @@ const CompanyHeader = () => {
                 ) : (
                   <Link
                     to={item.href}
-                    className={`text-lg font-bold p-3 rounded-xl transition-all ${
-                      isActive(item.href) ? "bg-slate-50 text-[#222875]" : "text-slate-600 hover:bg-slate-50"
+                    className={`text-base font-medium p-3 rounded-md transition-colors ${
+                      isActive(item.href) ? "bg-lp-primary-soft text-lp-primary-ink" : "text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink"
                     } font-graphik`}
                   >
                     {item.name}
@@ -285,10 +285,10 @@ const CompanyHeader = () => {
                 )}
               </div>
             ))}
-            <div className="pt-6 border-t border-slate-100 mt-6 pb-2">
+            <div className="pt-6 border-t border-lp-border mt-6 pb-2">
                 <Link
                 to={user ? (user.role === "employee" ? "/employee/dashboard" : "/admin/dashboard") : "/company/get-started"}
-                className="w-full inline-flex justify-center items-center px-6 py-4 bg-[#222875] text-white rounded-2xl font-bold text-lg shadow-xl shadow-indigo-100 active:scale-95 transition-all font-graphik"
+                className="w-full inline-flex justify-center items-center h-12 px-6 bg-lp-primary text-white rounded-full font-medium text-[15px] shadow-[0_1px_2px_rgba(37,99,235,.25)] hover:bg-lp-primary-hover transition-colors font-graphik"
                 >
                 {user ? "Go to Dashboard" : "Get Started Now"}
                 </Link>

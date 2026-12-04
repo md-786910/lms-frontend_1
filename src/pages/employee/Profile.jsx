@@ -15,12 +15,14 @@ import {
   CalendarDays,
   Phone,
   Mail,
+  UserRound,
 } from "lucide-react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { empProfileApi } from "../../api/employee/profile";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHero, IconTile } from "@/components/kit";
 
 const employeeProfileTab = [
   { id: "basic", label: "Basic Info", icon: User },
@@ -176,19 +178,19 @@ const Profile = ({ readOnly = false }) => {
       label: "Email address",
       value: contactValue(basicInfo?.email),
       icon: <Mail className="h-4 w-4" />,
-      accentBg: "bg-blue-100 text-blue-700",
+      accentBg: "lp-tone--teal",
     },
     {
       label: "Phone number",
       value: contactValue(basicInfo?.phone_number),
       icon: <Phone className="h-4 w-4" />,
-      accentBg: "bg-emerald-100 text-emerald-700",
+      accentBg: "lp-tone--green",
     },
     {
       label: "Location",
       value: locationLabel,
       icon: <MapPin className="h-4 w-4" />,
-      accentBg: "bg-violet-100 text-violet-700",
+      accentBg: "lp-tone--sky",
     },
   ];
 
@@ -196,97 +198,89 @@ const Profile = ({ readOnly = false }) => {
     {
       label: "Employee ID",
       value: basicInfo?.employee_no ?? (loading ? "Loading..." : "N/A"),
-      icon: <User className="h-5 w-5" />,
-      iconBg: "bg-sky-100 text-sky-700",
+      icon: <User className="h-[18px] w-[18px]" />,
+      iconBg: "lp-tone--teal",
     },
     {
       label: "Designation",
       value: designationTitle,
-      icon: <Briefcase className="h-5 w-5" />,
-      iconBg: "bg-emerald-100 text-emerald-700",
+      icon: <Briefcase className="h-[18px] w-[18px]" />,
+      iconBg: "lp-tone--violet",
     },
     {
       label: "Department",
       value: departmentName,
-      icon: <MapPin className="h-5 w-5" />,
-      iconBg: "bg-violet-100 text-violet-700",
+      icon: <MapPin className="h-[18px] w-[18px]" />,
+      iconBg: "lp-tone--sky",
     },
     {
       label: "Date of Joining",
       value: profileJoinedLabel,
-      icon: <Calendar className="h-5 w-5" />,
-      iconBg: "bg-amber-100 text-amber-700",
+      icon: <Calendar className="h-[18px] w-[18px]" />,
+      iconBg: "lp-tone--amber",
     },
   ];
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Header Card */}
-      <Card className="border border-slate-200 shadow-lg rounded-md bg-slate-900 text-white">
-        <CardContent className="p-5 md:p-7">
-          <div className="grid grid-cols-12 items-center gap-4">
-            <div className="col-span-12 md:col-span-8 space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold font-graphik text-[#FFFFFF]">{fullName}</h1>
-              </div>
-              <p className="text-[#FFFFFF] font-medium text-sm font-graphik">
-                {designationTitle} • {departmentName}
-              </p>
-              <p className="text-xs text-[#FFFFFF] font-graphik tracking-wider">{basicInfo?.employee_no || "Employee ID"}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="space-y-4 pb-8">
+      {/* Page header */}
+      <PageHero
+        tone="teal"
+        icon={UserRound}
+        title="My profile"
+        subtitle="Your personal details, documents and pay info in one place. Contact HR if anything needs updating."
+      />
 
-      {/* Main Tabs Card */}
-      <Card className="border border-slate-200 shadow-sm rounded-md overflow-hidden bg-white min-h-[600px]">
+      {/* Two-column profile: summary + section nav | routed section */}
+      <Card className="rounded-none border-0 bg-transparent shadow-none">
         <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-          <div className="grid gap-6 grid-cols-1 md:grid-cols-[320px,1fr] p-4 md:p-6">
-            {/* Left Sidebar - Profile Section */}
-            <div className="flex flex-col gap-6">
-              {/* Avatar Card */}
-              <div className="relative overflow-hidden rounded-md border border-slate-200 bg-white px-6 py-8 shadow-[0_25px_60px_rgba(15,23,42,0.08)] transition dark:border-slate-700/50 dark:bg-slate-900/40">
-                <div className="relative z-10 space-y-6">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+            {/* Left column - profile summary + section navigation */}
+            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--lp-header-height)+24px)]">
+              {/* Profile summary card */}
+              <div className="overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-xs">
+                <div className="lp-tone--teal h-16 bg-[linear-gradient(115deg,var(--t-soft)_0%,var(--t-border)_100%)]" />
+                <div className="-mt-12 space-y-4 p-4">
                   <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="relative flex h-20 w-20 md:h-24 md:w-24 items-center justify-center overflow-hidden rounded-2xl border border-white bg-slate-900 shadow-2xl">
+                    <div className="lp-tone--teal relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[var(--t-soft)] shadow-md ring-4 ring-lp-surface">
                       {basicInfo?.profile ? (
                         <img
                           src={basicInfo.profile}
                           alt={`${basicInfo.first_name} ${basicInfo.last_name}`}
-                          className="h-full w-full object-cover font-graphik"
+                          className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-3xl font-semibold tracking-tight text-white">
+                        <div className="flex h-full w-full items-center justify-center text-2xl font-semibold text-[var(--t-ink)]">
                           {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : profileInitials || <User className="h-6 w-6" />}
                         </div>
                       )}
                       {avatarUploading && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900 text-[#CBEFFF] backdrop-blur-sm">
-                          <Loader2 className="h-9 w-9 animate-spin" />
+                        <div className="absolute inset-0 flex flex-col items-center justify-center rounded-full bg-lp-ink/60 text-white">
+                          <Loader2 className="h-6 w-6 animate-spin" />
                         </div>
                       )}
                     </div>
-                    <div>
-                      <h2 className="text-2xl font-semibold font-graphik text-slate-900 dark:text-white">{fullName}</h2>
-                      <p className="text-xs font-semibold font-graphik text-slate-500 dark:text-slate-400">
+                    <div className="min-w-0">
+                      <h2 className="break-words text-[15px] font-semibold text-lp-ink">{fullName}</h2>
+                      <p className="mt-0.5 text-[13px] text-lp-ink-muted">
                         {designationTitle}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 font-graphik bg-slate-50 px-3 py-1 dark:border-slate-700/40 dark:bg-slate-800/40">
-                        <CalendarDays className="h-3.5 w-3.5 text-[#047857]" />
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <span className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full bg-lp-success-soft px-2.5 text-xs font-semibold tabular-nums text-lp-success">
+                        <CalendarDays className="h-3 w-3" />
                         Joined {profileJoinedLabel}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 font-graphik bg-slate-50 px-3 py-1 dark:border-slate-700/40 dark:bg-slate-800/40">
-                        <User className="h-3.5 w-3.5 text-[#047857]" />
+                      <span className="inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full bg-lp-sunken px-2.5 text-xs font-semibold tabular-nums text-lp-ink-muted">
+                        <User className="h-3 w-3" />
                         ID {basicInfo?.employee_no ?? "—"}
                       </span>
                     </div>
                   </div>
 
                   {!readOnly && (
-                    <div className="flex flex-col gap-2 text-sm">
-                      <label className="flex w-full md:w-auto cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 text-center font-semibold text-slate-600 transition hover:border-slate-300 dark:border-slate-700/40 dark:bg-slate-900/40 dark:text-slate-200 hover:bg-slate-500/10 ">
+                    <div className="flex flex-wrap gap-2 text-sm">
+                      <label className="inline-flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-lp-border bg-lp-surface px-3 text-[13px] font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover">
                         <Edit3 className="h-4 w-4" />
                         Update photo
                         <input
@@ -300,7 +294,7 @@ const Profile = ({ readOnly = false }) => {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="w-full justify-center"
+                          className="h-9 min-w-0 flex-1 justify-center"
                           onClick={() => setShowRemoveConfirm(true)}
                         >
                           Remove photo
@@ -309,51 +303,68 @@ const Profile = ({ readOnly = false }) => {
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* Contact Info Card */}
-              <div className="rounded-md border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,23,42,0.06)] transition font-graphik dark:border-slate-700/50 dark:bg-slate-900/40">
-                <div className="space-y-3">
+                {/* Contact meta */}
+                <div className="space-y-3 border-t border-lp-border bg-lp-canvas px-4 py-3">
                   {contactItems.map((item) => (
                     <div
                       key={item.label}
-                      className="flex items-center gap-3 rounded-2xl border border-slate-100 font-graphik bg-slate-50/70 px-4 py-3 dark:border-slate-700/40 dark:bg-slate-900/40"
+                      className="flex min-w-0 items-center gap-3"
                     >
-                      <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${item.accentBg} shadow-sm`}>
+                      <div className={`lp-icontile lp-icontile--sm ${item.accentBg}`}>
                         {item.icon}
                       </div>
-                      <div>
-                        <p className="text-[12px] font-graphik font-medium text-slate-500">{item.label}</p>
-                        <p className="text-sm font-semibold text-slate-900 font-graphik dark:text-white">{item.value}</p>
+                      <div className="min-w-0">
+                        <p className="text-xs text-lp-ink-subtle">{item.label}</p>
+                        <p className="break-all text-sm font-semibold text-lp-ink">{item.value}</p>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Right Content Area - Tabs and Content */}
-            <div className="flex flex-col gap-6">
-              {/* Tabs Navigation */}
-              <div className="rounded-md bg-white shadow-sm p-4">
-                <TabsList className="flex gap-3 bg-transparent p-0 w-full overflow-x-auto md:overflow-visible whitespace-nowrap md:whitespace-normal md:flex-wrap -mx-2 px-2">
+            </aside>
+
+            {/* Right column - work summary + routed section */}
+            <div className="flex min-w-0 flex-col gap-4">
+              {/* Work Stats Section */}
+              <section className="min-w-0">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  {workStats.map((stat) => (
+                    <div
+                      key={stat.label}
+                      className={`min-w-0 rounded-xl border border-[var(--t-border)] bg-[linear-gradient(115deg,var(--t-soft)_0%,var(--lp-surface)_75%)] px-3 py-2.5 ${stat.iconBg}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--t-soft)] text-[var(--t-strong)]">
+                          {stat.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-lp-ink-subtle">{stat.label}</p>
+                          <p className="truncate text-sm font-semibold text-lp-ink">{stat.value}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Tab Content Container */}
+              <div className="min-h-[240px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-xs">
+                {/* Section tabs */}
+                <TabsList className="lp-tone--teal flex h-auto w-full items-stretch justify-start gap-1 overflow-x-auto rounded-none border-b border-lp-border bg-transparent p-0 px-2 text-lp-ink-muted shadow-none [scrollbar-width:none]">
                   {employeeProfileTab.map((tab) => (
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className="flex-shrink-0 group inline-flex items-center gap-2 rounded-full border border-[#e2e8f0] bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-emerald-100 hover:bg-slate-50 font-graphik data-[state=active]:border-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                      className="relative -mb-px flex h-11 shrink-0 items-center gap-2 rounded-none border-b-2 border-transparent bg-transparent px-3 text-[13px] font-medium text-lp-ink-muted shadow-none hover:text-lp-ink data-[state=active]:border-[var(--t-strong)] data-[state=active]:bg-transparent data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-none"
                     >
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] group-data-[state=active]:border-transparent group-data-[state=active]:bg-[#e2e8f0] group-data-[state=active]:text-[#047857]">
-                        <tab.icon className="h-4 w-4" />
-                      </span>
+                      <tab.icon className="h-4 w-4" />
                       {tab.label}
                     </TabsTrigger>
                   ))}
                 </TabsList>
-              </div>
-
-              {/* Tab Content Container */}
-              <div className="min-h-[300px] md:min-h-[400px] rounded-md border border-slate-100 bg-slate-50/70 p-4 md:p-6 shadow-sm transition dark:border-slate-700/50 dark:bg-slate-900/40">
+                <div className="p-4">
                 <TabsContent value="basic" className="mt-0">
                   <Outlet context={{ basicInfo, loading }} />
                 </TabsContent>
@@ -373,54 +384,34 @@ const Profile = ({ readOnly = false }) => {
                 <TabsContent value="salary" className="mt-0">
                   <Outlet context={{ basicInfo, loading }} />
                 </TabsContent>
+                </div>
               </div>
             </div>
           </div>
         </Tabs>
       </Card>
 
-      {/* Work Stats Section */}
-      <section className="rounded-md border border-slate-200 bg-white px-6 py-4 shadow-[0_30px_70px_rgba(15,23,42,0.08)] transition dark:border-slate-700/50 dark:bg-slate-900/40">
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {workStats.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 shadow-sm transition hover:border-slate-200 dark:border-slate-700/40 dark:bg-slate-900/40"
-            >
-              <div className="flex items-center gap-3">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.iconBg}`}>
-                  {stat.icon}
-                </div>
-                <div>
-                  <p className="text-[10px] capitalize tracking-[0.4em] text-slate-400">{stat.label}</p>
-                  <p className="text-lg font-semibold text-slate-900 dark:text-white">{stat.value}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
       {/* Remove Avatar Confirmation Dialog */}
       {showRemoveConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-3">
           <div
-            className="absolute inset-0 bg-black/40 transition-opacity duration-200"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-200"
             onClick={() => setShowRemoveConfirm(false)}
           />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4 border border-slate-200">
-            <div className="flex items-center gap-3">
-              <Trash2 className="h-5 w-5 text-rose-500" />
-              <h3 className="text-lg font-semibold text-slate-900">
+          <div className="relative w-full max-w-[400px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
+            <div className="flex items-center gap-3 border-b border-lp-border px-4 pt-4 pb-4">
+              <IconTile tone="red" icon={Trash2} size="sm" />
+              <h3 className="text-[15px] font-semibold text-lp-ink">
                 Confirm removal
               </h3>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="px-4 py-3 text-sm text-lp-ink-muted">
               Are you sure you want to permanently delete your profile picture?
               This action cannot be undone.
             </p>
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => setShowRemoveConfirm(false)}
               >
                 Cancel
@@ -435,7 +426,7 @@ const Profile = ({ readOnly = false }) => {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Deleting...
                   </>
                 ) : (

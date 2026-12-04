@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import { KeySquare, Save, Eye, EyeOff } from "lucide-react";
 import axiosInstance from "../../api/axiosInstance";
@@ -87,22 +88,21 @@ function ResetPassword() {
 
     return (
         <>
-            <Card className="border-0 shadow-md mt-5 rounded-md">
-                <CardHeader>
-                    <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-                        <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                            <KeySquare className="h-5 w-5" />
-                        </span>
-                        <span>Reset Password</span>
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <Label htmlFor="password"  className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">New Password</Label>
+            <Card className="overflow-hidden shadow-xs">
+              <SectionHeader
+                className="border-b border-lp-border"
+                tone="slate"
+                icon={KeySquare}
+                title="Change your password"
+                subtitle="Pick a new password with at least 6 characters."
+              />
+                <CardContent className="space-y-4 p-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="password"  className="text-[13px] font-medium text-lp-ink">New Password</Label>
                             <div className="relative">
                                 <Input
-                                    className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                                    className="w-full pr-10"
                                     id="password"
                                     type={showPassword ? "text" : "password"}
                                     name="password"
@@ -113,7 +113,7 @@ function ResetPassword() {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xs text-lp-ink-subtle hover:text-lp-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lp-focus"
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
                                     {showPassword ? (
@@ -124,14 +124,14 @@ function ResetPassword() {
                                 </button>
                             </div>
                             {errors.password && (
-                                <p className="text-red-500 text-sm">{errors.password}</p>
+                                <p className="mt-1.5 text-xs text-lp-danger">{errors.password}</p>
                             )}
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="confirm_password" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Confirm Password</Label>
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="confirm_password" className="text-[13px] font-medium text-lp-ink">Confirm Password</Label>
                             <div className="relative">
                                 <Input
-                                    className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                                    className="w-full pr-10"
                                     id="confirm_password"
                                     type={showConfirmPassword ? "text" : "password"}
                                     name="confirm_password"
@@ -142,7 +142,7 @@ function ResetPassword() {
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xs text-lp-ink-subtle hover:text-lp-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-lp-focus"
                                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                                 >
                                     {showConfirmPassword ? (
@@ -153,19 +153,21 @@ function ResetPassword() {
                                 </button>
                             </div>
                             {errors.confirm_password && (
-                                <p className="text-red-500 text-sm">{errors.confirm_password}</p>
+                                <p className="mt-1.5 text-xs text-lp-danger">{errors.confirm_password}</p>
                             )}
                         </div>
                     </div>
+                </CardContent>
+                <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
                     <Button
                         onClick={handleSave}
                         disabled={loader}
-                        className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+                        className="w-full sm:w-auto"
                     >
-                        <Save className="h-4 w-4 mr-2" />
-                        {loader ? "Saving..." : "Save New Password"}
+                        <Save className="h-4 w-4" />
+                        {loader ? "Saving..." : "Save new password"}
                     </Button>
-                </CardContent>
+                </div>
             </Card>
         </>
     );

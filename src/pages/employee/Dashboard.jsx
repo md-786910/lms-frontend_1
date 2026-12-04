@@ -27,7 +27,19 @@ import {
   CalendarX,
   CheckCircle,
   FileCheck2,
+  Sun,
+  User,
+  Users,
+  Activity,
+  CalendarDays,
+  CalendarRange,
+  History,
+  PiggyBank,
+  Hourglass,
+  Inbox,
+  PartyPopper,
 } from "lucide-react";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import { EmpDashboardApi } from "../../api/employee/dashboard";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { authAPI } from "../../api/authapi/authAPI";
@@ -62,40 +74,40 @@ const EmployeeDashboard = () => {
   const [greeting, setGreeting] = useState("");
   const statToneMap = {
     amber: {
-      accent: "bg-amber-500",
-      chip: "bg-amber-50 text-amber-700",
-      dot: "bg-amber-500",
-      iconBg: "bg-amber-100 text-amber-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-warning-soft text-lp-warning",
+      dot: "bg-lp-warning",
+      iconBg: "bg-lp-warning-soft text-lp-warning",
     },
     blue: {
-      accent: "bg-blue-600",
-      chip: "bg-blue-50 text-blue-700",
-      dot: "bg-blue-500",
-      iconBg: "bg-blue-100 text-blue-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-primary-soft text-lp-primary-ink",
+      dot: "bg-lp-primary",
+      iconBg: "bg-lp-primary-soft text-lp-primary-ink",
     },
     violet: {
-      accent: "bg-violet-600",
-      chip: "bg-violet-50 text-violet-700",
-      dot: "bg-violet-500",
-      iconBg: "bg-violet-100 text-violet-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-info-soft text-lp-info",
+      dot: "bg-lp-info",
+      iconBg: "bg-lp-info-soft text-lp-info",
     },
     emerald: {
-      accent: "bg-emerald-600",
-      chip: "bg-emerald-50 text-emerald-700",
-      dot: "bg-emerald-500",
-      iconBg: "bg-emerald-100 text-emerald-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-success-soft text-lp-success",
+      dot: "bg-lp-success",
+      iconBg: "bg-lp-success-soft text-lp-success",
     },
     default: {
-      accent: "bg-slate-500",
-      chip: "bg-slate-100 text-slate-700",
-      dot: "bg-slate-500",
-      iconBg: "bg-slate-100 text-slate-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-sunken text-lp-ink-muted",
+      dot: "bg-lp-ink-subtle",
+      iconBg: "bg-lp-sunken text-lp-ink-muted",
     },
     rose: {
-      accent: "bg-rose-500",
-      chip: "bg-rose-50 text-rose-700",
-      dot: "bg-rose-500",
-      iconBg: "bg-rose-100 text-rose-700",
+      accent: "bg-transparent",
+      chip: "bg-lp-danger-soft text-lp-danger",
+      dot: "bg-lp-danger",
+      iconBg: "bg-lp-danger-soft text-lp-danger",
     },
   };
   const myLeaveData = [
@@ -309,7 +321,7 @@ const EmployeeDashboard = () => {
 
   if (loading) {
     return (
-      <div className="text-center py-10 text-slate-600 text-lg">
+      <div className="text-center py-8 text-sm text-lp-ink-muted">
         Loading dashboard...
       </div>
     );
@@ -350,7 +362,7 @@ const EmployeeDashboard = () => {
   const dashboardLeaveBalance = dashboardData?.leave_balance ?? 0;
   const formattedDashboardBalance = formatLeaveDays(dashboardLeaveBalance);
   const dashboardBalanceClass =
-    dashboardLeaveBalance < 0 ? "text-rose-200" : "text-emerald-200";
+    dashboardLeaveBalance < 0 ? "text-lp-danger" : "text-lp-success";
   const firstCycleLeaveSummary = leaveDash?.first_cycle_leave_summary ?? {
     cycle_name: leaveDash?.first_cycle_name || "First Cycle",
     cycle_label: leaveDash?.first_cycle_label || "Jan-Jun",
@@ -388,9 +400,9 @@ const EmployeeDashboard = () => {
     },
   ];
   const proofStatusStyles = {
-    pending: "bg-amber-50 text-amber-700 border-amber-100",
-    approved: "bg-emerald-50 text-emerald-700 border-emerald-100",
-    rejected: "bg-rose-50 text-rose-700 border-rose-100",
+    pending: "bg-lp-warning-soft text-lp-warning hover:bg-lp-warning-soft",
+    approved: "bg-lp-success-soft text-lp-success hover:bg-lp-success-soft",
+    rejected: "bg-lp-danger-soft text-lp-danger hover:bg-lp-danger-soft",
   };
   const proofTypeLabels = {
     remote: "Remote Work",
@@ -405,9 +417,46 @@ const EmployeeDashboard = () => {
   const recentProofOfWork = proofOfWorkRecords.slice(0, 5);
   return (
     <>
-      <div className="space-y-8">
+      <div className="space-y-4">
+        <PageHero
+          tone="blue"
+          icon={Sun}
+          title={<>{greeting}, {basicProfile?.first_name + " " + basicProfile?.last_name} 👋</>}
+          subtitle="See how much leave you have left, who's away today and your latest updates — all in one place."
+          actions={
+            <>
+                  <Button
+                    size="lg"
+                    className="h-10 rounded-md bg-lp-primary px-4 text-[13px] font-semibold text-white shadow-xs hover:bg-lp-primary-hover"
+                    onClick={() => {
+                      setReadOnly(false);
+                      setLeaveRequestViewMode({});
+                      setShowRequestModal(true);
+                    }}
+                  >
+                    Apply for leave
+                  </Button>
+                  <Button
+                    size="lg"
+                    className="h-10 rounded-md border border-lp-border bg-lp-surface px-4 text-[13px] font-medium text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover"
+                    onClick={() => setShowProofOfWorkModal(true)}
+                  >
+                    Apply for proof of work
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="h-10 rounded-md border border-lp-border bg-lp-surface px-4 text-[13px] font-medium text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover"
+                    onClick={() => setShowHolidayModal(true)}
+                  >
+                    View leave policy
+                  </Button>
+            </>
+          }
+        />
+
         {notifications?.filter((a) => !a.read)?.length > 0 && (
-          <div className="grid gap-3">
+          <div className="grid gap-2">
             {notifications
               ?.filter((a) => !a.read)
               ?.map((notification) => {
@@ -427,24 +476,24 @@ const EmployeeDashboard = () => {
 
                 const tonePalette = {
                   emerald: {
-                    indicator: "bg-emerald-500",
-                    icon: "bg-emerald-100 text-emerald-700",
-                    badge: "bg-emerald-50 text-emerald-700",
+                    indicator: "bg-lp-success",
+                    icon: "bg-lp-success-soft text-lp-success",
+                    badge: "bg-lp-success-soft text-lp-success",
                   },
                   rose: {
-                    indicator: "bg-rose-500",
-                    icon: "bg-rose-100 text-rose-700",
-                    badge: "bg-rose-50 text-rose-700",
+                    indicator: "bg-lp-danger",
+                    icon: "bg-lp-danger-soft text-lp-danger",
+                    badge: "bg-lp-danger-soft text-lp-danger",
                   },
                   indigo: {
-                    indicator: "bg-indigo-500",
-                    icon: "bg-indigo-100 text-indigo-700",
-                    badge: "bg-indigo-50 text-indigo-700",
+                    indicator: "bg-lp-info",
+                    icon: "bg-lp-info-soft text-lp-info",
+                    badge: "bg-lp-info-soft text-lp-info",
                   },
                   blue: {
-                    indicator: "bg-blue-500",
-                    icon: "bg-blue-100 text-blue-700",
-                    badge: "bg-blue-50 text-blue-700",
+                    indicator: "bg-lp-primary",
+                    icon: "bg-lp-primary-soft text-lp-primary-ink",
+                    badge: "bg-lp-primary-soft text-lp-primary-ink",
                   },
                 };
 
@@ -469,7 +518,7 @@ const EmployeeDashboard = () => {
                 return (
                   <div
                     key={notification.id}
-                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                    className="group relative overflow-hidden rounded-lg border border-lp-border bg-lp-surface shadow-xs transition-colors hover:bg-lp-hover cursor-pointer"
                     onClick={async () => {
                       const resp = await authAPI.readNotification(
                         notification.id
@@ -479,30 +528,30 @@ const EmployeeDashboard = () => {
                       }
                     }}
                   >
-                    <div className={`absolute inset-y-0 left-0 w-1 ${palette.indicator}`} />
-                    <div className="flex items-start gap-4 p-4">
+                    <div className={`absolute inset-y-0 left-0 w-[3px] ${palette.indicator}`} />
+                    <div className="flex items-start gap-3 px-4 py-4">
                       <div
-                        className={`flex-shrink-0 w-10 h-10 rounded-xl ${palette.icon} flex items-center justify-center shadow-md`}
+                        className={`flex-shrink-0 w-10 h-10 rounded-full ${palette.icon} flex items-center justify-center [&_svg]:h-[18px] [&_svg]:w-[18px]`}
                       >
                         {getIcon()}
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <p className="font-semibold text-slate-900 text-sm">
+                          <p className="font-semibold text-lp-ink text-sm">
                             {getTitle()}
                           </p>
                           <Badge
                             variant="secondary"
-                            className={`text-[11px] font-semibold ${palette.badge} border border-transparent`}
+                            className={`h-6 min-h-0 rounded-full border-0 px-2.5 py-0 ${palette.badge} text-xs font-medium`}
                           >
                             New
                           </Badge>
                         </div>
-                        <p className="text-sm text-slate-600 leading-relaxed mt-1">
+                        <p className="text-[13px] leading-[18px] text-lp-ink-muted mt-0.5">
                           {notification.message}
                         </p>
-                        <p className="text-xs text-slate-400 mt-2 flex items-center gap-1">
+                        <p className="text-xs text-lp-ink-subtle mt-1 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {dayjs(notification.createdAt).fromNow()}
                         </p>
@@ -511,7 +560,7 @@ const EmployeeDashboard = () => {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+                        className="h-8 w-8 rounded-md text-lp-ink-subtle hover:text-lp-ink hover:bg-lp-hover"
                         onClick={async (e) => {
                           e.stopPropagation();
                           const resp = await authAPI.readNotification(
@@ -531,179 +580,175 @@ const EmployeeDashboard = () => {
           </div>
         )}
 
-        <Card className="border border-slate-200 shadow-md rounded-md bg-slate-900 text-white overflow-hidden">
-          <CardContent className="p-5 md:p-7 relative">
-            <div className="grid grid-cols-12 items-center gap-4 relative z-10">
-              <div className="col-span-12 md:col-span-8 space-y-2">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-bold text-[#FFFFFF] tracking-tight font-monserrat">
-                    {greeting}, {basicProfile?.first_name + " " + basicProfile?.last_name}!
-                  </h1>
-                </div>
-                <p className="text-[#FFFFFF] opacity-90 font-medium text-sm max-w-2xl font-graphik">
-                  Stay on top of your leave balance, team updates, and recent activity with a dashboard built for daily flow.
-                </p>
-              </div>
-              <div className="col-span-12 md:col-span-4 flex md:justify-end">
-                <div className="flex items-center gap-3">
-                  <Button
-                    size="lg"
-                    className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                    onClick={() => {
-                      setReadOnly(false);
-                      setLeaveRequestViewMode({});
-                      setShowRequestModal(true);
-                    }}
-                  >
-                    Apply for Leave
-                  </Button>                  <Button
-                    size="lg"
-                    className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                    onClick={() => setShowProofOfWorkModal(true)}
-                  >
-                    Apply for Proof of Work
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                    onClick={() => setShowHolidayModal(true)}
-                  >
-                    View Leave Policy
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Leave cycle KPIs */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {cycleSummaries.map(({ cycle, cycle_name, summary }) => {
             const stats = [
               {
-                label: "Leave Policy",
-                value: formatLeaveDays(summary?.total ?? 0),
-                bg: "bg-slate-50",
-                border: "border-slate-200",
-                text: "text-slate-800",
-              },
-              {
-                label: "Leave Used",
-                value: formatLeaveDays(summary?.availed ?? summary?.used ?? 0),
-                bg: "bg-amber-50",
-                border: "border-amber-200",
-                text: "text-amber-700",
-              },
-              {
-                label: "Leave Balance",
+                label: "Leave balance",
                 value: formatLeaveDays(summary?.remaining ?? 0),
-                bg: "bg-emerald-50",
-                border: "border-emerald-200",
-                text: "text-emerald-700",
+                tone: "green",
+                icon: PiggyBank,
+                note: "Days you can still take",
+              },
+              {
+                label: "Leave policy",
+                value: formatLeaveDays(summary?.total ?? 0),
+                tone: "blue",
+                icon: Ribbon,
+                note: "Allowed in this cycle",
+              },
+              {
+                label: "Leave used",
+                value: formatLeaveDays(summary?.availed ?? summary?.used ?? 0),
+                tone: "orange",
+                icon: Hourglass,
+                note: "Already taken",
               },
               {
                 label: "Deduction",
                 value: formatLeaveDays(summary?.deduction ?? 0),
-                bg: "bg-rose-50",
-                border: "border-rose-200",
-                text: "text-rose-700",
+                tone: "red",
+                icon: CalendarX,
+                note: "Deducted in this cycle",
               },
               {
-                label: "Extra Work",
+                label: "Extra work",
                 value: formatLeaveDays(summary?.extra_work ?? 0),
-                bg: "bg-sky-50",
-                border: "border-sky-200",
-                text: "text-sky-700",
+                tone: "violet",
+                icon: Award,
+                note: "Earned from extra work",
               },
             ];
 
+            const totalDays = Number(summary?.total ?? 0);
+            const leftDays = Number(summary?.remaining ?? 0);
+            const leftPct = totalDays > 0 ? Math.max(0, Math.min(100, (leftDays / totalDays) * 100)) : 0;
+            const isCurrent = (new Date().getMonth() < 6) === (cycle === "first");
+            const [balance, ...details] = stats;
+
             return (
-              <div
+              <Card
                 key={cycle}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
+                className="overflow-hidden"
               >
                 {/* Header */}
-                <div className="flex flex-col gap-3 border-b border-slate-100 py-2 px-4 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="text-lg font-bold text-slate-900 font-graphik whitespace-nowrap">
-                    {cycle === "first" ? "First Cycle - Jan-Jun 2026" : "Second Cycle - Jul-Dec 2026"}
-                  </h2>
-                  <span className="inline-flex items-center rounded-lg bg-slate-100 p-1 text-[8px] font-semibold uppercase tracking-[0.2em] text-slate-600">
-                    Cycle Overview
-                  </span>
-                </div>
+                <SectionHeader
+                  tone="green"
+                  icon={CalendarRange}
+                  title={cycle === "first" ? "First cycle – Jan–Jun 2026" : "Second cycle – Jul–Dec 2026"}
+                  subtitle="Your leave for this half of the year"
+                  actions={
+                    isCurrent && (
+                      <span className="inline-flex h-6 w-fit items-center gap-1.5 rounded-full bg-lp-success-soft px-2.5 text-xs font-semibold whitespace-nowrap text-lp-success">
+                        <span className="h-1.5 w-1.5 rounded-full bg-lp-success" />
+                        Current cycle
+                      </span>
+                    )
+                  }
+                />
 
-                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-3 xl:grid-cols-5">
-                  {stats.map((item) => (
-                    <div
-                      key={item.label}
-                      className={`${item.bg} ${item.border} rounded-lg border py-1 px-2 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg`}
-                    >
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500">
-                        {item.label}
-                      </p>
-
-                      <h3 className={`mt-[2px] text-lg font-black ${item.text}`}>
-                        {item.value}
-                      </h3>
+                <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-stretch">
+                  {/* Ring: days left out of the cycle total */}
+                  <div className="lp-tone--green flex shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-5 py-3 sm:w-[168px]">
+                    <div className="relative h-[96px] w-[96px]">
+                      <svg viewBox="0 0 96 96" className="h-full w-full -rotate-90" role="img" aria-label={`${balance.value} left of ${formatLeaveDays(totalDays)}`}>
+                        <circle cx="48" cy="48" r="40" fill="none" stroke="var(--lp-surface)" strokeWidth="9" />
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r="40"
+                          fill="none"
+                          stroke="var(--t-strong)"
+                          strokeWidth="9"
+                          strokeLinecap="round"
+                          strokeDasharray={2 * Math.PI * 40}
+                          strokeDashoffset={2 * Math.PI * 40 * (1 - leftPct / 100)}
+                          className="transition-all duration-500"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="text-2xl font-semibold leading-7 tabular-nums text-lp-ink">{leftDays}</span>
+                        <span className="text-[11px] font-medium text-lp-ink-subtle">days left</span>
+                      </div>
                     </div>
-                  ))}
+                    <p className="text-xs font-medium text-[var(--t-ink)]">of {formatLeaveDays(totalDays)} this cycle</p>
+                  </div>
+
+                  {/* Numbers */}
+                  <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-2">
+                    {details.map((item) => (
+                      <div
+                        key={item.label}
+                        className={`lp-tone--${item.tone} flex min-w-0 items-center gap-2.5 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5`}
+                        title={item.note}
+                      >
+                        <IconTile tone={item.tone} icon={item.icon} size="sm" className="bg-lp-surface" />
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-lp-ink-muted">{item.label}</p>
+                          <p className="truncate text-[15px] font-semibold leading-5 tabular-nums text-lp-ink">{item.value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-4">
           {/* Calendar */}
-          <Card className="lg:col-span-2 rounded-md border border-slate-200 shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-              <CardTitle className="text-base font-semibold text-slate-900 flex items-center font-graphik gap-2">
-                <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <CalendarIcon className="h-5 w-5" />
-                </span>
-                Schedule & Team Leaves
-              </CardTitle>
-            </CardHeader>
+          <Card className="overflow-hidden">
+            <SectionHeader
+              className="border-b border-lp-border"
+              tone="sky"
+              icon={CalendarDays}
+              title="Schedule & team leave"
+              subtitle="Your calendar and who's out today"
+            />
             <CardContent className="p-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                <div className="p-6 border-b md:border-b-0 md:border-r border-slate-100">
-                  <div className="rounded-xl border border-slate-200 shadow-sm bg-slate-50">
+                <div className="border-b border-lp-border p-4 md:border-b-0 md:border-r">
+                  <div className="rounded-lg border border-lp-border bg-lp-surface">
                     <Calendar
                       mode="single"
                       selected={selectedDate}
                       onSelect={setSelectedDate}
                       required
-                      className="w-full m-0"
+                      className="w-full m-0 p-2"
                       classNames={{
                         months: "space-y-4",
                         month: "space-y-4",
                         table: "w-full border-collapse",
                         head_row:
-                          "grid grid-cols-7 text-xs text-slate-500 font-semibold",
+                          "grid grid-cols-7 text-xs text-lp-ink-subtle font-medium",
                         head_cell: "text-center py-1",
-                        row: "grid grid-cols-7 text-center",
-                        cell: "text-sm relative",
-                        day: "h-10 w-10 mx-auto flex items-center justify-center rounded-full font-semibold",
+                        row: "grid grid-cols-7 text-center mt-1",
+                        cell: "text-sm relative p-0",
+                        day: "h-9 w-full max-w-[36px] mx-auto flex items-center justify-center rounded-md text-sm font-normal tabular-nums text-lp-ink transition-colors hover:bg-lp-hover",
                         day_selected:
-                          "bg-slate-900 text-white shadow-lg shadow-slate-900/15",
+                          "bg-lp-primary-soft text-lp-primary-ink font-semibold hover:bg-lp-primary-soft",
                         day_today:
-                          "border border-slate-900/30 text-slate-900",
+                          "!bg-lp-primary !text-white font-semibold hover:!bg-lp-primary-hover",
                       }}
                       modifiers={{
                         hasLeave: leaveData.map((leave) => leave.date),
                       }}
                       modifiersStyles={{
                         hasLeave: {
-                          border: "2px solid rgba(59,130,246,0.35)",
-                          backgroundColor: "rgba(59,130,246,0.08)",
+                          border: "1.5px solid var(--lp-primary)",
+                          backgroundColor: "var(--lp-primary-soft)",
                         },
                       }}
                     />
                   </div>
                 </div>
-                <div className="p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-lg font-semibold text-slate-900">
+                <div className="space-y-4 p-4 sm:p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4 className="text-[15px] font-semibold text-lp-ink">
                         {selectedDate
                           ? format(selectedDate, "EEEE, dd MMMM")
                           : "Select a date"}
@@ -711,54 +756,53 @@ const EmployeeDashboard = () => {
                     </div>
                     <Badge
                       variant="outline"
-                      className="rounded-full border-slate-200 text-slate-700 font-graphik"
+                      className="h-6 shrink-0 rounded-full border-transparent bg-lp-info-soft px-2.5 py-0 text-xs font-semibold text-lp-info"
                     >
                       Calendar
                     </Badge>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
-                    <div className="p-4 border-b border-slate-100 flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4 text-primary" />
-                      <p className="text-sm font-semibold text-slate-900 font-graphik">
+                  <div className="rounded-lg border border-lp-border bg-lp-surface overflow-hidden">
+                    <div className="flex items-center gap-2 border-b border-lp-border bg-lp-canvas px-4 py-3">
+                      <IconTile tone="green" icon={Users} size="sm" />
+                      <p className="text-sm font-semibold text-lp-ink">
                         Team on leave today
                       </p>
                     </div>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-lp-border">
                       {leaveData?.length > 0 ? (
                         leaveData.map((leave) => (
                           <div
                             key={leave.id}
-                            className="p-4 flex items-center justify-between gap-3"
+                            className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-lp-canvas"
                           >
-                            <div>
-                              <p className="text-sm font-semibold text-slate-900 font-graphik">
+                            <div className="flex min-w-0 items-center gap-3">
+                            <IconTile tone="green" icon={User} size="sm" />
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-lp-ink">
                                 {leave.employeeName}
                               </p>
-                              <p className="text-xs text-slate-500 font-graphik">
+                              <p className="text-xs text-lp-ink-subtle">
                                 ID: {leave.employeeId}
                               </p>
                             </div>
+                            </div>
                             <Badge
-                              className="rounded-full text-xs font-semibold font-graphik border-slate-200"
+                              className="h-6 shrink-0 gap-1.5 rounded-full border-transparent bg-lp-success-soft px-2.5 py-0 text-xs font-semibold text-lp-success"
                               variant="outline"
                             >
+                              <span className="h-1.5 w-1.5 rounded-full bg-current" />
                               {leave.type}
                             </Badge>
                           </div>
                         ))
                       ) : (
-                        <div className="p-6 flex flex-col items-center text-center gap-2">
-                          <div className="h-10 w-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-                            <CalendarX className="h-5 w-5" />
-                          </div>
-                          <p className="text-sm font-semibold text-slate-900 font-graphik">
-                            Clear schedule
-                          </p>
-                          <p className="text-xs text-slate-500 font-graphik">
-                            No one is on leave today.
-                          </p>
-                        </div>
+                        <FriendlyEmpty
+                          tone="sky"
+                          icon={CalendarX}
+                          title="Clear schedule"
+                          description="No one is on leave today."
+                        />
                       )}
                     </div>
                   </div>
@@ -767,108 +811,29 @@ const EmployeeDashboard = () => {
             </CardContent>
           </Card>
 
-          {/* Recent Activities */}
-          <Card className="border border-slate-200 rounded-md shadow-sm">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-              <CardTitle className="text-base font-semibold text-slate-900 flex items-center font-graphik gap-2">
-                <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <BellRing className="h-5 w-5" />
-                </span>
-                Recent Activities
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-5">
-              {recentActivities.map((activity, index) => (
-                <div key={index} className="flex gap-4">
-                  <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shadow-sm">
-                      <AlertCircle className="h-5 w-5 text-primary" />
-                    </div>
-                    {index !== recentActivities.length - 1 && (
-                      <div className="absolute left-1/2 top-10 -ml-px h-8 w-[2px] bg-slate-100" />
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold text-slate-900 font-graphik">
-                      {activity.message}
-                    </p>
-                    <p className="text-xs text-slate-500 font-graphik">
-                      {dayjs(activity.createdAt).fromNow()}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          {/* Extra Work Sidebar Category */}
-          <Card className="border border-slate-200 rounded-md shadow-sm">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-              <CardTitle className="text-base font-semibold text-slate-900 flex items-center font-graphik gap-2">
-                <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <Award className="h-5 w-5" />
-                </span>
-                Extra Work
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              {proofOfWorkRecords.length > 0 ? (
-                proofOfWorkRecords.map((submission) => (
-                  <div
-                    key={submission.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-slate-900 font-graphik">
-                        {submission.title}
-                      </p>
-                      <Badge
-                        className={`capitalize text-xs font-semibold ${proofStatusStyles[submission.status] || proofStatusStyles.pending}`}
-                      >
-                        {submission.status}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-2 font-graphik">
-                      {proofTypeLabels[submission.work_type] || submission.work_type} • {workingHoursLabels[submission.working_hours] || submission.working_hours || "Full Day"}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1 font-graphik">
-                      {dayjs(submission.work_date).format("D MMM YYYY")}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <NoDataFound />
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
         {/* Monthly Leave Tables */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="relative overflow-hidden rounded-md border border-slate-200 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-[1px] bg-amber-500" />
-            <CardHeader className="py-3">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold font-graphik text-slate-900">
-                <Award className="h-5 w-5 text-amber-600" />
-                <span>
-                  My leaves for Month - {format(new Date(), "MMMM yyyy")}
-                </span>
-              </CardTitle>
-              <p className="text-sm text-slate-500">Current month snapshot</p>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full border-t border-slate-100">
-                  <thead className="bg-slate-50 text-left">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Card className="overflow-hidden">
+            <div className="hidden" />
+            <SectionHeader
+              tone="green"
+              icon={CalendarRange}
+              title={<>My leave – {format(new Date(), "MMMM yyyy")}</>}
+              subtitle="Your leave this month"
+            />
+            <CardContent className="p-0">
+              <div className="overflow-x-auto border-t border-lp-border">
+                <table className="w-full min-w-[420px] border-collapse text-[13px]">
+                  <thead className="bg-lp-canvas text-left">
                     <tr>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 font-graphik">
+                      <th className="lp-friendly-th pl-4 border-b border-lp-border text-left">
                         Name
                       </th>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 text-right font-graphik">
-                        Total Deduction
+                      <th className="lp-friendly-th border-b border-lp-border text-right">
+                        Total deduction
                       </th>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 text-right font-graphik">
-                        Total Leave (Days)
+                      <th className="lp-friendly-th pr-4 border-b border-lp-border text-right">
+                        Total leave (days)
                       </th>
                     </tr>
                   </thead>
@@ -886,18 +851,18 @@ const EmployeeDashboard = () => {
                         ) => (
                           <tr
                             key={index}
-                            className="border-t border-slate-100 hover:bg-slate-50/70 font-graphik"
+                            className="border-b border-lp-border last:border-0 transition-colors hover:bg-lp-canvas"
                           >
-                            <td className="py-3 px-4 text-sm text-slate-900 font-graphik">
+                            <td className="px-4 py-2.5 pl-4 text-sm font-semibold text-lp-ink align-middle">
                               {emp.employee_name ||
                                 `${emp.first_name || ""} ${emp.last_name || ""
                                   }`.trim() ||
                                 "N/A"}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-lp-danger align-middle">
                               {leave_deduction ?? 0}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 pr-4 text-right font-semibold tabular-nums text-lp-success align-middle">
                               {leave_availed ?? total_leave ?? 0}
                             </td>
                           </tr>
@@ -905,11 +870,13 @@ const EmployeeDashboard = () => {
                       )
                     ) : (
                       <tr>
-                        <td
-                          colSpan="3"
-                          className="py-6 text-center text-slate-500 text-sm font-graphik"
-                        >
-                          No leave data available for this month
+                        <td colSpan="3">
+                          <FriendlyEmpty
+                            tone="green"
+                            icon={PartyPopper}
+                            title="No leave this month"
+                            description="No leave data available for this month."
+                          />
                         </td>
                       </tr>
                     )}
@@ -919,36 +886,35 @@ const EmployeeDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="relative overflow-hidden rounded-md border border-slate-200 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-[1px] bg-primary" />
-            <CardHeader className="py-3">
-              <CardTitle className="flex justify-between items-center text-base font-semibold text-slate-900 font-graphik">
-                <div className="flex items-center gap-2">
-                  <Award className="h-5 w-5 text-primary" />
-                  <span>
-                    My leaves for Month -{" "}
+          <Card className="overflow-hidden">
+            <div className="hidden" />
+            <SectionHeader
+              tone="teal"
+              icon={History}
+              title={
+                <>
+                    My leave –{" "}
                     {format(
                       new Date(new Date().setMonth(new Date().getMonth() - 1)),
                       "MMMM yyyy"
                     )}
-                  </span>
-                </div>
-              </CardTitle>
-              <p className="text-sm text-slate-500">Previous month snapshot</p>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full border-t border-slate-100">
-                  <thead className="bg-slate-50 text-left">
+                </>
+              }
+              subtitle="A look back at last month"
+            />
+            <CardContent className="p-0">
+              <div className="overflow-x-auto border-t border-lp-border">
+                <table className="w-full min-w-[420px] border-collapse text-[13px]">
+                  <thead className="bg-lp-canvas text-left">
                     <tr>
-                      <th className="text-left py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
+                      <th className="lp-friendly-th pl-4 border-b border-lp-border text-left">
                         Name
                       </th>
-                      <th className="text-right py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
-                        Total Deduction
+                      <th className="lp-friendly-th border-b border-lp-border text-right">
+                        Total deduction
                       </th>
-                      <th className="text-right py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
-                        Total Leave (Days)
+                      <th className="lp-friendly-th pr-4 border-b border-lp-border text-right">
+                        Total leave (days)
                       </th>
                     </tr>
                   </thead>
@@ -966,18 +932,18 @@ const EmployeeDashboard = () => {
                         ) => (
                           <tr
                             key={index}
-                            className="border-t border-slate-100 hover:bg-slate-50/70 font-graphik"
+                            className="border-b border-lp-border last:border-0 transition-colors hover:bg-lp-canvas"
                           >
-                            <td className="py-3 px-4 text-sm text-slate-900 font-graphik">
+                            <td className="px-4 py-2.5 pl-4 text-sm font-semibold text-lp-ink align-middle">
                               {emp.employee_name ||
                                 `${emp.first_name || ""} ${emp.last_name || ""
                                   }`.trim() ||
                                 "N/A"}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-lp-danger align-middle">
                               {leave_deduction ?? 0}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 pr-4 text-right font-semibold tabular-nums text-lp-success align-middle">
                               {leave_availed ?? total_leave ?? 0}
                             </td>
                           </tr>
@@ -985,11 +951,13 @@ const EmployeeDashboard = () => {
                       )
                     ) : (
                       <tr>
-                        <td
-                          colSpan="3"
-                          className="py-6 text-center text-slate-500 text-sm font-graphik"
-                        >
-                          No leave data available for previous month
+                        <td colSpan="3">
+                          <FriendlyEmpty
+                            tone="teal"
+                            icon={History}
+                            title="Nothing recorded"
+                            description="No leave data available for previous month."
+                          />
                         </td>
                       </tr>
                     )}
@@ -999,36 +967,121 @@ const EmployeeDashboard = () => {
             </CardContent>
           </Card>
         </div>
+          </div>
+
+          <aside className="min-w-0 space-y-4">
+          {/* Extra Work Sidebar Category */}
+          <Card className="overflow-hidden">
+            <SectionHeader
+              className="border-b border-lp-border"
+              tone="orange"
+              icon={FileCheck2}
+              title="Extra work"
+              subtitle="Your proof of work submissions"
+            />
+            <CardContent className="space-y-2 p-4">
+              {proofOfWorkRecords.length > 0 ? (
+                proofOfWorkRecords.map((submission) => (
+                  <div
+                    key={submission.id}
+                    className="rounded-lg border border-lp-border bg-lp-surface px-4 py-2.5 transition-colors hover:bg-lp-canvas"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                      <IconTile tone="orange" icon={FileCheck2} size="sm" />
+                      <p className="min-w-0 truncate text-sm font-semibold text-lp-ink">
+                        {submission.title}
+                      </p>
+                      </div>
+                      <Badge
+                        className={`capitalize h-6 shrink-0 min-h-0 gap-1.5 rounded-full border-0 px-2.5 py-0 text-xs font-semibold ${proofStatusStyles[submission.status] || proofStatusStyles.pending}`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        {submission.status}
+                      </Badge>
+                    </div>
+                    <p className="text-[13px] leading-[18px] text-lp-ink-muted mt-2 pl-11">
+                      {proofTypeLabels[submission.work_type] || submission.work_type} • {workingHoursLabels[submission.working_hours] || submission.working_hours || "Full Day"}
+                    </p>
+                    <p className="text-xs text-lp-ink-subtle mt-0.5 pl-11">
+                      {dayjs(submission.work_date).format("D MMM YYYY")}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <FriendlyEmpty
+                  tone="orange"
+                  icon={Inbox}
+                  title="No submissions yet"
+                  description="When you apply for proof of work, it will show up here."
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Activities */}
+          <Card className="overflow-hidden">
+            <SectionHeader
+              className="border-b border-lp-border"
+              tone="violet"
+              icon={Activity}
+              title="Recent activity"
+              subtitle="Latest updates on your account"
+            />
+            <CardContent className="space-y-0 px-3 py-2">
+              {recentActivities.map((activity, index) => (
+                <div key={index} className="flex gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
+                  <div className="relative shrink-0">
+                    <IconTile tone="violet" icon={BellRing} size="sm" />
+                    {index !== recentActivities.length - 1 && (
+                      <div className="hidden" />
+                    )}
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="text-[13px] leading-5 text-lp-ink">
+                      {activity.message}
+                    </p>
+                    <p className="text-xs text-lp-ink-subtle">
+                      {dayjs(activity.createdAt).fromNow()}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+          </aside>
+        </div>
       </div>
       {showHolidayModal && (
         <div className="fixed inset-0 z-50 flex justify-end">
           <div
-            className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-300"
             onClick={() => setShowHolidayModal(false)}
           />
-          <div className="relative w-full max-w-md h-full bg-white shadow-2xl transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
-            <div className="flex justify-between items-center px-6 py-4 border-b bg-slate-100">
-              <h2 className="text-lg font-semibold text-slate-800">
-                ?? Holiday List
+          <div className="relative w-full max-w-md h-full bg-lp-surface border-l border-lp-border shadow-lg transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+            <div className="flex justify-between items-center px-4 py-4 border-b border-lp-border bg-lp-surface">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-lp-ink">
+                <CalendarIcon className="h-[18px] w-[18px] text-lp-primary-ink" />
+                Holiday List
               </h2>
               <button
                 onClick={() => setShowHolidayModal(false)}
-                className="text-slate-500 hover:text-red-500 text-2xl font-bold transition duration-200"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
               >
                 &times;
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              <h4 className="font-medium ">Fixed Holidays</h4>
+            <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Fixed Holidays</h4>
               {holidayList?.fixed_holidays?.map((holiday, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-slate-50 hover:bg-slate-100 border rounded-lg transition duration-200"
+                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
                 >
-                  <h3 className="font-medium text-slate-800">
+                  <h3 className="text-sm font-medium text-lp-ink">
                     {index + 1}. {holiday.name}
                   </h3>
-                  <p className="text-sm text-[#ea580c]">
+                  <p className="text-[13px] leading-[18px] text-lp-ink-subtle tabular-nums">
                     {new Date(holiday.date).toLocaleDateString("en-GB", {
                       weekday: "short",
                       day: "2-digit",
@@ -1040,16 +1093,16 @@ const EmployeeDashboard = () => {
               ))}
 
               <br />
-              <h4 className="font-medium ">Restricted Holidays</h4>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Restricted Holidays</h4>
               {holidayList?.restricted_holidays?.map((holiday, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-slate-50 hover:bg-slate-100 border rounded-lg transition duration-200"
+                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
                 >
-                  <h3 className="font-medium text-slate-800">
+                  <h3 className="text-sm font-medium text-lp-ink">
                     {index + 1}. {holiday.name}
                   </h3>
-                  <p className="text-sm  text-[#ea580c]">
+                  <p className="text-[13px] leading-[18px] text-lp-ink-subtle tabular-nums">
                     {new Date(holiday.date).toLocaleDateString("en-GB", {
                       weekday: "short",
                       day: "2-digit",

@@ -7,7 +7,7 @@ function Loader({
   ...props
 }) {
   return (
-    <div className="border">
+    <div className="flex items-center justify-center">
       <FadeLoader
         color={color}
         height={10}

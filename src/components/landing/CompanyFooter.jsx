@@ -56,15 +56,15 @@ const CompanyFooter = () => {
   ];
 
   return (
-    <footer className="bg-[#0f172a] text-slate-300 pt-16 md:pt-24 lg:pt-32 pb-8">
+    <footer className="bg-lp-sidebar text-lp-sidebar-muted pt-16 md:pt-20 lg:pt-24 pb-8">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 md:gap-12 mb-16">
           <div className="col-span-2 space-y-6">
-            <Link to="/company" className="flex items-center space-x-2 text-white">
-              <Building className="h-8 w-8 text-[#90D7F5]" />
-              <span className="text-2xl font-bold tracking-tight">Leanport HR</span>
+            <Link to="/company" className="flex items-center space-x-2 text-lp-sidebar-ink">
+              <Building className="h-8 w-8 text-lp-sidebar-accent" />
+              <span className="text-2xl font-semibold tracking-[-0.02em]">Leanport HR</span>
             </Link>
-            <p className="text-slate-400 text-base md:text-lg leading-relaxed max-w-sm">
+            <p className="text-lp-sidebar-muted text-sm md:text-base leading-relaxed max-w-sm">
               Streamline company setup, employees, leave, salary records, documents,
               notifications, and reports in one focused HR workspace.
             </p>
@@ -73,10 +73,10 @@ const CompanyFooter = () => {
                 <a
                   key={social.label}
                   href={social.href}
-                  className="p-2 rounded-full bg-slate-800 hover:bg-[#222875] transition-colors duration-300 group"
+                  className="p-2 rounded-full bg-lp-sidebar-hover text-lp-sidebar-ink hover:bg-lp-primary transition-colors group"
                   aria-label={social.label}
                 >
-                  <social.icon className="h-5 w-5 group-hover:text-[#90D7F5] transition-colors" />
+                  <social.icon className="h-5 w-5 group-hover:text-white transition-colors" />
                 </a>
               ))}
             </div>
@@ -84,11 +84,11 @@ const CompanyFooter = () => {
 
           {footerLinks.map((section) => (
             <div key={section.title} className="space-y-6">
-              <h3 className="text-white font-semibold text-lg">{section.title}</h3>
-              <ul className="space-y-4">
+              <h3 className="text-lp-sidebar-ink font-semibold text-[15px]">{section.title}</h3>
+              <ul className="space-y-3 text-sm">
                 {section.links.map((link) => (
                   <li key={link.name}>
-                    <Link to={link.href} className="hover:text-[#90D7F5] transition-colors duration-200">
+                    <Link to={link.href} className="hover:text-lp-sidebar-ink transition-colors">
                       {link.name}
                     </Link>
                   </li>
@@ -98,28 +98,28 @@ const CompanyFooter = () => {
           ))}
         </div>
 
-        <div className="border-y border-slate-800 py-8 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="border-y border-white/10 py-8 mb-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div className="flex items-center space-x-3 break-all">
-            <Mail className="h-5 w-5 text-[#90D7F5] shrink-0" />
+            <Mail className="h-5 w-5 text-lp-sidebar-accent shrink-0" />
             <span>support@leanporthr.com</span>
           </div>
           <div className="flex items-center space-x-3">
-            <Phone className="h-5 w-5 text-[#90D7F5] shrink-0" />
+            <Phone className="h-5 w-5 text-lp-sidebar-accent shrink-0" />
             <span>+1 (555) 000-0000</span>
           </div>
           <div className="flex items-center space-x-3">
-            <MapPin className="h-5 w-5 text-[#90D7F5] shrink-0" />
+            <MapPin className="h-5 w-5 text-lp-sidebar-accent shrink-0" />
             <span>123 Business Ave, Tech City, TC 45678</span>
           </div>
         </div>
 
-        <div className="flex flex-col md:flex-row justify-between items-center text-sm text-slate-500 space-y-4 md:space-y-0 text-center md:text-left">
+        <div className="flex flex-col md:flex-row justify-between items-center text-[13px] text-lp-sidebar-muted space-y-4 md:space-y-0 text-center md:text-left">
           <p>&copy; {currentYear} Leanport HR. All rights reserved.</p>
           <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            <Link to="/company/privacy-policy" className="hover:text-white transition-colors">Privacy</Link>
-            <Link to="/company/terms-conditions" className="hover:text-white transition-colors">Terms</Link>
-            <Link to="/company/cookie-policy" className="hover:text-white transition-colors">Cookies</Link>
-            <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors">
+            <Link to="/company/privacy-policy" className="hover:text-lp-sidebar-ink transition-colors">Privacy</Link>
+            <Link to="/company/terms-conditions" className="hover:text-lp-sidebar-ink transition-colors">Terms</Link>
+            <Link to="/company/cookie-policy" className="hover:text-lp-sidebar-ink transition-colors">Cookies</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-lp-sidebar-ink transition-colors">
               Cookie settings
             </button>
           </div>

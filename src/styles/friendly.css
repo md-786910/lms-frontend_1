@@ -1,0 +1,103 @@
+/* ═══════════ LeanPort HR — friendly color system ═══════════
+   Each area of the app has a soft "tone". Put .lp-tone--<name> on an element
+   (or pass tone="<name>" to the kit components) and the tone-aware styles
+   below pick it up. Tones: blue green orange red violet teal sky pink amber slate. */
+.lp-tone--blue   { --t-soft: #eff6ff; --t-border: #dbeafe; --t-strong: #2563eb; --t-ink: #1d4ed8; }
+.lp-tone--green  { --t-soft: #ecfdf3; --t-border: #d1fadf; --t-strong: #16a34a; --t-ink: #15803d; }
+.lp-tone--orange { --t-soft: #fff6ed; --t-border: #fedcb8; --t-strong: #ea580c; --t-ink: #c2410c; }
+.lp-tone--red    { --t-soft: #fef3f2; --t-border: #fee4e2; --t-strong: #dc2626; --t-ink: #b91c1c; }
+.lp-tone--violet { --t-soft: #f5f3ff; --t-border: #e9e3ff; --t-strong: #7c3aed; --t-ink: #6d28d9; }
+.lp-tone--teal   { --t-soft: #f0fdfa; --t-border: #ccfbef; --t-strong: #0d9488; --t-ink: #0f766e; }
+.lp-tone--sky    { --t-soft: #f0f9ff; --t-border: #e0f2fe; --t-strong: #0284c7; --t-ink: #0369a1; }
+.lp-tone--pink   { --t-soft: #fdf2f8; --t-border: #fce7f3; --t-strong: #db2777; --t-ink: #be185d; }
+.lp-tone--amber  { --t-soft: #fffbeb; --t-border: #fef0c7; --t-strong: #d97706; --t-ink: #b45309; }
+.lp-tone--slate  { --t-soft: #f8fafc; --t-border: #e5e7eb; --t-strong: #475569; --t-ink: #334155; }
+.dark [class*="lp-tone--"] {
+  --t-soft: color-mix(in srgb, var(--t-strong) 16%, var(--lp-surface));
+  --t-border: color-mix(in srgb, var(--t-strong) 30%, var(--lp-surface));
+  --t-ink: color-mix(in srgb, var(--t-strong) 55%, #ffffff);
+}
+
+/* ── Page hero: friendly header at the top of every page ── */
+.lp-pagehero { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--lp-space-4); padding: 16px 20px; border-radius: var(--lp-radius-lg); border: 1px solid var(--t-border); background: linear-gradient(115deg, var(--t-soft) 0%, var(--lp-surface) 62%); }
+.lp-pagehero::before, .lp-pagehero::after { content: ""; position: absolute; border-radius: 9999px; background: var(--t-strong); pointer-events: none; }
+.lp-pagehero::before { width: 160px; height: 160px; right: -50px; top: -90px; opacity: .07; }
+.lp-pagehero::after { width: 90px; height: 90px; right: 110px; bottom: -64px; opacity: .05; }
+.lp-pagehero__main { position: relative; display: flex; align-items: flex-start; gap: var(--lp-space-3); min-width: 0; flex: 1 1 380px; }
+.lp-pagehero__icon { display: inline-flex; flex: none; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: var(--t-strong); color: #fff; box-shadow: 0 10px 20px -10px var(--t-strong); }
+.lp-pagehero__icon svg { width: 20px; height: 20px; }
+.lp-pagehero__eyebrow { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 2px; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--t-ink); }
+.lp-pagehero__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; color: var(--lp-ink); }
+.lp-pagehero__sub { margin: 2px 0 0; max-width: 72ch; font-size: 13px; line-height: 19px; color: var(--lp-ink-muted); }
+.lp-pagehero__actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--lp-space-2); }
+.lp-pagehero__aside { position: relative; flex: 0 1 auto; min-width: 0; }
+@media (max-width: 640px) {
+  .lp-pagehero { padding: 14px 16px; }
+  .lp-pagehero__icon { width: 36px; height: 36px; }
+  .lp-pagehero__title { font-size: 18px; line-height: 26px; }
+}
+
+/* ── Colorful stat tile ── */
+.lp-stattile { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon label" "icon value" "icon note"; column-gap: 12px; row-gap: 2px; align-items: center; min-width: 0; padding: 12px 14px; border-radius: var(--lp-radius-lg); border: 1px solid var(--lp-border); border-left: 1px solid var(--t-strong); overflow: hidden; background: linear-gradient(115deg, var(--t-soft) 0%, var(--lp-surface) 70%); box-shadow: var(--lp-shadow-xs, 0 1px 2px rgba(15,23,42,.04)); transition: box-shadow .15s ease, border-color .15s ease; }
+.lp-stattile:hover { box-shadow: var(--lp-shadow-md); }
+.lp-stattile.is-clickable { cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.lp-stattile.is-clickable:focus-visible { outline: 2px solid var(--t-strong); outline-offset: 2px; }
+.lp-stattile__top { display: contents; }
+.lp-stattile__icon { grid-area: icon; align-self: center; display: inline-flex; flex: none; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: var(--t-soft); color: var(--t-strong); }
+.lp-stattile__icon svg { width: 20px; height: 20px; }
+.lp-stattile__label { grid-area: label; margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--lp-ink-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-stattile__value { grid-area: value; margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--lp-ink); font-variant-numeric: tabular-nums; }
+.lp-stattile__note { grid-area: note; margin: 0; font-size: 11px; line-height: 15px; font-weight: 500; color: var(--t-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Tone icon tile (card headers, list rows) ── */
+.lp-icontile { display: inline-flex; flex: none; width: 34px; height: 34px; align-items: center; justify-content: center; border-radius: 9px; background: var(--t-soft); color: var(--t-strong); border: 1px solid var(--t-border); }
+.lp-icontile svg { width: 16px; height: 16px; }
+.lp-icontile--sm { width: 26px; height: 26px; border-radius: 7px; }
+.lp-icontile--sm svg { width: 14px; height: 14px; }
+
+/* ── Section card header with colored icon ── */
+.lp-sectionhead { display: flex; align-items: center; justify-content: space-between; gap: var(--lp-space-3); flex-wrap: wrap; padding: 12px 16px 10px; }
+.lp-sectionhead__main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lp-sectionhead__title { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--lp-ink); }
+.lp-sectionhead__sub { margin: 0; font-size: 12px; line-height: 16px; color: var(--lp-ink-muted); }
+.lp-sectionhead__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lp-space-2); }
+
+/* ── Friendly hint / tip strip ── */
+.lp-hint { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: var(--lp-radius-md); background: var(--t-soft); border: 1px solid var(--t-border); color: var(--lp-ink); font-size: 12.5px; line-height: 18px; }
+.lp-hint > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--t-strong); }
+
+/* ── Friendly empty state ── */
+.lp-friendlyempty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px 16px; text-align: center; }
+.lp-friendlyempty__icon { display: inline-flex; width: 46px; height: 46px; align-items: center; justify-content: center; margin-bottom: 4px; border-radius: 9999px; background: var(--t-soft); color: var(--t-strong); border: 6px solid var(--lp-surface); box-shadow: 0 0 0 1px var(--t-border); }
+.lp-friendlyempty__icon svg { width: 20px; height: 20px; }
+.lp-friendlyempty__title { margin: 0; font-size: 14px; font-weight: 600; color: var(--lp-ink); }
+.lp-friendlyempty__desc { margin: 0; max-width: 46ch; font-size: 12.5px; line-height: 18px; color: var(--lp-ink-muted); }
+
+/* ── Sidebar: colored icon chips per menu item ── */
+.lp-sshell .lp-navitem { height: 38px; padding: 0 6px; font-size: 13.5px; color: var(--lp-ink-muted); }
+.lp-sshell .lp-navitem:hover { color: var(--lp-ink); }
+.lp-sshell .lp-navitem__icon { display: inline-flex; flex: none; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 7px; background: var(--t-soft); color: var(--t-strong); transition: background .15s, color .15s; }
+.lp-sshell .lp-navitem__icon svg { width: 15px; height: 15px; color: currentColor; }
+.lp-sshell .lp-navitem.is-active .lp-navitem__icon { background: rgba(255, 255, 255, .2); color: #fff; }
+
+/* ── Friendlier table header: neutral, with readable labels ── */
+.lp-friendly-th { height: 38px; padding: 0 12px; text-align: left; vertical-align: middle; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--lp-ink-muted); background: var(--lp-canvas); white-space: nowrap; }
+
+/* hero actions sit on the right */
+.lp-pagehero__actions--end { margin-left: auto; justify-content: flex-end; position: relative; z-index: 1; }
+@media (max-width: 640px) { .lp-pagehero__actions--end { margin-left: 0; width: 100%; justify-content: flex-start; } }
+
+/* stat cards share the hero's soft corner circles */
+.lp-stattile::before, .lp-stattile::after { content: ""; position: absolute; border-radius: 9999px; background: var(--t-strong); pointer-events: none; }
+.lp-stattile::before { width: 96px; height: 96px; right: -36px; top: -52px; opacity: .07; }
+.lp-stattile::after { width: 56px; height: 56px; right: 48px; bottom: -40px; opacity: .05; }
+.lp-stattile > * , .lp-stattile__top > * { position: relative; z-index: 1; }
+
+/* matched approve / reject action buttons */
+.lp-actbtn.lp-actbtn { height: 30px; min-width: 88px; padding: 0 12px; gap: 6px; justify-content: center; border-radius: 8px; font-size: 12px; font-weight: 600; box-shadow: none; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+.lp-actbtn.lp-actbtn svg { width: 14px; height: 14px; }
+.lp-actbtn.lp-actbtn--approve { background: var(--lp-success-soft); color: var(--lp-success); border: 1px solid #b7e2c4; }
+.lp-actbtn.lp-actbtn--approve:hover { background: var(--lp-success); color: #fff; border-color: var(--lp-success); }
+.lp-actbtn.lp-actbtn--reject { background: var(--lp-danger-soft); color: var(--lp-danger); border: 1px solid #f5c4c4; }
+.lp-actbtn.lp-actbtn--reject:hover { background: var(--lp-danger); color: #fff; border-color: var(--lp-danger); }
+.lp-actbtn.lp-actbtn:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: 2px; }

@@ -95,11 +95,11 @@ function UpdateDesignationForm(props) {
   };
 
   return (
-    <div className="p-4 bg-slate-50">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="w-full">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <Input
-            className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+            className="w-full"
             placeholder="Designation Name"
             value={newDesignation.title}
             onChange={(e) =>
@@ -110,7 +110,7 @@ function UpdateDesignationForm(props) {
             }
           />
           {errors.title && (
-            <p className="text-red-500 text-sm">{errors.title}</p>
+            <p className="mt-1.5 text-xs text-lp-danger">{errors.title}</p>
           )}
         </div>
         <div>
@@ -128,7 +128,7 @@ function UpdateDesignationForm(props) {
             }}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Department" className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" />
+              <SelectValue placeholder="Select Department" className="truncate" />
             </SelectTrigger>
             <SelectContent>
               {departmentsList.map((dept) => (
@@ -139,21 +139,21 @@ function UpdateDesignationForm(props) {
             </SelectContent>
           </Select>
           {errors.department_id && (
-            <p className="text-red-500 text-sm mt-1">{errors.department_id}</p>
+            <p className="mt-1.5 text-xs text-lp-danger">{errors.department_id}</p>
           )}
         </div>
       </div>
-      <div className="flex justify-end space-x-4 pt-4">
-        <Button type="button" className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300" onClick={OnClose}>
+      <div className="-mx-4 -mb-3 mt-4 flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
+        <Button type="button" className="w-full border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover sm:w-auto" onClick={OnClose}>
           Cancel
         </Button>
         <Button
           onClick={handleSubmit}
           disabled={loader}
-          className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+          className="w-full sm:w-auto"
         >
-          <Edit3 className="h-4 w-4 mr-2" />
-          {loader ? "saving data" : "Update Designation"}
+          <Edit3 className="h-4 w-4" />
+          {loader ? "Saving..." : "Update designation"}
         </Button>
       </div>
     </div>

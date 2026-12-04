@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { Calendar, Filter, Users, Eye, X } from "lucide-react";
+import { Calendar, Filter, Users, Eye, X, CalendarCheck, SearchX } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/table";
 import { leaveApi } from "../api/leave/leave";
 import LoadingSpinner from "./LoadingSpinner";
+import { SectionHeader, FriendlyEmpty } from "@/components/kit";
 
 const MONTHS = [
   { value: "all", label: "All Months" },
@@ -128,44 +129,41 @@ const EmployeeLeaveTable = () => {
     0
   );
 
-  const getValueClass = (value, positiveClass = "text-orange-600") =>
-    value > 0 ? `${positiveClass} font-medium` : "text-slate-400";
+  const getValueClass = (value, positiveClass = "text-lp-warning") =>
+    value > 0 ? `${positiveClass} font-medium` : "text-lp-ink-subtle";
 
-  const getMonthBgClass = (index) =>
-    index % 2 === 0 ? "bg-slate-100" : "bg-white";
+  const now = new Date();
+  // Months that haven't happened yet show "-" instead of 0
+  const isFutureMonth = (month) => {
+    const idx = MONTH_KEYS.indexOf(month);
+    if (year > now.getFullYear()) return true;
+    if (year < now.getFullYear()) return false;
+    return idx > now.getMonth();
+  };
+
+  const headTint = "bg-lp-canvas";
+  const groupBorder = "border-l border-lp-border";
+  const subHead =
+    "h-8 px-1 text-center text-[11px] font-semibold normal-case tracking-normal text-lp-ink-subtle";
+  const numCell = "h-10 px-1 py-0 text-center text-[13px] tabular-nums";
 
   return (
-    <Card className="border border-slate-200 shadow-sm rounded-md">
-      <CardHeader className="pb-4 border-b border-slate-100 bg-slate-50/60 rounded-t-2xl">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <CardTitle className="flex items-center space-x-2 pb-4 md:pb-4 font-graphik text-slate-900 text-lg font-bold">
-            <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center font-graphik rounded-md">
-              <Calendar className="h-5 w-5" />
-            </span>
-            <span>Employee Leave Summary - {year}</span>
-          </CardTitle>
-          {/* <button
-            onClick={handleViewAllLeaves}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md font-medium transition-colors"
-          >
-            <Eye className="h-4 w-4" />
-            View All Leaves
-          </button> */}
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap gap-4 mt-4">
-          <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-slate-900" />
-            <span className="text-sm text-slate-900 font-graphik font-semibold">Filters:</span>
-          </div>
-
+    <Card className="overflow-hidden">
+      <SectionHeader
+        tone="green"
+        icon={CalendarCheck}
+        title={<>Employee leave summary – {year}</>}
+        subtitle="Leave and deductions per employee, month by month"
+        actions={
+        /* Filters */
+        <div className="flex flex-wrap items-center gap-2">
           {/* Year Select */}
           <Select
             value={year.toString()}
             onValueChange={(v) => setYear(parseInt(v))}
           >
-            <SelectTrigger className="w-[120px] text-gray-500 bg-gray-50 rounded-md font-graphik hover:bg-gray-100 hover:text-gray-500">
+            <SelectTrigger className="h-9 w-auto min-w-[110px] gap-2 text-[13px]">
+              <span className="text-lp-ink">Year</span>
               <SelectValue placeholder="Year" />
             </SelectTrigger>
             <SelectContent>
@@ -182,7 +180,7 @@ const EmployeeLeaveTable = () => {
 
           {/* Month Select */}
           <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-            <SelectTrigger className="w-[150px] text-gray-500 bg-gray-50 font-graphik rounded-md hover:bg-gray-100 hover:text-gray-500">
+            <SelectTrigger className="h-9 w-[140px] text-[13px]">
               <SelectValue placeholder="Select Month" />
             </SelectTrigger>
             <SelectContent>
@@ -196,8 +194,8 @@ const EmployeeLeaveTable = () => {
 
           {/* Employee Select */}
           <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-            <SelectTrigger className="w-[180px] text-gray-500 bg-gray-50 rounded-md font-graphik hover:bg-gray-100 hover:text-gray-500">
-              <Users className="h-4 w-4 mr-2" />
+            <SelectTrigger className="h-9 w-[180px] text-[13px]">
+              <Users className="h-4 w-4 mr-2 text-lp-ink-subtle" />
               <SelectValue placeholder="Select Employee" />
             </SelectTrigger>
             <SelectContent>
@@ -213,35 +211,36 @@ const EmployeeLeaveTable = () => {
           {/* Reset Button */}
           <button
             onClick={handleResetFilters}
-            className="px-4 py-2 border border-slate-300 text-gray-500 bg-gray-50 rounded-md hover:bg-gray-100 font-graphik hover:text-gray-500"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-lp-border bg-lp-surface px-4 text-[13px] font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
           >
             Reset
           </button>
         </div>
-      </CardHeader>
+        }
+      />
 
-      <CardContent>
+      <CardContent className="p-0">
         {loading ? (
-          <div className="py-8">
+          <div className="py-4">
             <LoadingSpinner />
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
+          <div className="border-t border-lp-border">
+            <Table className="min-w-[1100px]">
               <TableHeader>
                 {/* First Header Row */}
-                <TableRow className="bg-slate-50">
+                <TableRow className={headTint}>
                   <TableHead
                     rowSpan={2}
-                    className="min-w-[150px] w-[150px] font-semibold text-slate-700 sticky left-0 bg-slate-50 z-30 font-graphik align-middle"
+                    className={`min-w-[160px] w-[160px] sticky left-0 z-30 align-middle px-4 pl-4 text-xs font-semibold normal-case tracking-normal text-lp-ink-muted border-r border-lp-border ${headTint}`}
                   >
-                    Employee Name
+                    Employee name
                   </TableHead>
                   {columnsToShow.map((month, index) => (
                     <TableHead
                       key={month}
                       colSpan={2}
-                      className={`font-semibold text-slate-700 text-center capitalize font-graphik ${getMonthBgClass(index)}`}
+                      className={`h-9 px-1 text-center text-xs font-semibold tracking-[.04em] text-lp-ink-muted ${headTint} ${index > 0 ? groupBorder : ""}`}
                     >
                       {month.slice(0, 3).toUpperCase()}
                     </TableHead>
@@ -249,33 +248,33 @@ const EmployeeLeaveTable = () => {
 
                   <TableHead
                     rowSpan={2}
-                    className="font-semibold text-slate-700 font-graphik align-middle sticky right-[120px] bg-blue-50 z-30 min-w-[120px] text-center"
+                    className={`align-middle sticky right-[90px] z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-success border-l border-lp-border bg-lp-success-soft`}
                   >
-                    Total Leave
+                    Total leave
                   </TableHead>
 
                   <TableHead
                     rowSpan={2}
-                    className="font-semibold text-slate-700 font-graphik align-middle sticky right-0 bg-rose-50 z-30 min-w-[120px] text-center"
+                    className={`align-middle sticky right-0 z-30 min-w-[90px] w-[90px] whitespace-normal px-2 text-center text-xs font-semibold normal-case tracking-normal text-lp-danger bg-lp-danger-soft`}
                   >
-                    Total Deduction
+                    Total deduction
                   </TableHead>
                 </TableRow>
 
                 {/* Second Header Row */}
-                <TableRow>
+                <TableRow className={headTint}>
                   {columnsToShow.map((month, index) => (
                     <Fragment key={`${month}-sub`}>
                       <TableHead
-                        className={`text-center min-w-[90px] font-medium font-graphik ${getMonthBgClass(index)}`}
+                        className={`${subHead} min-w-[40px] ${headTint} ${index > 0 ? groupBorder : ""}`}
                       >
                         Leave
                       </TableHead>
 
                       <TableHead
-                        className={`text-center min-w-[105px] font-medium font-graphik ${getMonthBgClass(index)}`}
+                        className={`${subHead} min-w-[40px] ${headTint}`}
                       >
-                        Deduction
+                        Ded.
                       </TableHead>
                     </Fragment>
                   ))}
@@ -288,82 +287,66 @@ const EmployeeLeaveTable = () => {
                       const totalValue = employee.total ?? 0;
                       const totalClass =
                         totalValue > 0
-                          ? "text-blue-700"
+                          ? "text-lp-success"
                           : totalValue < 0
-                            ? "text-rose-600"
-                            : "text-slate-400";
+                            ? "text-lp-danger"
+                            : "text-lp-ink-subtle";
+                      const totalDeduction = employee.total_deduction ?? 0;
                       return (
                         <TableRow
                           key={employee.employee_id || index}
-                          className="hover:bg-slate-50"
+                          className="group hover:bg-lp-canvas"
                         >
-                          <TableCell className="min-w-[150px] w-[150px] font-medium text-slate-800 sticky left-0 bg-white z-20 font-graphik">
-                            {employee.name}
+                          <TableCell className="h-11 py-0 px-4 pl-4 min-w-[160px] w-[160px] text-sm font-semibold capitalize text-lp-ink sticky left-0 bg-lp-surface group-hover:bg-lp-canvas z-20 border-r border-lp-border">
+                            {String(employee.name ?? "").toLowerCase()}
                           </TableCell>
                           {columnsToShow.map((month, monthIndex) => {
                             const monthValue = employee[month] ?? 0;
                             const deductionValue = employee[`${month}_deduction`] ?? 0;
+                            const future = isFutureMonth(month);
 
                             return (
                               <Fragment key={month}>
                                 <TableCell
-                                  className={`text-center ${getMonthBgClass(monthIndex)} ${getValueClass(monthValue)}`}
+                                  className={`${numCell} ${monthIndex > 0 ? groupBorder : ""} ${future ? "text-lp-ink-subtle" : getValueClass(monthValue, "text-lp-ink")}`}
                                 >
-                                  {monthValue}
+                                  {future ? "-" : monthValue}
                                 </TableCell>
 
                                 <TableCell
-                                  className={`text-center ${getMonthBgClass(monthIndex)} ${getValueClass(
-                                    deductionValue,
-                                    "text-rose-600"
-                                  )}`}
+                                  className={`${numCell} ${future ? "text-lp-ink-subtle" : getValueClass(deductionValue, "text-lp-danger")}`}
                                 >
-                                  {deductionValue}
+                                  {future ? "-" : deductionValue}
                                 </TableCell>
                               </Fragment>
                             );
                           })}
                           <TableCell
-                            className={`text-center font-semibold bg-blue-50 sticky right-[120px] z-20 ${totalClass}`}
+                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas sticky right-[90px] z-20 border-l border-lp-border ${totalClass}`}
                           >
                             {totalValue}
                           </TableCell>
                           <TableCell
-                            className={`text-center font-semibold bg-rose-50 sticky right-0 z-20 ${getValueClass(
-                              employee.total_deduction ?? 0,
-                              "text-rose-600"
-                            )}`}
+                            className={`${numCell} font-semibold bg-lp-surface group-hover:bg-lp-canvas sticky right-0 z-20 ${totalDeduction > 0 ? "text-lp-danger" : "text-lp-ink-subtle"}`}
                           >
-                            {employee.total_deduction ?? 0}
+                            {totalDeduction}
                           </TableCell>
                         </TableRow>
                       );
                     })}
-                    {/* Totals Row */}
-                    {/* <TableRow className="bg-slate-100 font-semibold border-t-2">
-                      <TableCell className="sticky left-0 bg-slate-100 z-10 text-slate-800">
-                        Total
-                      </TableCell>
-                      {columnsToShow.map((month) => (
-                        <TableCell
-                          key={month}
-                          className="text-center text-slate-700"
-                        >
-                          {columnTotals[month] || 0}
-                        </TableCell>
-                      ))}
-                      <TableCell className="text-center text-blue-700 bg-blue-100">
-                        {grandTotal}
-                      </TableCell>
-                    </TableRow> */}
                   </>
                 ) : (
                   <TableRow>
                     <TableCell
                       colSpan={columnsToShow.length * 2 + 3}
-                      className="text-center py-8 text-slate-500 font-graphik"
+                      className="p-0"
                     >
-                      No leave data found for the selected filters
+                      <FriendlyEmpty
+                        tone="green"
+                        icon={SearchX}
+                        title="Nothing to show"
+                        description="No leave data found for the selected filters. Try another month or press Reset."
+                      />
                     </TableCell>
                   </TableRow>
                 )}
@@ -378,30 +361,30 @@ const EmployeeLeaveTable = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           {/* Overlay */}
           <div
-            className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-300"
             onClick={() => setShowModal(false)}
           />
           {/* Modal Content */}
-          <div className="relative w-full max-w-6xl max-h-[90vh] bg-white rounded-lg shadow-2xl mx-4 flex flex-col">
+          <div className="relative w-full max-w-6xl max-h-[90vh] overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg mx-4 flex flex-col">
             {/* Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b bg-primary text-white rounded-t-lg">
-              <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                Employee Leave Summary - {year}
+            <div className="flex justify-between items-center gap-3 px-4 pt-4 pb-4 border-b border-lp-border">
+              <h2 className="text-[15px] font-semibold text-lp-ink flex items-center gap-2">
+                <Calendar className="h-5 w-5 text-lp-success" />
+                Employee leave summary – {year}
               </h2>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-white/80 hover:text-white text-2xl font-bold transition duration-200"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
               >
-                <X className="h-6 w-6" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Filters in Modal */}
-            <div className="flex flex-wrap gap-4 p-4 border-b bg-slate-50">
+            <div className="flex flex-wrap items-center gap-3 p-4 border-b border-lp-border">
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-slate-500" />
-                <span className="text-sm text-slate-600">Filters:</span>
+                <Filter className="h-4 w-4 text-lp-ink-subtle" />
+                <span className="text-[13px] font-medium text-lp-ink-muted">Filters:</span>
               </div>
 
               <Select
@@ -438,7 +421,7 @@ const EmployeeLeaveTable = () => {
                 onValueChange={setSelectedEmployee}
               >
                 <SelectTrigger className="w-[180px]">
-                  <Users className="h-4 w-4 mr-2" />
+                  <Users className="h-4 w-4 mr-2 text-lp-ink-subtle" />
                   <SelectValue placeholder="Select Employee" />
                 </SelectTrigger>
                 <SelectContent>
@@ -453,7 +436,7 @@ const EmployeeLeaveTable = () => {
 
               <button
                 onClick={handleResetFilters}
-                className="px-4 py-2 border border-slate-300 rounded-md text-slate-600 hover:bg-slate-100 transition-colors"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-lp-border bg-lp-surface px-4 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
               >
                 Reset
               </button>
@@ -462,34 +445,34 @@ const EmployeeLeaveTable = () => {
             {/* Table Content */}
             <div className="flex-1 overflow-auto p-4">
               {loading ? (
-                <div className="py-8">
+                <div className="py-4">
                   <LoadingSpinner />
                 </div>
               ) : (
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-slate-50">
-                      <TableHead className="font-semibold text-slate-700 sticky left-0 bg-slate-50 z-10">
+                    <TableRow className="bg-lp-surface">
+                      <TableHead className="sticky left-0 bg-lp-surface z-10">
                         Employee Name
                       </TableHead>
                       {MONTH_KEYS.map((month) => (
                         <Fragment key={month}>
                           <TableHead
-                            className="font-semibold text-slate-700 text-center capitalize min-w-[90px]"
+                            className="text-center min-w-[90px]"
                           >
                             {month.slice(0, 3).toUpperCase()} Availed
                           </TableHead>
                           <TableHead
-                            className="font-semibold text-slate-700 text-center capitalize min-w-[105px]"
+                            className="text-center min-w-[105px]"
                           >
                             {month.slice(0, 3).toUpperCase()} Deduction
                           </TableHead>
                         </Fragment>
                       ))}
-                      <TableHead className="font-semibold text-slate-700 text-center bg-blue-50">
+                      <TableHead className="text-center bg-lp-primary-soft text-lp-primary-ink">
                         Total Availed
                       </TableHead>
-                      <TableHead className="font-semibold text-slate-700 text-center bg-rose-50">
+                      <TableHead className="text-center bg-lp-danger-soft text-lp-danger">
                         Total Deduction
                       </TableHead>
                     </TableRow>
@@ -500,22 +483,22 @@ const EmployeeLeaveTable = () => {
                         {summaryData.map((employee, index) => (
                           <TableRow
                             key={employee.employee_id || index}
-                            className="hover:bg-slate-50"
+                            className="hover:bg-lp-canvas"
                           >
-                            <TableCell className="font-medium text-slate-800 sticky left-0 bg-white z-10">
+                            <TableCell className="font-medium text-lp-ink sticky left-0 bg-lp-surface z-10">
                               {employee.name}
                             </TableCell>
                             {MONTH_KEYS.map((month) => (
                               <Fragment key={month}>
                                 <TableCell
-                                  className={`text-center ${getValueClass(employee[month] ?? 0)}`}
+                                  className={`text-center tabular-nums ${getValueClass(employee[month] ?? 0)}`}
                                 >
                                   {employee[month] || 0}
                                 </TableCell>
                                 <TableCell
-                                  className={`text-center ${getValueClass(
+                                  className={`text-center tabular-nums ${getValueClass(
                                     employee[`${month}_deduction`] ?? 0,
-                                    "text-rose-600"
+                                    "text-lp-danger"
                                   )}`}
                                 >
                                   {employee[`${month}_deduction`] || 0}
@@ -523,17 +506,17 @@ const EmployeeLeaveTable = () => {
                               </Fragment>
                             ))}
                             <TableCell
-                              className={`text-center font-semibold bg-blue-50 ${employee.total > 0
-                                ? "text-blue-700"
-                                : "text-slate-400"
+                              className={`text-center font-semibold tabular-nums bg-lp-primary-soft ${employee.total > 0
+                                ? "text-lp-primary-ink"
+                                : "text-lp-ink-subtle"
                                 }`}
                             >
                               {employee.total || 0}
                             </TableCell>
                             <TableCell
-                              className={`text-center font-semibold bg-rose-50 ${getValueClass(
+                              className={`text-center font-semibold tabular-nums bg-lp-danger-soft ${getValueClass(
                                 employee.total_deduction ?? 0,
-                                "text-rose-600"
+                                "text-lp-danger"
                               )}`}
                             >
                               {employee.total_deduction || 0}
@@ -541,8 +524,8 @@ const EmployeeLeaveTable = () => {
                           </TableRow>
                         ))}
                         {/* Totals Row */}
-                        <TableRow className="bg-slate-100 font-semibold border-t-2">
-                          <TableCell className="sticky left-0 bg-slate-100 z-10 text-slate-800">
+                        <TableRow className="bg-lp-sunken font-semibold border-t border-lp-border hover:bg-lp-sunken">
+                          <TableCell className="sticky left-0 bg-lp-sunken z-10 text-lp-ink">
                             Total
                           </TableCell>
                           {MONTH_KEYS.map((month) => {
@@ -557,21 +540,21 @@ const EmployeeLeaveTable = () => {
                             );
                             const totalClass =
                               total > 0
-                                ? "text-slate-900"
+                                ? "text-lp-ink"
                                 : total < 0
-                                  ? "text-rose-600"
-                                  : "text-slate-500";
+                                  ? "text-lp-danger"
+                                  : "text-lp-ink-subtle";
                             return (
                               <Fragment key={month}>
                                 <TableCell
-                                  className={`text-center ${totalClass}`}
+                                  className={`text-center tabular-nums ${totalClass}`}
                                 >
                                   {total}
                                 </TableCell>
                                 <TableCell
-                                  className={`text-center ${getValueClass(
+                                  className={`text-center tabular-nums ${getValueClass(
                                     deductionTotal,
-                                    "text-rose-600"
+                                    "text-lp-danger"
                                   )}`}
                                 >
                                   {deductionTotal}
@@ -580,19 +563,19 @@ const EmployeeLeaveTable = () => {
                             );
                           })}
                           <TableCell
-                            className={`text-center bg-blue-100 ${grandTotal > 0
-                              ? "text-blue-700"
+                            className={`text-center tabular-nums bg-lp-primary-soft ${grandTotal > 0
+                              ? "text-lp-primary-ink"
                               : grandTotal < 0
-                                ? "text-rose-600"
-                                : "text-slate-500"
+                                ? "text-lp-danger"
+                                : "text-lp-ink-subtle"
                               }`}
                           >
                             {grandTotal}
                           </TableCell>
                           <TableCell
-                            className={`text-center bg-rose-100 ${getValueClass(
+                            className={`text-center tabular-nums bg-lp-danger-soft ${getValueClass(
                               grandTotalDeduction,
-                              "text-rose-600"
+                              "text-lp-danger"
                             )}`}
                           >
                             {grandTotalDeduction}
@@ -603,7 +586,7 @@ const EmployeeLeaveTable = () => {
                       <TableRow>
                         <TableCell
                           colSpan={26}
-                          className="text-center py-8 text-slate-500"
+                          className="text-center py-8 text-lp-ink-muted"
                         >
                           No leave data found for the selected filters
                         </TableCell>

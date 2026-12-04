@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import "react-quill/dist/quill.snow.css";
 import {
   Users,
@@ -99,69 +100,73 @@ function Departments({ value }) {
 
   return (
     <>
-      <Card className="border-0 shadow-md">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-            <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-              <Users className="h-5 w-5" />
-            </span>
-            <span>Department Management</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+      <Card className="overflow-hidden shadow-xs">
+        <SectionHeader
+          className="border-b border-lp-border"
+          tone="violet"
+          icon={Users}
+          title="Departments"
+          subtitle="The teams in your company. Every employee belongs to one."
+        />
+        <CardContent className="space-y-4 p-4">
           {/* Add New Department */}
-          <div className="p-4 bg-slate-50 rounded-lg">
-            <h3 className="font-bold text-slate-700 font-graphik capitalize tracking-wider mb-4">
-              Add New Department
+          <div className={"lp-tone--violet rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] p-4"}>
+            <h3 className="mb-3 text-sm font-semibold text-[var(--t-ink)]">
+              Add a new department
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Input
-                  className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                  className="w-full"
                   placeholder="Department Name"
                   name="name"
                   value={newDepartment?.name ?? ""}
                   onChange={handleChange}
                 />
                 {errors.name && (
-                  <p className="text-red-500 text-sm">{errors.name}</p>
+                  <p className="mt-1.5 text-xs text-lp-danger">{errors.name}</p>
                 )}
               </div>
               <div>
                 <Input
-                  className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                  className="w-full"
                   placeholder="Description"
                   name="description"
                   value={newDepartment?.description ?? ""}
                   onChange={handleChange}
                 />
                 {errors.description && (
-                  <p className="text-red-500 text-sm">{errors.description}</p>
+                  <p className="mt-1.5 text-xs text-lp-danger">{errors.description}</p>
                 )}
               </div>
             </div>
-            <Button
-              onClick={addDepartment}
-              disabled={loader}
-              className="mt-4 border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              {loader ? "saving data..." : "Save Department Details"}
-            </Button>
+            <div className="mt-3 flex justify-end">
+              <Button
+                onClick={addDepartment}
+                disabled={loader}
+                className="w-full sm:w-auto"
+              >
+                <Plus className="h-4 w-4" />
+                {loader ? "Saving..." : "Save department details"}
+              </Button>
+            </div>
           </div>
 
           {/* Existing Departments */}
-          <div className="space-y-4">
+          <div className="overflow-hidden rounded-lg border border-lp-border empty:hidden">
             {listDepartment?.map((dept) => (
               <div
                 key={dept.id}
-                className="flex items-center justify-between p-4 font-graphik border border-slate-200 rounded-lg"
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-lp-border bg-lp-surface px-4 py-2.5 last:border-b-0 hover:bg-lp-canvas"
               >
-                <div>
-                  <h4 className="font-medium text-slate-800 font-graphik">{dept.name}</h4>
-                  <p className="text-sm text-slate-500 font-graphik">{dept.description}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <IconTile tone="violet" icon={Users} size="sm" />
+                  <div className="min-w-0">
+                    <h4 className="text-sm font-semibold text-lp-ink">{dept.name}</h4>
+                    <p className="mt-0.5 text-xs text-lp-ink-subtle">{dept.description}</p>
+                  </div>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex shrink-0 items-center gap-1">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -172,7 +177,7 @@ function Departments({ value }) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-red-600"
+                    className="text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger"
                     onClick={() => {
                       confirmFn({
                         onDelete: async () => {
@@ -199,7 +204,14 @@ function Departments({ value }) {
             ))}
           </div>
 
-          {listDepartment?.length == 0 && <NoDataFound />}
+          {listDepartment?.length == 0 && (
+            <FriendlyEmpty
+              tone="violet"
+              icon={Users}
+              title="No departments yet"
+              description="Add your first department above, like Sales or Engineering."
+            />
+          )}
         </CardContent>
       </Card>
       {/* Update Departments Dialog */}

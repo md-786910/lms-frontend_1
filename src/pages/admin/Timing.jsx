@@ -11,7 +11,11 @@ import {
   AlertTriangle,
   CheckCircle,
   User,
+  Timer,
+  CalendarRange,
+  ClipboardList,
 } from "lucide-react";
+import { PageHero, StatTile, SectionHeader } from "@/components/kit";
 import {
   Popover,
   PopoverContent,
@@ -82,26 +86,26 @@ const Timing = () => {
   const getStatusColor = (status) => {
     switch (status) {
       case "Present":
-        return "bg-green-100 text-green-800";
+        return "border-transparent bg-lp-success-soft text-lp-success hover:bg-lp-success-soft";
       case "Late":
-        return "bg-orange-100 text-orange-800";
+        return "border-transparent bg-lp-warning-soft text-lp-warning hover:bg-lp-warning-soft";
       case "Absent":
-        return "bg-red-100 text-red-800";
+        return "border-transparent bg-lp-danger-soft text-lp-danger hover:bg-lp-danger-soft";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "border-transparent bg-lp-sunken text-lp-ink-muted hover:bg-lp-sunken";
     }
   };
 
   const getStatusIcon = (status) => {
     switch (status) {
       case "Present":
-        return <CheckCircle className="h-4 w-4 text-green-600" />;
+        return <CheckCircle className="h-4 w-4 shrink-0 text-lp-success" />;
       case "Late":
-        return <AlertTriangle className="h-4 w-4 text-orange-600" />;
+        return <AlertTriangle className="h-4 w-4 shrink-0 text-lp-warning" />;
       case "Absent":
-        return <User className="h-4 w-4 text-red-600" />;
+        return <User className="h-4 w-4 shrink-0 text-lp-danger" />;
       default:
-        return <Clock className="h-4 w-4 text-gray-600" />;
+        return <Clock className="h-4 w-4 shrink-0 text-lp-ink-subtle" />;
     }
   };
 
@@ -123,124 +127,94 @@ const Timing = () => {
   }, 0);
 
   return (
-    <div className="space-y-6 ">
+    <div className="space-y-4 pb-4">
       {/* Header */}
-
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">
-            Time & Attendance
-          </h1>
-          <p className="text-slate-600">
-            Track employee working hours and attendance
-          </p>
-        </div>
-        <div className="flex space-x-2">
-          <Button variant="outline" className="border-slate-200 text-slate-800">
-            Export Report
-          </Button>
-          <Button className="bg-primary text-white hover:bg-primary/90 shadow-sm">
-            <Clock className="h-4 w-4 mr-2" />
-            Time Settings
-          </Button>
-        </div>
-      </div>
+      <PageHero
+        tone="sky"
+        icon={Timer}
+        eyebrow="Attendance"
+        title="Time & attendance"
+        subtitle="See who's in today, who's running late and how many hours your team has worked."
+        actions={
+          <>
+            <Button className="h-10">
+              <Clock className="h-4 w-4" />
+              Time settings
+            </Button>
+            <Button variant="outline" className="h-10 bg-lp-surface">
+              Export report
+            </Button>
+          </>
+        }
+      />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="border border-slate-200 shadow-sm rounded-2xl">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">
-                  Present Today
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {presentCount}
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-700">
-                <CheckCircle className="h-6 w-6" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatTile
+          tone="green"
+          icon={CheckCircle}
+          label="Present today"
+          value={presentCount}
+          note="Checked in on time"
+        />
 
-        <Card className="border border-slate-200 shadow-sm rounded-2xl">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">
-                  Late Arrivals
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {lateCount}
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-amber-100 text-amber-700">
-                <AlertTriangle className="h-6 w-6" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <StatTile
+          tone="orange"
+          icon={AlertTriangle}
+          label="Late arrivals"
+          value={lateCount}
+          note="Came in after start time"
+        />
 
-        <Card className="border border-slate-200 shadow-sm rounded-2xl">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">Absent</p>
-                <p className="text-2xl font-bold text-slate-900">{absentCount}</p>
-              </div>
-              <div className="p-3 rounded-2xl bg-rose-100 text-rose-700">
-                <User className="h-6 w-6" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <StatTile
+          tone="red"
+          icon={User}
+          label="Absent"
+          value={absentCount}
+          note="Not checked in today"
+        />
 
-        <Card className="border border-slate-200 shadow-sm rounded-2xl">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">
-                  Total Hours
-                </p>
-                <p className="text-2xl font-bold text-slate-900">
-                  {totalWorkHours.toFixed(1)}h
-                </p>
-              </div>
-              <div className="p-3 rounded-2xl bg-indigo-100 text-indigo-700">
-                <TrendingUp className="h-6 w-6" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <StatTile
+          tone="sky"
+          icon={TrendingUp}
+          label="Total hours"
+          value={<>{totalWorkHours.toFixed(1)}h</>}
+          note="Worked by the team today"
+        />
       </div>
 
-      {/* Filters */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl">
-        <CardContent className="p-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+      {/* Work surface: title + toolbar + time records table */}
+      <section className="lp-card overflow-hidden">
+        <SectionHeader
+          tone="sky"
+          icon={ClipboardList}
+          title={<>Today's attendance - {new Date(selectedDate).toLocaleDateString()}</>}
+          subtitle="Check-ins, hours and status for each person."
+        />
+
+        {/* Toolbar */}
+        <div className="px-4 pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lp-ink-subtle" />
               <Input
                 placeholder="Search by employee name or department..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="h-9 pl-9 text-[13px]"
               />
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-2">
               <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-40 justify-start text-left font-normal",
-                      !selectedDate && "text-muted-foreground"
+                      "h-9 w-full sm:w-48 justify-start text-left text-[13px] font-normal",
+                      !selectedDate && "text-lp-ink-subtle"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4 text-slate-400" />
+                    <CalendarIcon className="h-4 w-4 text-lp-ink-subtle" />
                     {selectedDate ? (
                       format(new Date(selectedDate), "PPP")
                     ) : (
@@ -263,48 +237,41 @@ const Timing = () => {
                 </PopoverContent>
               </Popover>
             </div>
-            <Button variant="outline">Filter by Status</Button>
+            <Button variant="outline" className="h-9 text-[13px]">Filter by status</Button>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Time Records Table */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl">
-        <CardHeader>
-          <CardTitle>
-            Today's Attendance - {new Date(selectedDate).toLocaleDateString()}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
+        {/* Time Records Table */}
+        <div>
+          <div className="overflow-x-auto border-t border-lp-border">
+            <table className="w-full min-w-[1040px] border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="text-left py-3 px-4 font-medium text-slate-700">
+                <tr>
+                  <th className="lp-friendly-th first:pl-4">
                     Employee
                   </th>
-                  <th className="text-left py-3 px-4 font-medium text-slate-700">
+                  <th className="lp-friendly-th first:pl-4">
                     Department
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
-                    Check In
+                  <th className="lp-friendly-th first:pl-4 text-center">
+                    Check in
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
-                    Check Out
+                  <th className="lp-friendly-th first:pl-4 text-center">
+                    Check out
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
-                    Work Hours
+                  <th className="lp-friendly-th first:pl-4 text-center">
+                    Work hours
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
-                    Break Time
+                  <th className="lp-friendly-th first:pl-4 text-center">
+                    Break time
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
+                  <th className="lp-friendly-th first:pl-4 text-center">
                     Overtime
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
+                  <th className="lp-friendly-th first:pl-4 text-center">
                     Status
                   </th>
-                  <th className="text-center py-3 px-4 font-medium text-slate-700">
+                  <th className="lp-friendly-th first:pl-4 text-center">
                     Location
                   </th>
                 </tr>
@@ -313,45 +280,48 @@ const Timing = () => {
                 {timeRecords.map((record) => (
                   <tr
                     key={record.employeeId}
-                    className="border-b border-slate-100 hover:bg-slate-50"
+                    className="border-b border-lp-border last:border-0 hover:bg-lp-canvas transition-colors"
                   >
-                    <td className="py-4 px-4">
-                      <div className="flex items-center space-x-3">
-                        {getStatusIcon(record.status)}
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-lp-ink">
+                      <div className="flex items-center gap-3">
+                        <span className="lp-tone--sky flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--t-soft)] ring-2 ring-[var(--t-border)]">
+                          {getStatusIcon(record.status)}
+                        </span>
                         <div>
-                          <p className="font-medium text-slate-800">
+                          <p className="text-sm font-semibold text-lp-ink">
                             {record.name}
                           </p>
-                          <p className="text-sm text-slate-500">
+                          <p className="text-xs text-lp-ink-subtle">
                             {record.employeeId}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-slate-600">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-lp-ink-muted">
                       {record.department}
                     </td>
-                    <td className="py-4 px-4 text-center text-slate-800">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink tabular-nums">
                       {record.checkIn}
                     </td>
-                    <td className="py-4 px-4 text-center text-slate-800">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink tabular-nums">
                       {record.checkOut}
                     </td>
-                    <td className="py-4 px-4 text-center font-medium text-slate-800">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center font-medium text-lp-ink tabular-nums">
                       {record.workHours}
                     </td>
-                    <td className="py-4 px-4 text-center text-slate-600">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.breakTime}
                     </td>
-                    <td className="py-4 px-4 text-center text-slate-600">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.overtime}
                     </td>
-                    <td className="py-4 px-4 text-center">
-                      <Badge className={getStatusColor(record.status)}>
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center">
+                      <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${getStatusColor(record.status)}`}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
                         {record.status}
                       </Badge>
                     </td>
-                    <td className="py-4 px-4 text-center text-slate-600">
+                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.location}
                     </td>
                   </tr>
@@ -359,29 +329,32 @@ const Timing = () => {
               </tbody>
             </table>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
       {/* Weekly Overview */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl">
-        <CardHeader>
-          <CardTitle>Weekly Overview</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
+      <Card className="min-w-0 overflow-hidden">
+        <SectionHeader
+          tone="sky"
+          icon={CalendarRange}
+          title="Weekly overview"
+          subtitle="How many people were present each day."
+        />
+        <CardContent className="px-4 pb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
               (day, index) => (
                 <div
                   key={day}
-                  className="text-center p-4 bg-slate-50 rounded-lg"
+                  className="lp-tone--sky text-center p-4 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)]"
                 >
-                  <p className="text-sm font-medium text-slate-600">{day}</p>
-                  <p className="text-2xl font-bold text-slate-800 mt-2">
+                  <p className="text-xs font-semibold text-[var(--t-ink)]">{day}</p>
+                  <p className="mt-2 text-xl font-semibold tracking-[-0.015em] tabular-nums text-lp-ink">
                     {index < 5
                       ? Math.floor(Math.random() * 10) + 35
                       : Math.floor(Math.random() * 5) + 5}
                   </p>
-                  <p className="text-xs text-slate-500">Present</p>
+                  <p className="text-xs text-lp-ink-subtle">Present</p>
                 </div>
               )
             )}

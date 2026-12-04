@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -112,25 +113,24 @@ function Designations({ value }) {
 
   return (
     <>
-      <Card className="border-0 shadow-md">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-            <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-              <BookA className="h-5 w-5" />
-            </span>
-            <span>Designation Management</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+      <Card className="overflow-hidden shadow-xs">
+        <SectionHeader
+          className="border-b border-lp-border"
+          tone="pink"
+          icon={BookA}
+          title="Designations"
+          subtitle="Job titles your employees can have, linked to a department."
+        />
+        <CardContent className="space-y-4 p-4">
           {/* Add New Designation */}
-          <div className="p-4 bg-slate-50 rounded-lg">
-            <h3 className="font-bold text-slate-700 font-graphik capitalize tracking-wider mb-4">
-              Add New Designation
+          <div className={"lp-tone--pink rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] p-4"}>
+            <h3 className="mb-3 text-sm font-semibold text-[var(--t-ink)]">
+              Add a new designation
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <Input
-                  className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                  className="w-full"
                   placeholder="Designation Name"
                   value={newDesignation.title}
                   onChange={(e) =>
@@ -141,7 +141,7 @@ function Designations({ value }) {
                   }
                 />
                 {errors.title && (
-                  <p className="text-red-500 text-sm">{errors.title}</p>
+                  <p className="mt-1.5 text-xs text-lp-danger">{errors.title}</p>
                 )}
               </div>
               <div>
@@ -159,7 +159,7 @@ function Designations({ value }) {
                   value={newDesignation.department_id?.toString()}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Department" className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" />
+                    <SelectValue placeholder="Select Department" className="truncate" />
                   </SelectTrigger>
                   <SelectContent>
                     {departmentsList?.map((dept) => (
@@ -170,36 +170,42 @@ function Designations({ value }) {
                   </SelectContent>
                 </Select>
                 {errors.department_id && (
-                  <p className="text-red-500 text-sm mt-1">
+                  <p className="mt-1.5 text-xs text-lp-danger">
                     {errors.department_id}
                   </p>
                 )}
               </div>
             </div>
-            <Button
-              onClick={addDesignation}
-              disabled={loader}
-              className="mt-4 border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
-            >
-              <Plus className="h-4 w-4" />
-              {loader ? "saving data...." : "Save Designation Details"}
-            </Button>
+            <div className="mt-3 flex justify-end">
+              <Button
+                onClick={addDesignation}
+                disabled={loader}
+                className="w-full sm:w-auto"
+              >
+                <Plus className="h-4 w-4" />
+                {loader ? "Saving..." : "Save designation details"}
+              </Button>
+            </div>
           </div>
 
+          <div className="overflow-hidden rounded-lg border border-lp-border empty:hidden">
           {designations.map((designation) => (
             <div
               key={designation.id}
-              className="flex items-center justify-between p-4 border border-slate-200 rounded-lg"
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-lp-border bg-lp-surface px-4 py-2.5 last:border-b-0 hover:bg-lp-canvas"
             >
-              <div>
-                <h4 className="font-medium text-slate-800 font-graphik">
-                  {designation.title}
-                </h4>
-                <div className="text-sm text-slate-500 font-graphik mt-1">
-                  <span>{designation.department_name}</span>
+              <div className="flex min-w-0 items-center gap-3">
+                <IconTile tone="pink" icon={BookA} size="sm" />
+                <div className="min-w-0">
+                  <h4 className="text-sm font-semibold text-lp-ink">
+                    {designation.title}
+                  </h4>
+                  <div className="mt-0.5 text-xs text-lp-ink-subtle">
+                    <span>{designation.department_name}</span>
+                  </div>
                 </div>
               </div>
-              <div className="flex space-x-2">
+              <div className="flex shrink-0 items-center gap-1">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -210,7 +216,7 @@ function Designations({ value }) {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="text-red-600"
+                  className="text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger"
                   onClick={() => {
                     ConfirmFn({
                       onDelete: async () => {
@@ -235,8 +241,16 @@ function Designations({ value }) {
               </div>
             </div>
           ))}
+          </div>
 
-          {designations.length === 0 && <NoDataFound />}
+          {designations.length === 0 && (
+            <FriendlyEmpty
+              tone="pink"
+              icon={BookA}
+              title="No designations yet"
+              description="Add a job title above and link it to a department."
+            />
+          )}
         </CardContent>
       </Card>
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader, IconTile } from "@/components/kit";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +46,7 @@ import Designations from "../../components/settings/Designations";
 import Leave from "../../components/settings/Leave";
 
 function Templates({ value }) {
+  const { toast } = useToast();
   // Template state management
   const [selectedTemplate, setSelectedTemplate] = useState("");
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
@@ -256,50 +258,51 @@ function Templates({ value }) {
 
   return (
     <>
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <FileText className="h-5 w-5" />
-            <span>Template Management</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-8">
+      <Card className="overflow-hidden shadow-xs">
+        <SectionHeader
+          className="border-b border-lp-border"
+          tone="teal"
+          icon={FileText}
+          title="Templates"
+          subtitle="Ready-made payslips and emails your company sends out."
+        />
+        <CardContent className="p-0">
           {/* PDF Templates Section */}
           <div>
-            <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center">
-              <FileText className="h-5 w-5 mr-2 text-red-600" />
-              PDF Templates
+            <h3 className="flex items-center gap-2 border-b border-lp-border bg-lp-canvas px-4 py-2.5 text-xs font-semibold text-lp-ink-muted">
+              <FileText className="h-3.5 w-3.5 text-lp-ink-subtle" />
+              PDF templates
             </h3>
-            <div className="grid grid-cols-1 gap-4">
-              <Card className="p-6 border-2 border-red-100 bg-gradient-to-r from-red-50 to-orange-50">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-slate-800 mb-2 flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-red-600" />
+            <div className="grid grid-cols-1">
+              <Card className="rounded-none border-0 border-b border-lp-border px-4 py-3 shadow-none">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 flex-1">
+                    <h4 className="mb-2 flex items-center gap-3 text-sm font-semibold text-lp-ink">
+                      <IconTile tone="red" icon={FileText} size="sm" />
                       Payslip Template
                     </h4>
-                    <p className="text-sm text-slate-600 mb-3">
+                    <p className="mb-3 max-w-[640px] text-[13px] text-lp-ink-muted">
                       PDF template for employee payslips with automatic data
                       mapping (salary, EPF, ESI, tax calculations)
                     </p>
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <Badge variant="secondary" className="text-xs">
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="secondary" className="whitespace-nowrap">
                         Auto-calculate EPF
                       </Badge>
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="whitespace-nowrap">
                         Tax deductions
                       </Badge>
-                      <Badge variant="secondary" className="text-xs">
+                      <Badge variant="secondary" className="whitespace-nowrap">
                         Salary breakdown
                       </Badge>
                     </div>
                   </div>
                   <Button
                     onClick={() => openTemplateEditor("payslip")}
-                    className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700"
+                    className="w-full shrink-0 sm:w-auto"
                   >
-                    <Edit3 className="h-4 w-4 mr-2" />
-                    Edit PDF Template
+                    <Edit3 className="h-4 w-4" />
+                    Edit PDF template
                   </Button>
                 </div>
               </Card>
@@ -308,62 +311,62 @@ function Templates({ value }) {
 
           {/* Email Templates Section */}
           <div>
-            <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center">
-              <Mail className="h-5 w-5 mr-2 text-blue-600" />
-              Email Templates
+            <h3 className="flex items-center gap-2 border-b border-lp-border bg-lp-canvas px-4 py-2.5 text-xs font-semibold text-lp-ink-muted">
+              <Mail className="h-3.5 w-3.5 text-lp-ink-subtle" />
+              Email templates
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="p-4 border-2 border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50">
-                <h4 className="font-medium text-slate-800 mb-2 flex items-center">
-                  <Calendar className="h-4 w-4 mr-2 text-green-600" />
+            <div className="grid grid-cols-1 divide-y divide-lp-border">
+              <Card className="grid grid-cols-1 items-center gap-x-4 gap-y-3 rounded-none border-0 px-4 py-4 shadow-none sm:grid-cols-[minmax(0,1fr)_auto]">
+                <h4 className="flex items-center gap-3 text-sm font-semibold text-lp-ink sm:col-start-1">
+                  <IconTile tone="green" icon={Calendar} size="sm" />
                   Leave Approval
                 </h4>
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="-mt-2 pl-11 text-[13px] text-lp-ink-muted sm:col-start-1">
                   Email template for leave approvals and notifications
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full border-blue-200 hover:bg-blue-50"
+                  className="w-full sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-auto"
                   onClick={() => openTemplateEditor("leave")}
                 >
-                  <Edit3 className="h-4 w-4 mr-2" />
-                  Edit Template
+                  <Edit3 className="h-4 w-4" />
+                  Edit template
                 </Button>
               </Card>
 
-              <Card className="p-4 border-2 border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50">
-                <h4 className="font-medium text-slate-800 mb-2 flex items-center">
-                  <Building2 className="h-4 w-4 mr-2 text-purple-600" />
+              <Card className="grid grid-cols-1 items-center gap-x-4 gap-y-3 rounded-none border-0 px-4 py-4 shadow-none sm:grid-cols-[minmax(0,1fr)_auto]">
+                <h4 className="flex items-center gap-3 text-sm font-semibold text-lp-ink sm:col-start-1">
+                  <IconTile tone="blue" icon={Building2} size="sm" />
                   Employment Letter
                 </h4>
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="-mt-2 pl-11 text-[13px] text-lp-ink-muted sm:col-start-1">
                   Email template for employment verification letters
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full border-blue-200 hover:bg-blue-50"
+                  className="w-full sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-auto"
                   onClick={() => openTemplateEditor("employment")}
                 >
-                  <Edit3 className="h-4 w-4 mr-2" />
-                  Edit Template
+                  <Edit3 className="h-4 w-4" />
+                  Edit template
                 </Button>
               </Card>
 
-              <Card className="p-4 border-2 border-blue-100 bg-gradient-to-br from-blue-50 to-indigo-50">
-                <h4 className="font-medium text-slate-800 mb-2 flex items-center">
-                  <Users className="h-4 w-4 mr-2 text-emerald-600" />
+              <Card className="grid grid-cols-1 items-center gap-x-4 gap-y-3 rounded-none border-0 px-4 py-4 shadow-none sm:grid-cols-[minmax(0,1fr)_auto]">
+                <h4 className="flex items-center gap-3 text-sm font-semibold text-lp-ink sm:col-start-1">
+                  <IconTile tone="violet" icon={Users} size="sm" />
                   Welcome Email
                 </h4>
-                <p className="text-sm text-slate-500 mb-4">
+                <p className="-mt-2 pl-11 text-[13px] text-lp-ink-muted sm:col-start-1">
                   Email template for new employee welcome and invitations
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full border-blue-200 hover:bg-blue-50"
+                  className="w-full sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:w-auto"
                   onClick={() => openTemplateEditor("invitation")}
                 >
-                  <Edit3 className="h-4 w-4 mr-2" />
-                  Edit Template
+                  <Edit3 className="h-4 w-4" />
+                  Edit template
                 </Button>
               </Card>
             </div>
@@ -372,13 +375,13 @@ function Templates({ value }) {
       </Card>
 
       <Dialog open={templateDialogOpen} onOpenChange={setTemplateDialogOpen}>
-        <DialogContent className="max-w-5xl max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center space-x-2">
+        <DialogContent className="max-h-[85vh] w-[calc(100vw-2rem)] max-w-5xl gap-0 overflow-y-auto rounded-xl p-0">
+          <DialogHeader className="border-b border-lp-border px-4 pt-4 pb-4">
+            <DialogTitle className="flex items-center gap-2 text-[15px] font-semibold text-lp-ink">
               {templates[selectedTemplate]?.type === "pdf" ? (
-                <FileText className="h-5 w-5 text-red-600" />
+                <FileText className="h-[18px] w-[18px] text-lp-danger" />
               ) : (
-                <Mail className="h-5 w-5 text-blue-600" />
+                <Mail className="h-[18px] w-[18px] text-lp-primary-ink" />
               )}
               <span>
                 Edit{" "}
@@ -391,10 +394,10 @@ function Templates({ value }) {
               </span>
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <Label className="text-base font-medium">Template Content</Label>
-              <div className="border-2 border-slate-200 rounded-lg overflow-hidden">
+          <div className="space-y-4 px-4 pt-4">
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-[13px] font-medium text-lp-ink">Template Content</Label>
+              <div className="overflow-hidden rounded-md border border-lp-border-strong">
                 <ReactQuill
                   theme="snow"
                   value={currentTemplateContent}
@@ -416,13 +419,13 @@ function Templates({ value }) {
               </div>
             </div>
 
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <h4 className="font-semibold text-blue-800 mb-3 flex items-center">
-                  <Users className="h-4 w-4 mr-2" />
+            <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="rounded-lg border border-lp-border bg-lp-canvas p-4">
+                <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-lp-ink">
+                  <Users className="h-4 w-4" />
                   Employee Variables
                 </h4>
-                <div className="grid grid-cols-1 gap-1 text-sm text-blue-700">
+                <div className="grid grid-cols-1 gap-1 break-all font-mono text-xs text-lp-primary-ink">
                   <code>{"{{employee_name}}"}</code>
                   <code>{"{{employee_id}}"}</code>
                   <code>{"{{department}}"}</code>
@@ -433,12 +436,12 @@ function Templates({ value }) {
               </div>
 
               {selectedTemplate === "payslip" && (
-                <div className="p-4 bg-green-50 rounded-lg border border-green-200">
-                  <h4 className="font-semibold text-green-800 mb-3 flex items-center">
-                    <DollarSign className="h-4 w-4 mr-2" />
+                <div className="rounded-lg border border-lp-border bg-lp-canvas p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-lp-ink">
+                    <DollarSign className="h-4 w-4" />
                     Salary & Deduction Variables
                   </h4>
-                  <div className="grid grid-cols-1 gap-1 text-sm text-green-700">
+                  <div className="grid grid-cols-1 gap-1 break-all font-mono text-xs text-lp-success">
                     <code>{"{{basic_salary}}"}</code>
                     <code>{"{{hra}}"}</code>
                     <code>{"{{epf}}"}</code>
@@ -452,12 +455,12 @@ function Templates({ value }) {
               )}
 
               {selectedTemplate !== "payslip" && (
-                <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-                  <h4 className="font-semibold text-purple-800 mb-3 flex items-center">
-                    <Building2 className="h-4 w-4 mr-2" />
+                <div className="rounded-lg border border-lp-border bg-lp-canvas p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold text-lp-ink">
+                    <Building2 className="h-4 w-4" />
                     Company & Date Variables
                   </h4>
-                  <div className="grid grid-cols-1 gap-1 text-sm text-purple-700">
+                  <div className="grid grid-cols-1 gap-1 break-all font-mono text-xs text-lp-info">
                     <code>{"{{company_name}}"}</code>
                     <code>{"{{company_address}}"}</code>
                     <code>{"{{hr_email}}"}</code>
@@ -469,7 +472,7 @@ function Templates({ value }) {
               )}
             </div>
 
-            <div className="flex justify-end space-x-3 pt-4 border-t">
+            <div className="-mx-4 flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
               <Button
                 variant="outline"
                 onClick={() => setTemplateDialogOpen(false)}
@@ -478,10 +481,9 @@ function Templates({ value }) {
               </Button>
               <Button
                 onClick={saveTemplate}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
               >
-                <Save className="h-4 w-4 mr-2" />
-                Save Template
+                <Save className="h-4 w-4" />
+                Save template
               </Button>
             </div>
           </div>

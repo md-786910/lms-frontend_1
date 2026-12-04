@@ -32,6 +32,10 @@ import {
   AlarmClockMinus,
   X,
   IndianRupee,
+  Wallet,
+  TrendingDown,
+  BadgeCheck,
+  Hash,
 } from "lucide-react";
 import {
   Tooltip,
@@ -41,19 +45,19 @@ import {
 import { salaryAPI } from "../../api/salaryApi";
 import dayjs from "dayjs";
 import debounce from "lodash/debounce";
-import NoDataFound from "../../common/NoDataFound";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import axiosInstance from "../../api/axiosInstance";
 
 const getStatusColor = (status) => {
   switch (status) {
     case "paid":
-      return "bg-green-100 text-green-800";
+      return "bg-lp-success-soft text-lp-success hover:bg-lp-success-soft capitalize";
     case "pending":
-      return "bg-orange-100 text-orange-800";
+      return "bg-lp-warning-soft text-lp-warning hover:bg-lp-warning-soft capitalize";
     case "processing":
-      return "bg-blue-100 text-blue-800";
+      return "bg-lp-info-soft text-lp-info hover:bg-lp-info-soft capitalize";
     default:
-      return "bg-gray-100 text-gray-800";
+      return "bg-lp-sunken text-lp-ink-muted hover:bg-lp-sunken capitalize";
   }
 };
 const tooltip = {
@@ -169,135 +173,120 @@ const Salary = () => {
   }, [searchTerm, statusFilter, monthFilter]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 pb-4">
       {/* Header */}
-        <Card className="border border-slate-200 shadow-lg rounded-md bg-slate-900 text-white">
-          <CardContent className="p-5 md:p-7">
-            <div className="grid grid-cols-12 items-center gap-4 relative">
-              <div className="col-span-12 md:col-span-8 space-y-2">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-bold font-graphik text-[#FFFFFF]">
-                    Salary Management
-                  </h1>
-                </div>
-                <p className="text-[#FFFFFF] font-medium text-sm font-graphik">
-                  Manage employee salaries, payouts, and monthly payroll flows with a clear snapshot of totals.
-                </p>
-              </div>
-              <div className="flex items-center gap-3 absolute right-5 top-1/2 -translate-y-1/2">
+      <PageHero
+        tone="amber"
+        icon={Wallet}
+        title="Salary management"
+        subtitle="Review everyone's pay for the month, check what's paid or pending, and generate payslips in a click."
+        actions={
+          <>
+              <Tooltip delayDuration={100}>
+                <TooltipTrigger asChild>
+                  <CircleAlert className="h-4 w-4 shrink-0 cursor-pointer text-lp-ink-subtle hover:text-lp-ink" />
+                </TooltipTrigger>
+                <TooltipContent
+                  side="top"
+                  align="center"
+                  {...tooltip}
+                  className="w-64 text-xs"
+                />
+              </Tooltip>
+
+              <Button
+                className="h-10 border border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-hover hover:border-lp-border-strong"
+                onClick={handleExportReport}
+              >
+                <Download className="h-4 w-4 text-lp-ink-subtle" />
+                Export report
+              </Button>
+
+              <div>
                 <Button
-                  className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                  onClick={handleExportReport}
+                  className="h-10 w-full sm:w-auto"
+                  onClick={async () => {
+                    const resp = await salaryAPI.importCurrentSalaryManually();
+                    if (resp.status == 200) {
+                      callSalaryHistory();
+                    }
+                  }}
                 >
-                  <Download className="h-4 w-4 text-slate-500" />
-                  Export Report
+                  Import employee
                 </Button>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+          </>
+        }
+      />
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="border border-slate-200 shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-slate-600 text-sm font-semibold font-graphik">
-                    Total Payroll
-                  </p>
-                  <p className="text-2xl font-semibold text-slate-900 font-graphik">
-                    ₹{dashboard?.total_netpay?.toLocaleString()}
-                  </p>
-                </div>
-                <div className="p-3 rounded-2xl bg-blue-100 text-blue-700">
-                  <DollarSign className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* KPI row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatTile
+          tone="amber"
+          icon={IndianRupee}
+          label="Total payroll"
+          value={<>₹{dashboard?.total_netpay?.toLocaleString()}</>}
+          note="Net pay for everyone this month"
+        />
+        <StatTile
+          tone="green"
+          icon={TrendingUp}
+          label="Paid amount"
+          value={<>₹{dashboard?.paid_amount?.toLocaleString()}</>}
+          note="Already paid out"
+        />
+        <StatTile
+          tone="orange"
+          icon={Calendar}
+          label="Pending amount"
+          value={<>₹{dashboard?.pending_amount?.toLocaleString()}</>}
+          note="Still waiting to be paid"
+        />
+        <StatTile
+          tone="blue"
+          icon={Users}
+          label="Employees"
+          value={dashboard?.employee_count}
+          note="People on payroll"
+        />
+      </div>
 
-          <Card className="border border-slate-200 shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-slate-600 text-sm font-semibold font-graphik">
-                    Paid Amount
-                  </p>
-                  <p className="text-2xl font-semibold text-slate-900 font-graphik">
-                    ₹{dashboard?.paid_amount?.toLocaleString()}
-                  </p>
-                </div>
-                <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-700">
-                  <TrendingUp className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Work surface: title + toolbar + salary table */}
+      <section className="lp-card min-w-0 overflow-hidden">
+        <SectionHeader
+          tone="amber"
+          icon={AlarmClockMinus}
+          title="Salary details"
+          subtitle="Each employee's pay for the selected month"
+        />
 
-          <Card className="border border-slate-200 shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-slate-600 text-sm font-semibold font-graphik">
-                    Pending Amount
-                  </p>
-                  <p className="text-2xl font-semibold text-slate-900 font-graphik">
-                    ₹{dashboard?.pending_amount?.toLocaleString()}
-                  </p>
-                </div>
-                <div className="p-3 rounded-2xl bg-amber-100 text-amber-700">
-                  <Calendar className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border border-slate-200 shadow-sm rounded-2xl">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-slate-600 text-sm font-semibold font-graphik">Employees</p>
-                  <p className="text-2xl font-semibold text-slate-900 font-graphik">
-                    {dashboard?.employee_count}
-                  </p>
-                </div>
-                <div className="p-3 rounded-2xl bg-indigo-100 text-indigo-700">
-                  <Users className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-      {/* Search and Filters */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl">
-        <CardContent className="p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+        {/* Toolbar */}
+        <div className="px-4 pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lp-ink-subtle" />
               <Input
                 placeholder="Search by employee name or ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="h-9 pl-9 text-[13px]"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40 h-11 border-slate-200 rounded-xl font-medium">
-                <SelectValue placeholder="Filter by Status" className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" />
+              <SelectTrigger className="h-9 w-full text-[13px] sm:w-44">
+                <SelectValue placeholder="Filter by Status" className="truncate" />
               </SelectTrigger>
-              <SelectContent className="border border-slate-200 focus:border-slate-900 transition-all font-graphik">
+              <SelectContent className="font-graphik">
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="paid">Paid</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
               </SelectContent>
             </Select>
             <Select value={monthFilter} onValueChange={setMonthFilter}>
-              <SelectTrigger className="w-40 h-11 border-slate-200 rounded-xl font-medium">
-                <SelectValue placeholder="Filter by Month" className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" />
+              <SelectTrigger className="h-9 w-full text-[13px] sm:w-44">
+                <SelectValue placeholder="Filter by Month" className="truncate" />
               </SelectTrigger>
-              <SelectContent className="border border-slate-200 focus:border-slate-900 transition-all font-graphik">
+              <SelectContent className="font-graphik">
                 <SelectItem value={"current"}>Current Month</SelectItem>
                 <SelectItem value={1}>January</SelectItem>
                 <SelectItem value={2}>February</SelectItem>
@@ -313,73 +302,37 @@ const Salary = () => {
                 <SelectItem value={12}>December</SelectItem>
               </SelectContent>
             </Select>
-
-            <div className="relative ">
-              <Button
-                className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white font-graphik mb-1 h-11 rounded-xl"
-                onClick={async () => {
-                  const resp = await salaryAPI.importCurrentSalaryManually();
-                  if (resp.status == 200) {
-                    callSalaryHistory();
-                  }
-                }}
-              >
-                Import employee
-              </Button>
-
-              <Tooltip delayDuration={100}>
-                <TooltipTrigger asChild>
-                  <CircleAlert className="cursor-pointer absolute right-0 top h-4 w-4 text-slate-400" />
-                </TooltipTrigger>
-                <TooltipContent
-                  side="top"
-                  align="center"
-                  {...tooltip}
-                  className="text-xs w-64 "
-                />
-              </Tooltip>
-            </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Salary Table */}
-      <div className="p-6 bg-[#FFFFFF] border border-slate-200 rounded-lg shadow-md">
-        <div className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider mb-5 border-b border-gray-100 pb-3">
-          <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-            <AlarmClockMinus className="h-5 w-5" />
-          </span>
-          <span>
-            Salary Details
-          </span>
         </div>
-        <div className="rounded-lg border border-slate-200">
-          <div className="overflow-x-auto">
-            <table className="w-full">
+
+        {/* Salary Table */}
+        <div className="overflow-hidden">
+          <div className="overflow-x-auto border-t border-lp-border">
+            <table className="w-full min-w-[900px] border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200">
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                <tr>
+                  <th className="lp-friendly-th first:pl-4">
                     Employee
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                  <th className="lp-friendly-th first:pl-4">
                     Position
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
-                    Base Salary
+                  <th className="lp-friendly-th first:pl-4">
+                    Base salary
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                  <th className="lp-friendly-th first:pl-4">
                     Bonus
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                  <th className="lp-friendly-th first:pl-4">
                     Deductions
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
-                    Net Salary
+                  <th className="lp-friendly-th first:pl-4">
+                    Net salary
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                  <th className="lp-friendly-th first:pl-4">
                     Status
                   </th>
-                  <th className="py-3 px-4 font-semibold text-start text-slate-700 font-graphik">
+                  <th className="lp-friendly-th first:pl-4">
                     Actions
                   </th>
                 </tr>
@@ -396,40 +349,41 @@ const Salary = () => {
                   return (
                     <tr
                       key={salary.id}
-                      className="border-b border-slate-100 hover:bg-slate-50"
+                      className="border-b border-lp-border last:border-0 hover:bg-lp-canvas transition-colors"
                     >
-                      <td className="py-4 px-4 text-start text-slate-600 font-graphik">
+                      <td className="px-4 py-2.5 pl-4 align-middle whitespace-nowrap text-lp-ink">
                         <div>
-                          <p className="font-medium text-slate-800 font-graphik">
+                          <p className="text-sm font-semibold text-lp-ink">
                             {first_name + " " + last_name}
                           </p>
-                          <p className="text-xs text-slate-500 font-graphik">
+                          <p className="text-xs text-lp-ink-subtle">
                             {employee_no || `EMP-${salary?.employee?.id}`}
                           </p>
                         </div>
                       </td>
-                      <td className="py-4 px-4 text-start text-slate-600 font-graphik">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-ink-muted">
                         {salary.employee?.designation?.title || "N/A"}
                       </td>
-                      <td className="py-4 px-4 text-start text-slate-800 font-graphik">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-ink tabular-nums">
                         ₹{salary.base_salary.toLocaleString()}
                       </td>
-                      <td className="py-4 px-4 text-start text-green-600 font-graphik">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-success tabular-nums">
                         ₹{salary.bonus.toLocaleString()}
                       </td>
-                      <td className="py-4 px-4 text-start text-red-600 font-graphik">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-danger tabular-nums">
                         ₹{salary.deduction.toLocaleString()}
                       </td>
-                      <td className="py-4 px-4 text-start font-semibold text-slate-800 font-graphik">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap font-semibold text-lp-ink tabular-nums">
                         ₹{salary.net_salary.toLocaleString()}
                       </td>
-                      <td className="py-4 px-4 text-start font-graphik">
-                        <Badge className={getStatusColor(salary.status)}>
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap">
+                        <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full border-transparent px-2.5 text-xs font-semibold shadow-none ${getStatusColor(salary.status)}`}>
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
                           {salary.status}
                         </Badge>
                       </td>
-                      <td className="py-4 px-4 text-start font-graphik">
-                        <div className="">
+                      <td className="px-4 py-2.5 align-middle whitespace-nowrap">
+                        <div className="flex items-center gap-0.5">
                           <Button
                             variant="ghost"
                             size="sm"
@@ -504,42 +458,47 @@ const Salary = () => {
                 })}
               </tbody>
             </table>
-            {salaryDatas?.length === 0 && <NoDataFound />}
+            {salaryDatas?.length === 0 && (
+              <FriendlyEmpty
+                tone="amber"
+                icon={Wallet}
+                title="No salary records yet"
+                description="Try a different month or status — or import employees to start this month's payroll."
+              />
+            )}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* View Employee Salary Modal */}
       {showViewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm font-graphik">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lp-overlay)] p-4 font-graphik">
           {/* Modal */}
-          <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <Card className="bg-slate-900 text-white">
-              <CardContent className="p-4 md:p-6">
-                <div className="grid grid-cols-12 items-center gap-4">
-                    <div className="col-span-12 md:col-span-8 space-y-2">
+          <div className="relative w-full max-w-[520px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-lp-border bg-lp-surface shadow-lg animate-in fade-in zoom-in duration-200">
+            <Card className="rounded-none border-0 bg-transparent shadow-none text-lp-ink">
+              <CardContent className="border-b border-lp-border px-4 pt-4 pb-4">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-3">
-                        <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                          <AlarmClockMinus className="h-5 w-5" />
-                        </span>
-                        <div className="space-y-0.5">
-                          <h2 className="text-2xl font-semibold font-graphik text-[#FFFFFF] tracking-tight">
+                        <IconTile tone="amber" icon={AlarmClockMinus} />
+                        <div className="min-w-0 space-y-0.5">
+                          <h2 className="text-[15px] font-semibold text-lp-ink">
                             {selectedEmployee?.employee?.first_name} {selectedEmployee?.employee?.last_name}
                           </h2>
-                          <p className="text-[#FFFFFF] font-graphik font-medium">
+                          <p className="text-sm text-lp-ink-muted">
                             {selectedEmployee?.employee?.designation?.title || "Employee Details"}
                           </p>
                         </div>
                       </div>
                     </div>
-                  <div className="col-span-12 md:col-span-4 flex md:justify-end pb-2">
+                  <div className="flex shrink-0 justify-end">
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setShowViewModal(false)}
-                      className="rounded-md hover:bg-slate-100 bg-[#e2e8f0] text-slate-700 transition-colors"
+                      className="h-8 w-8 rounded-sm bg-transparent text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink"
                     >
-                      <X className="h-5 w-5" />
+                      <X className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -547,66 +506,79 @@ const Salary = () => {
             </Card>
 
             {selectedEmployee && (
-              <div className="p-5 space-y-5">
+              <div className="px-4 py-3 flex flex-col gap-4">
                 {/* Employee Quick Info */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="px-3 py-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Employee ID</p>
-                    <p className="text-sm font-semibold text-slate-800">
-                      {selectedEmployee.employee?.employee_no || `EMP-${selectedEmployee?.employee?.id}`}
-                    </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-lp-canvas border border-lp-border">
+                    <IconTile tone="violet" icon={Hash} size="sm" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-lp-ink-subtle">Employee ID</p>
+                      <p className="mt-0.5 text-sm font-semibold text-lp-ink">
+                        {selectedEmployee.employee?.employee_no || `EMP-${selectedEmployee?.employee?.id}`}
+                      </p>
+                    </div>
                   </div>
-                  <div className="px-3 py-2.5 rounded-lg bg-slate-50 border border-slate-100">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Status</p>
-                    <Badge variant="outline" className={`mt-0.5 text-[10px] h-5 ${getStatusColor(selectedEmployee.status)}`}>
-                      {selectedEmployee.status}
-                    </Badge>
+                  <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-lp-canvas border border-lp-border">
+                    <IconTile tone="sky" icon={BadgeCheck} size="sm" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-lp-ink-subtle">Status</p>
+                      <Badge variant="outline" className={`mt-1 inline-flex h-6 items-center gap-1.5 rounded-full border-transparent px-2.5 text-xs font-semibold ${getStatusColor(selectedEmployee.status)}`}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        {selectedEmployee.status}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
 
                 {/* Salary Breakdown */}
                 <div className="space-y-3">
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-1">Earnings & Deductions</h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="p-3 rounded-xl bg-white border border-slate-100 shadow-sm">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Base</p>
-                      <p className="text-sm font-bold text-slate-900 mt-0.5">₹{selectedEmployee.base_salary.toLocaleString()}</p>
+                  <h3 className="text-sm font-semibold text-lp-ink">Earnings & deductions</h3>
+                  <div className="divide-y divide-lp-border rounded-lg border border-lp-border">
+                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                      <div className="flex items-center gap-3">
+                        <IconTile tone="blue" icon={IndianRupee} size="sm" />
+                        <p className="text-sm font-medium text-lp-ink">Base</p>
+                      </div>
+                      <p className="text-sm font-semibold text-lp-ink tabular-nums">₹{selectedEmployee.base_salary.toLocaleString()}</p>
                     </div>
-                    <div className="p-3 rounded-xl bg-white border border-slate-100 shadow-sm text-emerald-600">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Bonus</p>
-                      <p className="text-sm font-bold mt-0.5">₹{selectedEmployee.bonus.toLocaleString()}</p>
+                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                      <div className="flex items-center gap-3">
+                        <IconTile tone="green" icon={TrendingUp} size="sm" />
+                        <p className="text-sm font-medium text-lp-ink">Bonus</p>
+                      </div>
+                      <p className="text-sm font-semibold text-lp-success tabular-nums">₹{selectedEmployee.bonus.toLocaleString()}</p>
                     </div>
-                    <div className="p-3 rounded-xl bg-white border border-slate-100 shadow-sm text-rose-600">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Deduction</p>
-                      <p className="text-sm font-bold mt-0.5">₹{selectedEmployee.deduction.toLocaleString()}</p>
+                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                      <div className="flex items-center gap-3">
+                        <IconTile tone="red" icon={TrendingDown} size="sm" />
+                        <p className="text-sm font-medium text-lp-ink">Deduction</p>
+                      </div>
+                      <p className="text-sm font-semibold text-lp-danger tabular-nums">₹{selectedEmployee.deduction.toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Net Salary Highlight */}
-                <div className="relative overflow-hidden p-4 rounded-xl bg-slate-900 text-white shadow-lg group">
-                  <div className="relative z-10 flex justify-between items-end">
-                    <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Net Monthly Salary</p>
-                      <p className="text-3xl font-black mt-1 tracking-tighter">
-                        ₹{selectedEmployee.net_salary.toLocaleString()}
-                      </p>
-                    </div>
-                    <IndianRupee className="h-12 w-12 text-white/5 absolute -right-2 -bottom-2 group-hover:scale-110 transition-transform duration-500" />
-                  </div>
-                </div>
+                <StatTile
+                  tone="green"
+                  icon={Wallet}
+                  label="Net monthly salary"
+                  value={<>₹{selectedEmployee.net_salary.toLocaleString()}</>}
+                  note="What lands in the employee's account"
+                />
+                <IndianRupee className="hidden" />
 
                 {/* Actions */}
-                <div className="flex gap-2 pt-1">
+                <div className="-mx-4 -mb-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-4 py-4 border-t border-lp-border bg-lp-canvas">
                   <Button
                     variant="outline"
-                    className="flex-1 font-bold text-xs py-5 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 transition-all"
+                    className="w-full sm:w-auto"
                     onClick={() => setShowViewModal(false)}
                   >
                     Close
                   </Button>
                   <Button
-                    className="flex-[2] bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-5 rounded-lg shadow-md hover:shadow-lg transition-all"
+                    className="w-full sm:w-auto"
                     disabled={loading}
                     onClick={async () => {
                       try {
@@ -626,7 +598,7 @@ const Salary = () => {
                       }
                     }}
                   >
-                    {loading ? "Generating..." : "Generate Payslip"}
+                    {loading ? "Generating..." : "Generate payslip"}
                   </Button>
                 </div>
               </div>
@@ -644,7 +616,7 @@ const Salary = () => {
             </DialogTitle>
           </DialogHeader>
           {selectedEmployee && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Base Salary</label>

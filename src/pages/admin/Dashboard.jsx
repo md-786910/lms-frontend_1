@@ -19,7 +19,31 @@ import {
   BellRing,
   CalendarX,
   ClipboardCheck,
+  ArrowRight,
+  User,
+  TrendingDown,
+  ChevronDown,
+  Sun,
+  TrendingUp,
+  Hourglass,
+  Activity,
+  PartyPopper,
+  Inbox,
+  CalendarDays,
+  CalendarRange,
+  History,
 } from "lucide-react";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+import { leaveApi } from "../../api/leave/leave";
 
 import { toast } from "sonner";
 
@@ -28,6 +52,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import { companyAPI } from "../../api/companyApi";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { useSocketContext } from "../../contexts/SocketContext";
@@ -50,6 +75,23 @@ const AdminDashboard = () => {
   const [downloading, setDownloading] = useState(false);
   const [showDownloadConfirm, setShowDownloadConfirm] = useState(false);
   const [showEmailConfirm, setShowEmailConfirm] = useState(false);
+  const [trendYear, setTrendYear] = useState(new Date().getFullYear());
+  const [trendSummary, setTrendSummary] = useState([]);
+  const [pendingTab, setPendingTab] = useState("leave");
+
+  useEffect(() => {
+    const fetchTrend = async () => {
+      try {
+        const response = await leaveApi.getYearlySummary({ year: trendYear });
+        if (response.data?.status) {
+          setTrendSummary(response.data?.data?.summary || []);
+        }
+      } catch (error) {
+        console.error("Error fetching leave trend:", error);
+      }
+    };
+    fetchTrend();
+  }, [trendYear, updateDashboard]);
 
   const unreadNotifications = notifications?.filter((a) => !a.read) || [];
 
@@ -93,32 +135,73 @@ const AdminDashboard = () => {
     return <LoadingSpinner />;
   }
 
+  const totalEmployees = dashboardData?.total_employee ?? 0;
+  const pctOfTotal = (n) =>
+    totalEmployees ? `${((n / totalEmployees) * 100).toFixed(1)}% of total` : "0% of total";
+  const monthDeductions = (dashboardData?.current_month_leaves || []).reduce(
+    (sum, row) => sum + (Number(row?.leave_deduction) || 0),
+    0
+  );
+
   const stats = [
     {
-      title: "Total Employees",
-      value: dashboardData?.total_employee ?? 0,
+      title: "Total employees",
+      value: totalEmployees,
       icon: Users,
-      tone: "indigo",
+      tone: "violet",
+      sub: "Everyone registered in your company",
     },
     {
-      title: "On Leave Today",
-      value: dashboardData?.on_leave_today_count ?? 0,
-      icon: UserX,
-      tone: "amber",
-    },
-    {
-      title: "Active Employees",
+      title: "Active employees",
       value: dashboardData?.active_employee ?? 0,
       icon: UserCheck,
-      tone: "emerald",
+      tone: "green",
+      sub: pctOfTotal(dashboardData?.active_employee ?? 0),
     },
-    // {
-    //   title: "Pending Proof of Work",
-    //   value: dashboardData?.pending_proof_of_work_count ?? 0,
-    //   icon: ClipboardCheck,
-    //   tone: "blue",
-    // },
+    {
+      title: "On leave today",
+      value: dashboardData?.on_leave_today_count ?? 0,
+      icon: UserX,
+      tone: "sky",
+      sub: pctOfTotal(dashboardData?.on_leave_today_count ?? 0),
+    },
+    {
+      title: "Pending requests",
+      value: (dashboardData?.pending_leave_requests || []).length,
+      icon: Clock,
+      tone: "amber",
+      sub: "Waiting for your approval",
+    },
+    {
+      title: "Leave deductions",
+      value: monthDeductions,
+      icon: TrendingDown,
+      tone: "red",
+      sub: "Leave days deducted this month",
+    },
   ];
+
+  const MONTH_KEYS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const trendData = MONTH_KEYS.map((month) => ({
+    month: month.slice(0, 3).toUpperCase(),
+    taken: trendSummary.reduce((sum, emp) => sum + (Number(emp?.[month]) || 0), 0),
+    deductions: trendSummary.reduce(
+      (sum, emp) => sum + (Number(emp?.[`${month}_deduction`]) || 0),
+      0
+    ),
+  }));
+  const thisYear = new Date().getFullYear();
+  const trendYears = [thisYear, thisYear - 1, thisYear - 2];
+  const holidayDates = [
+    ...(holidayList?.fixed_holidays || []),
+    ...(holidayList?.restricted_holidays || []),
+  ].map((h) => new Date(h.date));
+  const greeting = (() => {
+    const h = new Date().getHours();
+    if (h < 12) return "Good morning";
+    if (h < 17) return "Good afternoon";
+    return "Good evening";
+  })();
 
   const leaveData = (dashboardData?.on_leave_today || []).map(
     (leave, index) => ({
@@ -153,34 +236,40 @@ const AdminDashboard = () => {
 
   const toneStyles = {
     indigo: {
-      accent: "bg-indigo-600",
-      icon: "bg-indigo-100 text-indigo-700",
-      chip: "bg-indigo-50 text-indigo-700",
-      dot: "bg-indigo-600",
+      accent: "bg-lp-primary",
+      icon: "bg-lp-primary-soft text-lp-primary-ink",
+      chip: "bg-lp-primary-soft text-lp-primary-ink",
+      dot: "bg-lp-primary",
     },
     amber: {
-      accent: "bg-amber-500",
-      icon: "bg-amber-100 text-amber-700",
-      chip: "bg-amber-50 text-amber-700",
-      dot: "bg-amber-500",
+      accent: "bg-lp-accent",
+      icon: "bg-lp-accent-soft text-lp-accent-ink",
+      chip: "bg-lp-accent-soft text-lp-accent-ink",
+      dot: "bg-lp-accent",
     },
     emerald: {
-      accent: "bg-emerald-600",
-      icon: "bg-emerald-100 text-emerald-700",
-      chip: "bg-emerald-50 text-emerald-700",
-      dot: "bg-emerald-600",
+      accent: "bg-lp-success",
+      icon: "bg-lp-success-soft text-lp-success",
+      chip: "bg-lp-success-soft text-lp-success",
+      dot: "bg-lp-success",
     },
     slate: {
-      accent: "bg-slate-600",
-      icon: "bg-slate-100 text-slate-700",
-      chip: "bg-slate-50 text-slate-700",
-      dot: "bg-slate-600",
+      accent: "bg-lp-ink-muted",
+      icon: "bg-lp-sunken text-lp-ink-muted",
+      chip: "bg-lp-sunken text-lp-ink-muted",
+      dot: "bg-lp-ink-muted",
     },
     blue: {
-      accent: "bg-blue-600",
-      icon: "bg-blue-100 text-blue-700",
-      chip: "bg-blue-50 text-blue-700",
-      dot: "bg-blue-600",
+      accent: "bg-lp-primary",
+      icon: "bg-lp-info-soft text-lp-info",
+      chip: "bg-lp-info-soft text-lp-info",
+      dot: "bg-lp-info",
+    },
+    rose: {
+      accent: "bg-lp-danger",
+      icon: "bg-lp-danger-soft text-lp-danger",
+      chip: "bg-lp-danger-soft text-lp-danger",
+      dot: "bg-lp-danger",
     },
   };
 
@@ -236,7 +325,41 @@ const AdminDashboard = () => {
 
   return (
     <>
-      <div className="space-y-5">
+      <div className="space-y-4">
+        {/* Header */}
+        <PageHero
+          tone="blue"
+          icon={Sun}
+          title={<>{greeting}, Admin 👋</>}
+          subtitle="Here's what's happening in your organization today — who's away, what needs your approval and the latest activity."
+          actions={
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-10 gap-1.5 bg-lp-surface px-4 text-[13px]"
+                onClick={() => setShowHolidayModal(true)}
+              >
+                <CalendarIcon className="h-4 w-4" />
+                View holidays
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-10 gap-1.5 bg-lp-surface px-4 text-[13px]"
+                onClick={() => setShowDownloadConfirm(true)}
+                disabled={downloading}
+              >
+                {downloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                Download CSV
+              </Button>
+            </>
+          }
+        />
 
         {unreadNotifications.length > 0 && (
           <Swiper
@@ -272,24 +395,24 @@ const AdminDashboard = () => {
 
               const tonePalette = {
                 emerald: {
-                  indicator: "bg-emerald-500",
-                  icon: "bg-emerald-50 text-emerald-700",
-                  badge: "bg-emerald-50 text-emerald-700",
+                  indicator: "bg-lp-success",
+                  icon: "bg-lp-success-soft text-lp-success",
+                  badge: "bg-lp-success-soft text-lp-success",
                 },
                 rose: {
-                  indicator: "bg-rose-500",
-                  icon: "bg-rose-50 text-rose-700",
-                  badge: "bg-rose-50 text-rose-700",
+                  indicator: "bg-lp-danger",
+                  icon: "bg-lp-danger-soft text-lp-danger",
+                  badge: "bg-lp-danger-soft text-lp-danger",
                 },
                 indigo: {
-                  indicator: "bg-indigo-500",
-                  icon: "bg-indigo-50 text-indigo-700",
-                  badge: "bg-indigo-50 text-indigo-700",
+                  indicator: "bg-lp-info",
+                  icon: "bg-lp-info-soft text-lp-info",
+                  badge: "bg-lp-info-soft text-lp-info",
                 },
                 blue: {
-                  indicator: "bg-blue-500",
-                  icon: "bg-blue-50 text-blue-700",
-                  badge: "bg-blue-50 text-blue-700",
+                  indicator: "bg-lp-primary",
+                  icon: "bg-lp-primary-soft text-lp-primary-ink",
+                  badge: "bg-lp-primary-soft text-lp-primary-ink",
                 },
               };
 
@@ -313,7 +436,7 @@ const AdminDashboard = () => {
               return (
                 <SwiperSlide key={notification.id}>
                   <div
-                    className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer"
+                    className="group relative overflow-hidden rounded-lg border border-lp-border bg-lp-surface shadow-xs transition-colors hover:bg-lp-hover cursor-pointer"
                     onClick={async () => {
                       const resp = await companyAPI.readNotification(
                         notification.id
@@ -325,34 +448,34 @@ const AdminDashboard = () => {
                     }}
                   >
                     <div
-                      className={`absolute inset-y-0 left-0 w-1 ${palette.indicator}`}
+                      className={`hidden ${palette.indicator}`}
                     />
 
                     <div className="flex items-start gap-4 p-4">
                       <div
-                        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${palette.icon} shadow-md`}
+                        className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full ${palette.icon} shadow-none`}
                       >
                         {getIcon()}
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <p className="text-sm font-semibold text-slate-900">
+                          <p className="text-sm font-semibold text-lp-ink">
                             {getTitle()}
                           </p>
 
                           <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${palette.badge}`}
+                            className={`inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap ${palette.badge}`}
                           >
                             New
                           </span>
                         </div>
 
-                        <p className="text-sm leading-relaxed text-slate-600">
+                        <p className="text-[13px] leading-[18px] text-lp-ink-muted">
                           {notification.message}
                         </p>
 
-                        <p className="flex items-center gap-1 text-xs text-slate-400">
+                        <p className="flex items-center gap-1 text-xs text-lp-ink-subtle">
                           <Clock className="h-3 w-3" />
                           {dayjs(notification.createdAt).fromNow()}
                         </p>
@@ -361,7 +484,7 @@ const AdminDashboard = () => {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                        className="h-8 w-8 rounded-sm"
                         onClick={async (e) => {
                           e.stopPropagation();
 
@@ -384,393 +507,369 @@ const AdminDashboard = () => {
           </Swiper>
         )}
 
-        <Card className="border border-slate-200 shadow-md rounded-md bg-slate-900 text-white overflow-hidden">
-          <CardContent className="p-5 md:p-7 relative">
-            <div className="grid grid-cols-12 items-center gap-4 relative z-10">
-              <div className="col-span-12 md:col-span-8 space-y-2">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-bold text-[#FFFFFF] tracking-tight font-monserrat">
-                    Welcome back, Admin!
-                  </h1>
-                </div>
-                <p className="text-[#FFFFFF] opacity-90 font-medium text-sm max-w-2xl font-graphik">
-                  Keep a pulse on people, leave, and payroll with a clean
-                  control room built for quick actions.
-                </p>
-              </div>
-              <div className="col-span-12 md:col-span-4 flex md:justify-end">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    size="lg"
-                    className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                    onClick={() => setShowHolidayModal(true)}
-                  >
-                    View Holidays
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-                    onClick={() => setShowDownloadConfirm(true)}
-                    disabled={downloading}
-                  >
-                    {downloading ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Download className="h-4 w-4 mr-2" />
-                    )}
-                    Download leave CSV
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {stats.map((stat, index) => {
-            const Icon = stat.icon;
-            const palette = toneStyles[stat.tone] || toneStyles.slate;
-            return (
-              <Card
-                key={index}
-                className="relative overflow-hidden border rounded-md border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className={`absolute inset-x-0 top-0 h-[1px] ${palette.accent}`} />
-                <CardContent className="p-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-2">
-                      <span
-                        className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold capitalize font-graphik tracking-wide ${palette.chip}`}
-                      >
-                        <span className={`h-2 w-2 rounded-full ${palette.dot}`} />
-                        Live metric
-                      </span>
-                      <p className="text-lg font-semibold text-slate-900 font-graphik">
-                        {stat.title}
-                      </p>
-                      <p className="text-3xl font-bold text-slate-900 leading-tight font-graphik">
-                        {stat.value}
-                      </p>
-                    </div>
-                    <div
-                      className={`h-12 w-12 rounded-2xl ${palette.icon} flex items-center justify-center shadow-sm`}
-                    >
-                      <Icon className="h-6 w-6" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+        {/* KPI row */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          {stats.map((stat, index) => (
+            <StatTile
+              key={index}
+              tone={stat.tone}
+              icon={stat.icon}
+              label={stat.title}
+              value={stat.value}
+              note={stat.sub}
+            />
+          ))}
         </div>
 
-        <Card className="border rounded-md border-slate-200 shadow-sm">
-          <CardHeader className="flex flex-col gap-3 px-6 py-4 bg-slate-50 border-b border-slate-100 rounded-t-md md:flex-row md:items-center md:justify-between">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 capitalize font-graphik">
-              <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                <TimerReset className="h-5 w-5" />
-              </span>
-              Pending leave requests
-            </CardTitle>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => navigate("/admin/leave")}
-              className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300"
-            >
-              View all
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {pendingLeaveRequests.length === 0 ? (
-              <div className="py-8 text-center text-sm text-slate-500 ">
-                No pending leave requests at the moment.
+        {/* Row: leave trend · pending requests · recent activities */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          {/* Leave Trend */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              tone="green"
+              icon={TrendingUp}
+              title={<>Leave trend ({trendYear})</>}
+              subtitle="Leave taken vs. deductions, month by month"
+              actions={
+              <div className="relative">
+                <select
+                  value={trendYear}
+                  onChange={(e) => setTrendYear(Number(e.target.value))}
+                  className="h-9 appearance-none rounded-md border border-lp-border bg-lp-surface pl-3 pr-8 text-[13px] text-lp-ink outline-none focus:border-lp-primary"
+                >
+                  {trendYears.map((y) => (
+                    <option key={y} value={y}>
+                      Year {y}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-lp-ink-subtle" />
               </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mt-2">
-                {pendingLeaveRequests.map((request) => (
-                  <div
-                    key={request.id}
-                    onClick={() => navigate("/admin/leave")}
-                    className="flex flex-row gap-10 rounded-2xl border border-slate-100 cursor-pointer bg-white px-4 py-4 shadow-sm"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-slate-900 text-sm font-semibold capitalize text-white font-graphik">
-                        {request.employee?.first_name?.[0]}
-                        {request.employee?.last_name?.[0]}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="text-lg font-semibold text-slate-900 font-graphik">
-                          {request.employee?.first_name} {request.employee?.last_name}
-                        </p>
-
-                        <p className="text-xs text-slate-500 font-graphik">
-                          {request.employee?.employee_no}
-                        </p>
-
-                        <p className="text-sm font-medium text-slate-500 font-graphik">
-                          {dayjs(request.start_date).format("D MMM YYYY")} -{" "}
-                          {dayjs(request.end_date).format("D MMM YYYY")} -{" "}
-                          {request.total_days || 0} days
-                        </p>
-
-                        {request.reason && (
-                          <p className="text-sm text-slate-400 font-graphik">
-                            {request.reason}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <span className="w-fit rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold capitalize tracking-[0.2em] text-amber-700 font-graphik">
-                        Pending
-                      </span>
-
-                      <p className="text-[11px] font-medium text-slate-500 font-graphik">
-                        Applied {dayjs(request.createdAt).fromNow()}
-                      </p>
-
-                      <p className="text-[11px] font-medium text-slate-500 font-graphik">
-                        {request.leave_type?.leave_type || "Leave"}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border rounded-md border-slate-200 shadow-sm">
-          <CardHeader className="flex flex-col gap-3 px-6 py-4 bg-slate-50 border-b border-slate-100 rounded-t-md md:flex-row md:items-center md:justify-between">
-            <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-900 capitalize font-graphik">
-              <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                <ClipboardCheck className="h-5 w-5" />
-              </span>
-              Pending proof of work
-            </CardTitle>
-            <Badge variant="outline" className="rounded-full border-slate-200 text-slate-700 font-graphik">
-              {dashboardData?.pending_proof_of_work_count ?? 0} pending
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {dashboardData?.pending_proof_of_work_submissions?.length > 0 ? (
-              <div className="space-y-3">
-                {dashboardData.pending_proof_of_work_submissions.map((submission) => (
-                  <div
-                    key={submission.id}
-                    onClick={() =>
-                      submission.employee?.id &&
-                      navigate(
-                        `/admin/employees/${submission.employee.id}/history?tab=proof_of_work`
-                      )
-                    }
-                    className="cursor-pointer flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:bg-slate-50"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 font-graphik">
-                        {submission.title}
-                      </p>
-                      <p className="text-xs text-slate-500 font-graphik">
-                        {submission.employee?.first_name} {submission.employee?.last_name} • {submission.employee?.employee_no}
-                      </p>
-                      <p className="text-xs text-slate-500 font-graphik">
-                        {dayjs(submission.work_date).format("D MMM YYYY")}
-                      </p>
-                    </div>
-                    <Badge className="rounded-full border-slate-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700 font-graphik">
-                      Pending
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="py-8 text-center text-sm text-slate-500">
-                No pending proof of work submissions.
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Calendar */}
-          <Card className="lg:col-span-2 rounded-md border border-slate-200 shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-              <CardTitle className="text-base font-semibold text-slate-900 flex items-center font-graphik gap-2">
-                <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <CalendarIcon className="h-5 w-5" />
-                </span>
-                Employee Leave Calendar
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-0">
-                <div className="p-6 border-b md:border-b-0 md:border-r border-slate-100">
-                  <div className="rounded-xl border border-slate-200 shadow-sm bg-slate-50">
-                    <Calendar
-                      mode="single"
-                      selected={selectedDate}
-                      onSelect={setSelectedDate}
-                      required
-                      className="w-full m-0"
-                      classNames={{
-                        months: "space-y-4",
-                        month: "space-y-4",
-                        table: "w-full border-collapse",
-                        head_row:
-                          "grid grid-cols-7 text-xs text-slate-500 font-semibold",
-                        head_cell: "text-center py-1",
-                        row: "grid grid-cols-7 text-center",
-                        cell: "text-sm relative",
-                        day: "h-10 w-10 mx-auto flex items-center justify-center rounded-full font-semibold",
-                        day_selected:
-                          "bg-slate-900 text-white shadow-lg shadow-slate-900/15",
-                        day_today:
-                          "border border-slate-900/30 text-slate-900",
-                      }}
-                      modifiers={{
-                        hasLeave: leaveData.map((leave) => leave.date),
-                      }}
-                      modifiersStyles={{
-                        hasLeave: {
-                          border: "2px solid rgba(59,130,246,0.35)",
-                          backgroundColor: "rgba(59,130,246,0.08)",
-                        },
-                      }}
+              }
+            />
+            <CardContent className="flex-1 px-3 pb-3 pt-0">
+              <div className="h-[240px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trendData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke="var(--lp-border)" />
+                    <XAxis
+                      dataKey="month"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: 11, fill: "var(--lp-ink-subtle)" }}
                     />
-                  </div>
-                </div>
-                <div className="p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-lg font-semibold text-slate-900">
-                        {selectedDate
-                          ? format(selectedDate, "EEEE, dd MMMM")
-                          : "Select a date"}
-                      </h4>
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className="rounded-full border-slate-200 text-slate-700 font-graphik"
-                    >
-                      Calendar
-                    </Badge>
-                  </div>
+                    <YAxis
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fontSize: 11, fill: "var(--lp-ink-subtle)" }}
+                    />
+                    <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                    <Legend
+                      verticalAlign="top"
+                      align="left"
+                      iconType="plainline"
+                      iconSize={10}
+                      wrapperStyle={{ fontSize: 12, paddingLeft: 24, paddingBottom: 8 }}
+                    />
+                    <Line
+                      type="linear"
+                      dataKey="taken"
+                      name="Leaves Taken"
+                      stroke="var(--lp-primary)"
+                      strokeWidth={2.5}
+                      dot={false}
+                    />
+                    <Line
+                      type="linear"
+                      dataKey="deductions"
+                      name="Leave Deductions"
+                      stroke="var(--lp-danger)"
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </CardContent>
+          </Card>
 
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
-                    <div className="p-4 border-b border-slate-100 flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4 text-primary" />
-                      <p className="text-sm font-semibold text-slate-900 font-graphik">
-                        Team on leave today
-                      </p>
-                    </div>
-                    <div className="divide-y divide-slate-100">
-                      {selectedDateLeaves.length > 0 ? (
-                        selectedDateLeaves.map((leave) => (
-                          <div
-                            key={leave.id}
-                            className="p-4 flex items-center justify-between gap-3"
-                          >
-                            <div>
-                              <p className="text-sm font-semibold text-slate-900 font-graphik">
-                                {leave.employeeName}
-                              </p>
-                              <p className="text-xs text-slate-500 font-graphik">
-                                ID: {leave.employeeId}
-                              </p>
-                            </div>
-                            <Badge
-                              className="rounded-full text-xs font-semibold font-graphik border-slate-200"
-                              variant="outline"
-                            >
-                              {leave.type}
-                            </Badge>
+          {/* Pending requests (leave / proof of work) */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              className="border-b border-lp-border"
+              tone="amber"
+              icon={Hourglass}
+              title={pendingTab === "leave" ? "Pending leave requests" : "Pending proof of work"}
+              subtitle="Waiting for your review"
+              actions={
+              <div className="flex items-center rounded-full border border-lp-border bg-lp-canvas p-0.5 text-xs">
+                <button
+                  onClick={() => setPendingTab("leave")}
+                  className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                    pendingTab === "leave" ? "bg-lp-surface text-lp-primary-ink shadow-xs" : "text-lp-ink-muted hover:text-lp-ink"
+                  }`}
+                >
+                  Leave
+                </button>
+                <button
+                  onClick={() => setPendingTab("proof")}
+                  className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                    pendingTab === "proof" ? "bg-lp-surface text-lp-primary-ink shadow-xs" : "text-lp-ink-muted hover:text-lp-ink"
+                  }`}
+                >
+                  Proof of work ({dashboardData?.pending_proof_of_work_count ?? 0})
+                </button>
+              </div>
+              }
+            />
+            <CardContent className="flex flex-1 flex-col px-4 pb-4 pt-3">
+              {pendingTab === "leave" ? (
+                pendingLeaveRequests.length === 0 ? (
+                  <FriendlyEmpty
+                    className="flex-1"
+                    tone="green"
+                    icon={PartyPopper}
+                    title="All caught up!"
+                    description="No pending leave requests at the moment — new requests will show up here."
+                  />
+                ) : (
+                  <div className="flex max-h-[230px] flex-col gap-2 overflow-y-auto">
+                    {pendingLeaveRequests.map((request) => (
+                      <div
+                        key={request.id}
+                        onClick={() => navigate("/admin/leave")}
+                        title={request.reason || undefined}
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-3 py-3 transition-colors hover:bg-lp-canvas"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <IconTile tone="green" icon={User} size="sm" />
+                          <div className="min-w-0">
+                            <p className="truncate text-[13px] font-semibold leading-5 text-lp-ink">
+                              {request.employee?.first_name} {request.employee?.last_name}
+                              <span className="ml-1.5 text-xs font-normal text-lp-ink-subtle">
+                                {request.employee?.employee_no}
+                              </span>
+                            </p>
+                            <p className="truncate text-xs leading-4 text-lp-ink-subtle">
+                              {request.leave_type?.leave_type || "Leave"} •{" "}
+                              {dayjs(request.start_date).format("D MMM YYYY")} -{" "}
+                              {dayjs(request.end_date).format("D MMM YYYY")} • Applied{" "}
+                              {dayjs(request.createdAt).fromNow()}
+                            </p>
                           </div>
-                        ))
-                      ) : (
-                        <div className="p-6 flex flex-col items-center text-center gap-2">
-                          <div className="h-10 w-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
-                            <CalendarX className="h-5 w-5" />
-                          </div>
-                          <p className="text-sm font-semibold text-slate-900 font-graphik">
-                            Clear schedule
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-lp-warning-soft px-2.5 text-xs font-semibold text-lp-warning">
+                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                            Pending
+                          </span>
+                          <span className="inline-flex h-6 items-center rounded-full bg-lp-sunken px-2.5 text-xs font-semibold tabular-nums text-lp-ink-muted">
+                            {request.total_days || 0} days
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              ) : dashboardData?.pending_proof_of_work_submissions?.length > 0 ? (
+                <div className="flex max-h-[230px] flex-col gap-2 overflow-y-auto">
+                  {dashboardData.pending_proof_of_work_submissions.map((submission) => (
+                    <div
+                      key={submission.id}
+                      onClick={() =>
+                        submission.employee?.id &&
+                        navigate(
+                          `/admin/employees/${submission.employee.id}/history?tab=proof_of_work`
+                        )
+                      }
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-3 py-3 transition-colors hover:bg-lp-canvas"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <IconTile tone="orange" icon={ClipboardCheck} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold leading-5 text-lp-ink">
+                            {submission.title}
                           </p>
-                          <p className="text-xs text-slate-500 font-graphik">
-                            No one is on leave today.
+                          <p className="truncate text-xs leading-4 text-lp-ink-subtle">
+                            {submission.employee?.first_name} {submission.employee?.last_name} • {submission.employee?.employee_no} •{" "}
+                            {dayjs(submission.work_date).format("D MMM YYYY")}
                           </p>
                         </div>
-                      )}
+                      </div>
+                      <span className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full bg-lp-warning-soft px-2.5 text-xs font-semibold text-lp-warning">
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                        Pending
+                      </span>
                     </div>
-                  </div>
+                  ))}
                 </div>
+              ) : (
+                <FriendlyEmpty
+                  className="flex-1"
+                  tone="orange"
+                  icon={Inbox}
+                  title="Nothing to review"
+                  description="No pending proof of work submissions — new ones will show up here."
+                />
+              )}
+              <div className="mt-auto flex justify-center pt-3">
+                <button
+                  onClick={() => navigate("/admin/leave")}
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-lp-primary-ink hover:underline"
+                >
+                  View all requests
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
               </div>
             </CardContent>
           </Card>
 
           {/* Recent Activities */}
-          <Card className="border border-slate-200 rounded-md shadow-sm">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/80 px-6 py-4">
-              <CardTitle className="text-base font-semibold text-slate-900 flex items-center font-graphik gap-2">
-                <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <BellRing className="h-5 w-5" />
-                </span>
-                Recent Activities
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-5">
+          <Card className="flex min-w-0 flex-col overflow-hidden lg:col-span-2 xl:col-span-1">
+            <SectionHeader
+              className="border-b border-lp-border"
+              tone="violet"
+              icon={Activity}
+              title="Recent activity"
+              subtitle="Latest updates across your organization"
+            />
+            <CardContent className="flex max-h-[290px] flex-col overflow-y-auto px-3 py-2">
               {recentActivities.map((activity, index) => (
-                <div key={index} className="flex gap-4">
-                  <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shadow-sm">
-                      <AlertCircle className="h-5 w-5 text-primary" />
-                    </div>
-                    {index !== recentActivities.length - 1 && (
-                      <div className="absolute left-1/2 top-10 -ml-px h-8 w-[2px] bg-slate-100" />
-                    )}
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-semibold text-slate-900 font-graphik">
-                      {activity.message}
-                    </p>
-                    <p className="text-xs text-slate-500 font-graphik">
-                      {dayjs(activity.createdAt).fromNow()}
-                    </p>
-                  </div>
+                <div key={index} className="flex items-start gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
+                  <IconTile tone="violet" icon={BellRing} size="sm" />
+                  <p className="min-w-0 flex-1 pt-1 text-[13px] leading-5 text-lp-ink">
+                    {activity.message}
+                  </p>
+                  <p className="shrink-0 pt-1 text-xs leading-5 text-lp-ink-subtle">
+                    {dayjs(activity.createdAt).fromNow()}
+                  </p>
                 </div>
               ))}
             </CardContent>
           </Card>
         </div>
 
-        {/* Monthly Leave Tables */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="relative overflow-hidden rounded-md border border-slate-200 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-[1px] bg-amber-500" />
-            <CardHeader className="pb-6">
-              <CardTitle className="flex items-center gap-2 text-base font-semibold font-graphik text-slate-900">
-                <Award className="h-5 w-5 text-amber-600" />
-                <span>
-                  Leaves - {format(new Date(), "MMMM yyyy")}
+        {/* Row: calendar · selected day · current month · previous month */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {/* Calendar */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              tone="sky"
+              icon={CalendarDays}
+              title="Leave calendar"
+              subtitle="Pick a day to see who's out"
+            />
+            <CardContent className="flex flex-1 flex-col px-4 pb-3 pt-0">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                required
+                className="w-full m-0 p-0"
+                classNames={{
+                  months: "w-full",
+                  month: "w-full space-y-3",
+                  caption: "relative flex items-center justify-center pt-1",
+                  caption_label: "text-[13px] font-medium text-lp-ink",
+                  table: "w-full border-collapse",
+                  head_row:
+                    "grid grid-cols-7 text-[11px] uppercase text-lp-ink-subtle font-medium",
+                  head_cell: "text-center py-1",
+                  row: "grid grid-cols-7 text-center mt-1",
+                  cell: "text-[13px] relative",
+                  day: "h-8 w-full max-w-[44px] mx-auto flex items-center justify-center rounded-full font-normal tabular-nums text-lp-ink transition-colors hover:bg-lp-hover",
+                  day_selected:
+                    "bg-lp-primary text-white font-semibold hover:bg-lp-primary-hover hover:text-white",
+                  day_today: "text-lp-primary-ink font-semibold",
+                  day_outside: "text-lp-ink-subtle opacity-50",
+                }}
+                modifiers={{
+                  hasLeave: leaveData.map((leave) => leave.date),
+                  holiday: holidayDates,
+                }}
+                modifiersStyles={{
+                  hasLeave: {
+                    border: "1.5px solid var(--lp-primary)",
+                    backgroundColor: "var(--lp-primary-soft)",
+                  },
+                  holiday: { color: "var(--lp-warning)", fontWeight: 600 },
+                }}
+              />
+              <div className="mt-auto flex items-center gap-4 border-t border-lp-border pt-3 text-xs text-lp-ink-muted">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-lp-primary" />
+                  On leave
                 </span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full border-t border-slate-100">
-                  <thead className="bg-slate-50 text-left">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-lp-warning" />
+                  Holiday
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Selected day */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              tone="sky"
+              icon={UserX}
+              title={selectedDate ? format(selectedDate, "EEEE, d MMMM") : "Select a date"}
+              subtitle="Employees on leave this day"
+            />
+            <CardContent className="flex flex-1 flex-col px-4 pb-3 pt-0">
+              {selectedDateLeaves.length > 0 ? (
+                <div className="flex max-h-[320px] flex-col gap-2 overflow-y-auto">
+                  {selectedDateLeaves.map((leave) => (
+                    <div
+                      key={leave.id}
+                      className="flex items-center gap-3 rounded-lg border border-lp-border px-3 py-3 transition-colors hover:bg-lp-canvas"
+                    >
+                      <IconTile tone="sky" icon={User} size="sm" />
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-semibold leading-5 text-lp-ink">
+                          {leave.employeeName}
+                        </p>
+                        <p className="truncate text-xs leading-4 text-lp-ink-subtle">
+                          {leave.type} • ID: {leave.employeeId}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <FriendlyEmpty
+                  className="flex-1"
+                  tone="sky"
+                  icon={CalendarX}
+                  title="Clear schedule"
+                  description="No one is on leave today."
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Current month */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              tone="green"
+              icon={CalendarRange}
+              title={<>Leaves – {format(new Date(), "MMMM yyyy")}</>}
+              subtitle="Who took leave this month"
+            />
+            <CardContent className="p-0">
+              <div className="overflow-x-auto border-t border-lp-border">
+                <table className="w-full text-[13px]">
+                  <thead className="sticky top-0 bg-lp-canvas text-left">
                     <tr>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 font-graphik">
-                        Employee Name
+                      <th className="lp-friendly-th pl-4 border-b border-lp-border">
+                        Employee
                       </th>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 text-center font-graphik">
-                        Leave
+                      <th className="lp-friendly-th px-3 text-center border-b border-lp-border">
+                        Leave taken
                       </th>
-                      <th className="py-3 px-4 text-md font-semibold capitalize tracking-wide text-slate-600 text-right font-graphik">
-                        Leave Deduction
+                      <th className="lp-friendly-th pr-4 text-center border-b border-lp-border">
+                        Deduction
                       </th>
                     </tr>
                   </thead>
@@ -789,16 +888,16 @@ const AdminDashboard = () => {
                         ) => (
                           <tr
                             key={index}
-                            className="border-t border-slate-100 hover:bg-slate-50/70 font-graphik"
+                            className="border-b border-lp-border last:border-0 transition-colors hover:bg-lp-canvas"
                           >
-                            <td className="py-3 px-4 text-sm text-slate-900 font-graphik">
+                            <td className="px-4 py-2.5 pl-4 align-middle text-sm font-semibold text-lp-ink">
                               {`${first_name || ""} ${last_name || ""}`.trim() ||
                                 "N/A"}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-center font-semibold font-graphik">
+                            <td className="px-3 py-2.5 text-center align-middle font-semibold tabular-nums text-lp-success">
                               {leave_availed ?? total_leave ?? 0}
                             </td>
-                            <td className="py-3 pl-4 pr-20 text-sm text-rose-600 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 pr-4 text-center align-middle font-semibold tabular-nums text-lp-danger">
                               {leave_deduction ?? 0}
                             </td>
                           </tr>
@@ -806,11 +905,13 @@ const AdminDashboard = () => {
                       )
                     ) : (
                       <tr>
-                        <td
-                          colSpan="3"
-                          className="py-6 text-center text-slate-500 text-sm font-graphik"
-                        >
-                          No leave data available for this month
+                        <td colSpan="3">
+                          <FriendlyEmpty
+                            tone="green"
+                            icon={CalendarRange}
+                            title="No leave this month"
+                            description="No leave data available for this month yet."
+                          />
                         </td>
                       </tr>
                     )}
@@ -820,65 +921,67 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card className="relative overflow-hidden rounded-md border border-slate-200 shadow-sm">
-            <div className="absolute inset-x-0 top-0 h-[1px] bg-primary" />
-            <CardHeader className="py-3">
-              <CardTitle className="flex justify-between items-center text-base font-semibold text-slate-900 font-graphik">
-                <div className="flex items-center gap-2">
-                  <Award className="h-5 w-5 text-primary" />
-                  <span>
-                    Leaves -{" "}
-                    {format(
-                      new Date(new Date().setMonth(new Date().getMonth() - 1)),
-                      "MMMM yyyy"
-                    )}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="border-slate-200"
-                    onClick={() => setShowEmailConfirm(true)}
-                    disabled={sendingEmail}
-                    title="Send report via email"
-                  >
-                    {sendingEmail ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-primary" />
-                    ) : (
-                      <Mail className="h-3 w-3 text-primary" />
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="border-slate-200"
-                    onClick={() => setShowDownloadConfirm(true)}
-                    disabled={downloading}
-                    title="Download report"
-                  >
-                    {downloading ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-emerald-600" />
-                    ) : (
-                      <Download className="h-3 w-3 text-emerald-600" />
-                    )}
-                  </Button>
-                </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full border-t border-slate-100">
-                  <thead className="bg-slate-50 text-left">
+          {/* Previous month */}
+          <Card className="flex min-w-0 flex-col overflow-hidden">
+            <SectionHeader
+              tone="teal"
+              icon={History}
+              title={
+                <>
+                Leaves –{" "}
+                {format(
+                  new Date(new Date().setMonth(new Date().getMonth() - 1)),
+                  "MMMM yyyy"
+                )}
+                </>
+              }
+              subtitle="Last month's leave and deductions"
+              actions={
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-md"
+                  onClick={() => setShowEmailConfirm(true)}
+                  disabled={sendingEmail}
+                  title="Send report via email"
+                >
+                  {sendingEmail ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-lp-ink-muted" />
+                  ) : (
+                    <Mail className="h-3.5 w-3.5 text-lp-primary-ink" />
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-md"
+                  onClick={() => setShowDownloadConfirm(true)}
+                  disabled={downloading}
+                  title="Download report"
+                >
+                  {downloading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-lp-ink-muted" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5 text-lp-primary-ink" />
+                  )}
+                </Button>
+              </div>
+              }
+            />
+            <CardContent className="p-0">
+              <div className="overflow-x-auto border-t border-lp-border">
+                <table className="w-full text-[13px]">
+                  <thead className="sticky top-0 bg-lp-canvas text-left">
                     <tr>
-                      <th className="text-left py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
-                        Employee Name
+                      <th className="lp-friendly-th pl-4 border-b border-lp-border">
+                        Employee
                       </th>
-                      <th className="text-center py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
-                        Leave
+                      <th className="lp-friendly-th px-3 text-center border-b border-lp-border">
+                        Leave taken
                       </th>
-                      <th className="text-right py-3 px-4 text-md font-graphik font-semibold capitalize tracking-wide text-slate-600">
-                        Leave Deduction
+                      <th className="lp-friendly-th pr-4 text-center border-b border-lp-border">
+                        Deduction
                       </th>
                     </tr>
                   </thead>
@@ -897,16 +1000,16 @@ const AdminDashboard = () => {
                         ) => (
                           <tr
                             key={index}
-                            className="border-t border-slate-100 hover:bg-slate-50/70 font-graphik"
+                            className="border-b border-lp-border last:border-0 transition-colors hover:bg-lp-canvas"
                           >
-                            <td className="py-3 px-4 text-sm text-slate-900 font-graphik">
+                            <td className="px-4 py-2.5 pl-4 align-middle text-sm font-semibold text-lp-ink">
                               {`${first_name || ""} ${last_name || ""}`.trim() ||
                                 "N/A"}
                             </td>
-                            <td className="py-3 px-4 text-sm text-slate-700 text-center font-semibold font-graphik">
+                            <td className="px-3 py-2.5 text-center align-middle font-semibold tabular-nums text-lp-success">
                               {leave_availed ?? total_leave ?? 0}
                             </td>
-                            <td className="py-3 pl-4 pr-20 text-sm text-rose-600 text-right font-semibold font-graphik">
+                            <td className="px-4 py-2.5 pr-4 text-center align-middle font-semibold tabular-nums text-lp-danger">
                               {leave_deduction ?? 0}
                             </td>
                           </tr>
@@ -914,11 +1017,13 @@ const AdminDashboard = () => {
                       )
                     ) : (
                       <tr>
-                        <td
-                          colSpan="3"
-                          className="py-6 text-center text-slate-500 text-sm font-graphik"
-                        >
-                          No leave data available for previous month
+                        <td colSpan="3">
+                          <FriendlyEmpty
+                            tone="teal"
+                            icon={History}
+                            title="Nothing recorded"
+                            description="No leave data available for previous month."
+                          />
                         </td>
                       </tr>
                     )}
@@ -928,41 +1033,42 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
         </div>
+
         <EmployeeLeaveTable />
       </div>
       {showHolidayModal && (
         <div className="fixed inset-0 z-50 flex justify-end">
           {/* Overlay */}
           <div
-            className="absolute inset-0 bg-black bg-opacity-50 transition-opacity duration-300"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-300"
             onClick={() => setShowHolidayModal(false)}
           />
           {/* Slide-in panel */}
-          <div className="relative w-full max-w-md h-full bg-white shadow-2xl transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
+          <div className="relative w-full max-w-md h-full bg-lp-surface border-l border-lp-border shadow-lg transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             {/* Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b bg-slate-50">
-              <h2 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
-                <CalendarIcon className="h-5 w-5 text-primary" />
+            <div className="flex justify-between items-center px-4 py-4 border-b border-lp-border">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-lp-ink">
+                <CalendarIcon className="h-[18px] w-[18px] text-lp-primary-ink" />
                 Holiday List
               </h2>
               <button
                 onClick={() => setShowHolidayModal(false)}
-                className="text-slate-500 hover:text-red-500 text-2xl font-bold transition duration-200"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
               >
                 &times;
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
-              <h4 className="font-medium ">Fixed Holidays</h4>
+            <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Fixed Holidays</h4>
               {holidayList?.fixed_holidays?.map((holiday, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-slate-50 hover:bg-slate-100 border rounded-lg transition duration-200"
+                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
                 >
-                  <h3 className="font-medium text-slate-800">
+                  <h3 className="text-sm font-medium text-lp-ink">
                     {index + 1}. {holiday.name}
                   </h3>
-                  <p className="text-sm text-[#ea580c]">
+                  <p className="text-[13px] text-lp-ink-muted">
                     {new Date(holiday.date).toLocaleDateString("en-GB", {
                       weekday: "short",
                       day: "2-digit",
@@ -974,16 +1080,16 @@ const AdminDashboard = () => {
               ))}
 
               <br />
-              <h4 className="font-medium ">Floating Holidays</h4>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Floating Holidays</h4>
               {holidayList?.restricted_holidays?.map((holiday, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-slate-50 hover:bg-slate-100 border rounded-lg transition duration-200"
+                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
                 >
-                  <h3 className="font-medium text-slate-800">
+                  <h3 className="text-sm font-medium text-lp-ink">
                     {index + 1}. {holiday.name}
                   </h3>
-                  <p className="text-sm  text-[#ea580c]">
+                  <p className="text-[13px] text-lp-ink-muted">
                     {new Date(holiday.date).toLocaleDateString("en-GB", {
                       weekday: "short",
                       day: "2-digit",
@@ -1000,25 +1106,27 @@ const AdminDashboard = () => {
       {showDownloadConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-3">
           <div
-            className="absolute inset-0 bg-black/40 transition-opacity duration-200"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-200"
             onClick={() => setShowDownloadConfirm(false)}
           />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4 border border-slate-200">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <AlertCircle className="h-5 w-5 text-amber-500" />
-              <h3 className="text-lg font-semibold text-slate-900">
+          <div className="relative w-full max-w-[420px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
+            <div className="flex items-center gap-3 border-b border-lp-border px-4 pt-4 pb-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lp-warning-soft text-lp-warning">
+                <AlertCircle className="h-[18px] w-[18px]" />
+              </span>
+              <h3 className="text-[15px] font-semibold text-lp-ink">
                 Confirm download
               </h3>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed text-center">
+            <p className="px-4 py-3 text-sm leading-relaxed text-lp-ink-muted">
               Are you sure you want to download the leave report for{" "}
               {dayjs().subtract(1, "month").format("MMMM YYYY")}? This will
               generate a fresh CSV of all leave records from the last completed
               month.
             </p>
-            <div className="flex justify-center gap-2 pt-1">
+            <div className="flex justify-end gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4">
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => setShowDownloadConfirm(false)}
               >
                 Cancel
@@ -1046,23 +1154,25 @@ const AdminDashboard = () => {
       {showEmailConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center px-3">
           <div
-            className="absolute inset-0 bg-black/40 transition-opacity duration-200"
+            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-200"
             onClick={() => setShowEmailConfirm(false)}
           />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4 border border-slate-200">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <Mail className="h-5 w-5 text-primary" />
-              <h3 className="text-lg font-semibold text-slate-900">
+          <div className="relative w-full max-w-[420px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
+            <div className="flex items-center gap-3 border-b border-lp-border px-4 pt-4 pb-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lp-primary-soft text-lp-primary-ink">
+                <Mail className="h-[18px] w-[18px]" />
+              </span>
+              <h3 className="text-[15px] font-semibold text-lp-ink">
                 Confirm email
               </h3>
             </div>
-            <p className="text-sm text-slate-600 leading-relaxed text-center">
+            <p className="px-4 py-3 text-sm leading-relaxed text-lp-ink-muted">
               Are you sure you want to send the latest leave report via email?
               This will trigger the notification workflow immediately.
             </p>
-            <div className="flex justify-center gap-2 pt-1">
+            <div className="flex justify-end gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4">
               <Button
-                variant="ghost"
+                variant="outline"
                 onClick={() => setShowEmailConfirm(false)}
               >
                 Cancel

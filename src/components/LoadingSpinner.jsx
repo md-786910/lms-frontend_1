@@ -2,10 +2,10 @@ import { Loader2 } from "lucide-react";
 
 const LoadingSpinner = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="flex flex-col items-center space-y-4">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-        <p className="text-slate-600">Loading...</p>
+    <div className="flex min-h-screen items-center justify-center bg-lp-canvas">
+      <div className="flex flex-col items-center gap-3">
+        <Loader2 className="h-7 w-7 animate-spin text-lp-primary" />
+        <p className="text-sm text-lp-ink-muted">Loading...</p>
       </div>
     </div>
   );

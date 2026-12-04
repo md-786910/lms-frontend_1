@@ -27,6 +27,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import { useState } from "react";
+import { IconTile } from "@/components/kit";
 import { authAPI } from "../api/authapi/authAPI";
 
 const Login = () => {
@@ -105,176 +106,170 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row font-graphik overflow-hidden">
-      {/* Left Side: Visual/Branding Section */}
-      <div className="hidden lg:flex lg:w-1/2 relative bg-[#0F172A] items-center justify-center p-12 overflow-hidden">
-        {/* Animated Background Elements */}
-        <div className="absolute top-0 left-0 w-full h-full">
-          <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-[#0F172A]/10 blur-[120px] animate-pulse" />
-          <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-[#0F172A]/10 blur-[120px] animate-pulse" style={{ animationDelay: '2s' }} />
+    <div className="lp-auth">
+      {/* Left Side: Visual/Branding Section — LeanPort .lp-auth__art */}
+      <aside
+        className="lp-auth__art lp-tone--blue border-r border-[color:var(--t-border)] text-lp-ink"
+        style={{ background: "linear-gradient(150deg, var(--t-soft) 0%, var(--lp-surface) 72%)" }}
+        aria-hidden="true"
+      >
+        <div className="lp-tone--violet pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full border border-[color:var(--t-border)] bg-[color:var(--t-soft)]" />
+        <div className="lp-tone--blue pointer-events-none absolute -right-16 top-16 h-40 w-40 rounded-full bg-[color:var(--t-border)]" />
+        <div className="lp-tone--pink pointer-events-none absolute bottom-40 right-40 h-16 w-16 rounded-full bg-[color:var(--t-border)]" />
+
+        <div className="lp-auth__brand relative">
+          <span className="lp-sidebar__logo">
+            <Building2 className="h-4 w-4" />
+          </span>
+          <b className="font-semibold text-lp-ink">Leanport HR</b>
         </div>
 
-        <div className="relative z-10 max-w-xl">
-          <div className="inline-flex items-center space-x-3 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <ShieldCheck className="h-4 w-4 text-[#90D7F5]" />
-            <span className="text-xs font-bold text-white tracking-widest uppercase">Enterprise Grade Security</span>
-          </div>
-
-          <h1 className="text-5xl xl:text-6xl font-extrabold text-white leading-tight mb-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-100">
-            The Smartest Way to Manage <span className="text-[#90D7F5]">Your Workforce.</span>
+        <div className="relative">
+          <span className="lp-tone--violet mb-4 inline-flex items-center gap-2 rounded-full border border-[color:var(--t-border)] bg-lp-surface px-3 py-1 text-xs font-semibold text-[color:var(--t-ink)]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[color:var(--t-strong)]" />
+            Enterprise Grade Security
+          </span>
+          <h1 className="lp-auth__headline text-lp-ink">
+            Hello again 👋{" "}
+            <span className="text-[color:var(--t-strong)]">Good to see you.</span>
           </h1>
-          
-          <p className="text-lg text-slate-300 mb-10 leading-relaxed max-w-lg animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
-            Streamline leaves, track attendance, and boost productivity with our premium all-in-one HR solution.
+          <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
+            Sign in to apply for leave, check your attendance and see what your team is up to — all in one friendly place.
           </p>
 
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-10 duration-700 delay-300">
+          <ul className="relative mt-6 flex flex-col gap-3">
             {[
-              { icon: Zap, text: "Automated leave approval workflows", color: "text-[#90D7F5]" },
-              { icon: Clock, text: "Real-time attendance & shift tracking", color: "text-[#90D7F5]" },
-              { icon: CheckCircle2, text: "Industry-standard data encryption", color: "text-[#90D7F5]" }
+              { icon: Zap, text: "Automated leave approval workflows", color: "text-lp-primary", tone: "green" },
+              { icon: Clock, text: "Real-time attendance & shift tracking", color: "text-lp-primary", tone: "sky" },
+              { icon: CheckCircle2, text: "Industry-standard data encryption", color: "text-lp-primary", tone: "violet" }
             ].map((feature, i) => (
-              <div key={i} className="flex items-center space-x-4 group">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 transition-colors group-hover:bg-white/10 group-hover:border-white/20">
-                  <feature.icon className={`h-5 w-5 ${feature.color}`} />
-                </div>
-                <span className="text-slate-200 font-medium">{feature.text}</span>
-              </div>
+              <li key={i} className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3 py-2.5 text-sm font-medium text-lp-ink shadow-xs">
+                <IconTile tone={feature.tone} icon={feature.icon} size="sm" />
+                {feature.text}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
+      </aside>
 
-        {/* Decorative Quote or Trust Signal */}
-        <div className="absolute bottom-12 left-12 right-12 py-6 border-t border-white/10 animate-in fade-in duration-1000 delay-500">
-          <p className="text-slate-400 text-sm font-medium">Trusted by leading companies worldwide</p>
-          <div className="flex items-center space-x-8 mt-4 opacity-50 grayscale contrast-200">
-            <Building2 className="h-6 w-6 text-white" />
-            <div className="h-6 w-24 bg-white/20 text-white text-center rounded" >abcdef</div>
-            <div className="h-6 w-20 bg-white/20 text-white text-center rounded" >abcdef</div>
-            <div className="h-6 w-28 bg-white/20 text-white text-center rounded" >abcdef</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side: Login Form Section */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-20 bg-white relative">
+      {/* Right Side: Login Form Section — .lp-auth__main */}
+      <main className="lp-auth__main relative bg-lp-surface">
         {/* Mobile Header */}
-        <div className="lg:hidden absolute top-8 left-8 right-8 flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <div className="p-2 bg-[#222875] rounded-lg">
-              <Building2 className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-xl font-bold text-[#222875]">Leanport <span className="text-slate-400">HR</span></span>
-          </div>
+        <div className="mb-4 flex w-full max-w-[400px] items-center gap-3 min-[901px]:hidden">
+          <span className="lp-sidebar__logo">
+            <Building2 className="h-4 w-4" />
+          </span>
+          <span className="text-[15px] font-semibold text-lp-ink">
+            Leanport <span className="text-lp-ink-subtle">HR</span>
+          </span>
         </div>
 
-        <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-right-4 duration-700">
-          <div className="space-y-2">
+        <div className="lp-auth__card">
+          <div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => navigate("/company")}
-              className="group -ml-2 text-slate-500 hover:text-[#222875] transition-colors"
+              className="group -ml-3 mb-3 text-lp-ink-muted hover:text-lp-ink"
             >
-              <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
               Back to site
             </Button>
-            <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h2>
-            <p className="text-slate-500 font-medium">Please enter your details to sign in</p>
+            <h2 className="m-0 text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Welcome back 👋</h2>
+            <p className="mt-1.5 text-sm text-lp-ink-muted">Please enter your details to sign in</p>
           </div>
 
           {apiError && (
-            <Alert className="bg-rose-50 border-rose-100 text-rose-700 rounded-2xl animate-in zoom-in-95 duration-300">
-              <AlertDescription className="flex items-center font-medium">
-                <span className="mr-2 italic text-lg">!</span>
+            <Alert variant="destructive" className="rounded-md border-lp-danger bg-lp-danger-soft py-3">
+              <AlertDescription className="flex items-center text-[13px] font-medium text-lp-danger">
+                <span className="mr-2 font-semibold">!</span>
                 {apiError}
               </AlertDescription>
             </Alert>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-bold text-slate-700 ml-1">Email Address</Label>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-[#222875] text-slate-400">
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={values.email}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    placeholder="you@company.com"
-                    className={`h-14 pl-12 rounded-2xl border-2 border-slate-100 bg-slate-50 transition-all focus:bg-white focus:ring-4 focus:ring-indigo-100 focus:border-[#222875] text-slate-900 font-medium placeholder:text-slate-400 ${errors.email ? 'border-rose-200' : ''}`}
-                  />
+          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="email" className="text-[13px] font-medium text-lp-ink">Email address</Label>
+              <div className="relative group">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-lp-ink-subtle">
+                  <Mail className="h-4 w-4" />
                 </div>
-                {errors.email && <p className="text-xs font-bold text-rose-500 ml-1 mt-1 animate-in fade-in">{errors.email}</p>}
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={values.email}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  placeholder="you@company.com"
+                  className={`h-10 pl-9 ${errors.email ? 'border-lp-danger focus:border-lp-danger focus:shadow-[0_0_0_3px_var(--lp-danger-soft)]' : ''}`}
+                />
               </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between items-center ml-1">
-                  <Label htmlFor="password" className="text-sm font-bold text-slate-700">Password</Label>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/forgot-password")}
-                    className="text-xs font-bold text-[#222875] hover:text-indigo-800 transition-colors"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-                <div className="relative group">
-                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-[#222875] text-slate-400">
-                    <Lock className="h-5 w-5" />
-                  </div>
-                  <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    value={values.password}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    placeholder="••••••••"
-                    className={`h-14 pl-12 pr-12 rounded-2xl border-2 border-slate-100 bg-slate-50 transition-all focus:bg-white focus:ring-4 focus:ring-indigo-100 focus:border-[#222875] text-slate-900 font-medium placeholder:text-slate-400 ${errors.password ? 'border-rose-200' : ''}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                  >
-                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                </div>
-                {errors.password && <p className="text-xs font-bold text-rose-500 ml-1 mt-1 animate-in fade-in">{errors.password}</p>}
-              </div>
+              {errors.email && <p className="text-xs leading-[18px] text-lp-danger">{errors.email}</p>}
             </div>
 
-            <div className="flex items-start space-x-3 ml-1">
-              <Checkbox 
-                id="remember" 
-                checked={rememberMe} 
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="password" className="text-[13px] font-medium text-lp-ink">Password</Label>
+                <button
+                  type="button"
+                  onClick={() => navigate("/forgot-password")}
+                  className="lp-link text-[13px] hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative group">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-lp-ink-subtle">
+                  <Lock className="h-4 w-4" />
+                </div>
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={values.password}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  placeholder="••••••••"
+                  className={`h-10 pl-9 pr-10 ${errors.password ? 'border-lp-danger focus:border-lp-danger focus:shadow-[0_0_0_3px_var(--lp-danger-soft)]' : ''}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-lp-ink-subtle transition-colors hover:text-lp-ink"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className="text-xs leading-[18px] text-lp-danger">{errors.password}</p>}
+            </div>
+
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="remember"
+                checked={rememberMe}
                 onCheckedChange={setRememberMe}
-                className="border-2 border-slate-400 data-[state=checked]:bg-[#222875] data-[state=checked]:border-[#222875] rounded-md transition-all"
+                className="mt-px"
               />
-              <Label htmlFor="remember" className="text-xs font-semibold text-slate-500 leading-tight cursor-pointer select-none">
-                I agree to the <a href="#" className="text-[#222875] hover:underline">Terms of Service</a> and <a href="#" className="text-[#222875] hover:underline">Privacy Policy</a>.
+              <Label htmlFor="remember" className="cursor-pointer select-none text-[13px] font-normal leading-5 text-lp-ink-muted">
+                I agree to the <a href="#" className="lp-link">Terms of Service</a> and <a href="#" className="lp-link">Privacy Policy</a>.
               </Label>
             </div>
 
             <Button
               type="submit"
+              size="lg"
               disabled={isSubmitting}
-              className="w-full h-14 bg-[#222875] hover:bg-[#1a1f5c] text-white rounded-2xl font-bold text-lg shadow-xl shadow-indigo-100 transition-all active:scale-[0.98] group relative overflow-hidden"
+              className="group relative h-10 w-full overflow-hidden rounded-lg text-[15px] font-semibold shadow-sm"
             >
-              <span className={`flex items-center justify-center transition-all ${isSubmitting ? 'opacity-0' : 'opacity-100'}`}>
+              <span className={`flex items-center justify-center gap-2 transition-opacity ${isSubmitting ? 'opacity-0' : 'opacity-100'}`}>
                 Sign in to your account
-                <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </span>
               {isSubmitting && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="h-6 w-6 border-3 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="h-5 w-5 rounded-full border-2 border-lp-primary-soft border-t-lp-surface animate-spin" />
                 </div>
               )}
             </Button>
@@ -282,10 +277,10 @@ const Login = () => {
 
           {/* <div className="text-center pt-4">
             <p className="text-slate-500 text-sm font-medium">
-              Don't have an account? 
-              <button 
+              Don't have an account?
+              <button
                 onClick={() => navigate("/company/get-started")}
-                className="ml-2 font-bold text-[#222875] hover:underline"
+                className="ml-2 font-semibold text-lp-sidebar hover:underline"
               >
                 Create an account
               </button>
@@ -293,11 +288,11 @@ const Login = () => {
           </div> */}
         </div>
 
-        {/* Footer info for desktop */}
-        <div className="hidden lg:block absolute bottom-8 text-slate-400 text-xs font-medium tracking-wider uppercase">
+        {/* Footer info for desktop — .lp-auth__foot */}
+        <div className="lp-auth__foot hidden min-[901px]:block">
           © {new Date().getFullYear()} Leanport HR • Built for excellence
         </div>
-      </div>
+      </main>
     </div>
   );
 };

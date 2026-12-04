@@ -17,7 +17,7 @@ function SettingLayout() {
 
   return (
     <Settings>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {isResetPasswordActive ? <ResetPassword /> : <Outlet />}
       </div>
     </Settings>

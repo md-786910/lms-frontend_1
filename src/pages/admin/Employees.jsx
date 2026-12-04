@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Select,
   SelectContent,
@@ -36,6 +36,13 @@ import {
   UserCheck,
   UserMinus,
   Briefcase,
+  Building2,
+  Clock,
+  UserPlus,
+  SlidersHorizontal,
+  CircleCheck,
+  Star,
+  Info,
 } from "lucide-react";
 import AddEmployeeForm from "@/components/AddEmployeeForm";
 import { employeeAPI } from "../../api/employeeApi";
@@ -45,13 +52,14 @@ import LoadingSpinner from "../../components/LoadingSpinner";
 import NoDataFound from "../../common/NoDataFound";
 import { Label } from "@/components/ui/label";
 import { capitalizeFirstLetter, formatLeaveDays } from "../../utility/utility";
+import { PageHero, StatTile, SectionHeader, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
 import axiosInstance from "../../api/axiosInstance";
 const Employees = ({
   filterByStatus = [],
   showAddButton = true,
   readOnly = false,
-  customTitle = "Employee Management",
-  customSubtitle = "Manage your team members and their information",
+  customTitle = "Employee management",
+  customSubtitle = "Add new people, find anyone in seconds and keep every employee record up to date.",
 }) => {
   const { toast } = useToast();
   const [employees, setEmployees] = useState([]);
@@ -67,6 +75,15 @@ const Employees = ({
   const [employeeActiveStatus, setEmployeActiveStatus] = useState(false);
   const [avatarLoadingId, setAvatarLoadingId] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Sidebar "Add Employee" quick action opens the form
+  useEffect(() => {
+    if (location.state?.openAddEmployee) {
+      setShowAddForm(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state]);
 
   const goToEmployeeHistory = (id) => {
     if (readOnly) return;
@@ -89,6 +106,19 @@ const Employees = ({
   useEffect(() => {
     fetchEmployees();
   }, [employeeActiveStatus]);
+
+  // Company contact shown in the page hero
+  const [companyContact, setCompanyContact] = useState(null);
+  const searchInputRef = useRef(null);
+  useEffect(() => {
+    axiosInstance
+      .get("/company")
+      .then((response) => {
+        const user = response.data?.data?.user;
+        setCompanyContact({ email: user?.email, phone: user?.phone_number });
+      })
+      .catch((error) => console.error("Error fetching company:", error));
+  }, []);
 
   if (loading) {
     return <LoadingSpinner />;
@@ -141,6 +171,100 @@ const Employees = ({
   const uniqueDepartments = new Set(
     employees.map((emp) => emp.department?.name).filter(Boolean)
   ).size;
+
+  // Right-rail snapshot data (from the currently loaded list)
+  const countBy = (getKey) => {
+    const counts = {};
+    employees.forEach((emp) => {
+      const key = getKey(emp);
+      if (key) counts[key] = (counts[key] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([label, value]) => ({ label, value }));
+  };
+  const departmentMix = countBy((emp) => emp.department?.name);
+  const roleCoverage = countBy((emp) => emp.designation?.title);
+  const pendingInvites = employees.filter((emp) => !emp.is_password_created).length;
+  const statusSnapshot = employeeActiveStatus
+    ? [
+        { label: "Suspended", value: totalEmployees },
+        { label: "Departments", value: uniqueDepartments },
+      ]
+    : [
+        { label: "Active", value: activeEmployees },
+        { label: "Not active", value: suspendedEmployees },
+        { label: "Pending invite", value: pendingInvites },
+      ];
+
+  const joinedWithin = (days) => {
+    const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+    return employees.filter((emp) => {
+      const t = new Date(emp.date_of_joining).getTime();
+      return Number.isFinite(t) && t >= cutoff && t <= Date.now();
+    }).length;
+  };
+  const headlineStats = [
+    {
+      label: employeeActiveStatus ? "Suspended" : "Total headcount",
+      value: totalEmployees,
+      note: `+${joinedWithin(90)} this quarter`,
+      icon: Users,
+      tone: "violet",
+    },
+    {
+      label: "Active",
+      value: activeEmployees,
+      note: totalEmployees
+        ? `${((activeEmployees / totalEmployees) * 100).toFixed(1)}% of headcount`
+        : "No employees yet",
+      icon: CircleCheck,
+      tone: "green",
+    },
+    {
+      label: "New joiners",
+      value: String(joinedWithin(30)).padStart(2, "0"),
+      note: "Last 30 days",
+      icon: Star,
+      tone: "orange",
+    },
+    {
+      label: "Pending invites",
+      value: pendingInvites,
+      note: "Account not set up yet",
+      icon: Mail,
+      tone: "blue",
+    },
+  ];
+
+  const getLeaveSummary = (employee) => {
+    const fallbackLeaveSummary = employee.employee_leaves?.reduce(
+      (acc, leave) => {
+        acc.total += (Number(leave.leave_count) || 0) / 2;
+        acc.used += Number(leave.cycle_leave_used ?? leave.cycle_availed ?? 0) || 0;
+        return acc;
+      },
+      { total: 0, used: 0, remaining: 0 }
+    ) || { total: 0, used: 0, remaining: 0 };
+    fallbackLeaveSummary.remaining = Math.max(
+      0,
+      Number(fallbackLeaveSummary.total || 0) - Number(fallbackLeaveSummary.used || 0)
+    );
+    const sourceLeaveSummary = employee.cycle_leave_summary || fallbackLeaveSummary;
+    const calculatedRemaining =
+      Number(sourceLeaveSummary.total || 0) -
+      Number(sourceLeaveSummary.used ?? sourceLeaveSummary.availed ?? 0) -
+      Number(sourceLeaveSummary.deduction || 0);
+    const summaryRemaining = Number(sourceLeaveSummary.remaining);
+    return {
+      ...sourceLeaveSummary,
+      used: sourceLeaveSummary.used ?? sourceLeaveSummary.availed ?? 0,
+      remaining: Number.isFinite(summaryRemaining)
+        ? summaryRemaining
+        : Math.max(0, calculatedRemaining),
+    };
+  };
 
   const handleDeleteEmployee = async () => {
     try {
@@ -265,21 +389,21 @@ const Employees = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* <div className="relative overflow-hidden rounded-md border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 text-white shadow-xl">
         <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_15%_20%,rgba(94,234,212,0.18),transparent_25%),radial-gradient(circle_at_82%_0%,rgba(59,130,246,0.22),transparent_23%),radial-gradient(circle_at_58%_85%,rgba(99,102,241,0.16),transparent_22%)]" />
-        <div className="relative p-4 md:p-6 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="relative p-4 md:p-4 space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-3 max-w-3xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold capitalize tracking-[0.2em] text-slate-100 shadow-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 People Operations
               </span>
               <div className="space-y-2">
-                <h1 className="text-3xl md:text-4xl font-semibold leading-tight text-white">
+                <h1 className="text-2xl md:text-2xl font-semibold leading-tight text-white">
                   {customTitle}
                 </h1>
-                <p className="text-sm md:text-base text-slate-200 max-w-2xl">
+                <p className="text-sm md:text-[15px] text-slate-200 max-w-2xl">
                   {customSubtitle}
                 </p>
               </div>
@@ -313,7 +437,7 @@ const Employees = ({
                   <p className="text-[11px] font-semibold capitalize tracking-[0.18em] text-slate-200">
                     {stat.label}
                   </p>
-                  <p className="text-3xl font-bold leading-tight text-white">
+                  <p className="text-2xl font-semibold leading-tight text-white">
                     {stat.value}
                   </p>
                   <div
@@ -334,7 +458,7 @@ const Employees = ({
         </div>
       </div>
       <Card className="border border-slate-200 shadow-sm rounded-md">
-        <CardContent className="p-6 space-y-5">
+        <CardContent className="p-4 space-y-4">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <p className="text-sm font-semibold text-slate-900">
@@ -391,79 +515,72 @@ const Employees = ({
           </div>
         </CardContent>
       </Card> */}
-      {/* Header Banner */}
-      <Card className="border border-slate-200 shadow-lg rounded-md bg-slate-900 text-white overflow-hidden">
-        <CardContent className="p-5 md:p-7 relative">
-          <div className="grid grid-cols-12 items-center gap-4 relative z-10">
-            <div className="col-span-12 md:col-span-8 space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold text-[#FFFFFF] tracking-tight font-graphik">
-                  {customTitle}
-                </h1>
-              </div>
-              <p className="text-[#FFFFFF] opacity-90 font-medium text-sm max-w-2xl font-graphik">
-                {customSubtitle}
-              </p>
-            </div>
-            <div className="col-span-12 md:col-span-4 flex md:justify-end">
-              {showAddButton && (
-                <Button
-                  onClick={() => setShowAddForm(true)}
-                  className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-5 text-sm font-semibold text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300 h-11"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Employee
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Hero */}
+      <PageHero
+        tone="violet"
+        icon={Users}
+        title={customTitle}
+        subtitle={customSubtitle}
+        actions={
+          <>
+            {showAddButton && (
+              <Button onClick={() => setShowAddForm(true)} className="h-10">
+                <UserPlus className="h-4 w-4" />
+                Add new employee
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              className="h-10 bg-lp-surface"
+              onClick={() => {
+                searchInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                searchInputRef.current?.focus({ preventScroll: true });
+              }}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Manage filters
+            </Button>
+          </>
+        }
+      />
 
-      {/* Snapshot Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[
-          { label: "Total employees", value: totalEmployees, icon: Users, color: "blue" },
-          { label: "Active Staff", value: activeEmployees, icon: UserCheck, color: "emerald" },
-          { label: "Suspended", value: suspendedEmployees, icon: UserMinus, color: "amber" },
-          { label: "Departments", value: uniqueDepartments, icon: Briefcase, color: "indigo" },
-        ].map((stat) => (
-          <Card key={stat.label} className="border border-slate-200 shadow-sm rounded-2xl hover:shadow-md transition-shadow">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">
-                    {stat.label}
-                  </p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`p-3 rounded-2xl bg-${stat.color}-100 text-${stat.color}-700`}>
-                  <stat.icon className="h-5 w-5" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+      {/* Headline stats */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {headlineStats.map((stat) => (
+          <StatTile
+            key={stat.label}
+            tone={stat.tone}
+            icon={stat.icon}
+            label={stat.label}
+            value={stat.value}
+            note={stat.note}
+          />
         ))}
       </div>
 
-      {/* Filters & Search */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl">
-        <CardContent className="p-6">
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Search by name, email, or department..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 border border-slate-200 focus:border-slate-900 transition-all rounded-xl"
-              />
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4">
+      {/* Directory table + snapshot rail */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <Card className="min-w-0 overflow-hidden">
+          {/* Header + filters */}
+          <SectionHeader
+            tone="violet"
+            icon={Users}
+            title="Team directory"
+            subtitle="Everyone on your team, in one list."
+            actions={
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-lp-ink-subtle" />
+                <Input
+                  ref={searchInputRef}
+                  placeholder="Search name, email or department"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="h-9 pl-9 text-[13px]"
+                />
+              </div>
               <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                <SelectTrigger className="w-full sm:w-64 h-11 border-slate-200 rounded-xl font-medium">
+                <SelectTrigger className="h-9 w-[170px] text-[13px]">
                   <SelectValue placeholder="All Departments" />
                 </SelectTrigger>
                 <SelectContent className="font-graphik">
@@ -474,341 +591,317 @@ const Employees = ({
                   ))}
                 </SelectContent>
               </Select>
-              <div className="flex items-center gap-3 px-4 py-2 rounded-xl border border-slate-200 bg-slate-50 h-11">
-                <span className="text-xs font-bold text-slate-700">
-                  {employeeActiveStatus ? "Suspended" : "Active Only"}
-                </span>
-                <Switch
-                  title="Toggle suspended employees"
-                  defaultChecked={true}
-                  onCheckedChange={(val) => setEmployeActiveStatus(!val)}
-                />
-              </div>
+              <Select
+                value={employeeActiveStatus ? "suspended" : "active"}
+                onValueChange={(v) => setEmployeActiveStatus(v === "suspended")}
+              >
+                <SelectTrigger className="h-9 w-[130px] text-[13px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="suspended">Suspended</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-          </div>
-        </CardContent>
-      </Card>
+            }
+          />
+          {!readOnly && (
+            <div className="px-4 pb-4">
+              <Hint tone="violet" icon={Info}>
+                Click any employee to open their full profile and leave history.
+              </Hint>
+            </div>
+          )}
 
-      {/* Employee Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {filteredEmployees.map((employee) => {
-          const fallbackLeaveSummary = employee.employee_leaves?.reduce(
-            (acc, leave) => {
-              acc.total += (Number(leave.leave_count) || 0) / 2;
-              acc.used += Number(leave.cycle_leave_used ?? leave.cycle_availed ?? 0) || 0;
-              return acc;
-            },
-            { total: 0, used: 0, remaining: 0 }
-          ) || { total: 0, used: 0, remaining: 0 };
-          fallbackLeaveSummary.remaining = Math.max(
-            0,
-            Number(fallbackLeaveSummary.total || 0) -
-              Number(fallbackLeaveSummary.used || 0)
-          );
-          const sourceLeaveSummary =
-            employee.cycle_leave_summary || fallbackLeaveSummary;
-          const calculatedRemaining =
-            Number(sourceLeaveSummary.total || 0) -
-            Number(sourceLeaveSummary.used ?? sourceLeaveSummary.availed ?? 0) -
-            Number(sourceLeaveSummary.deduction || 0);
-          const summaryRemaining = Number(sourceLeaveSummary.remaining);
-          const leaveSummary = {
-            ...sourceLeaveSummary,
-            used: sourceLeaveSummary.used ?? sourceLeaveSummary.availed ?? 0,
-            remaining: Number.isFinite(summaryRemaining)
-              ? summaryRemaining
-              : Math.max(0, calculatedRemaining),
-          };
-          const remainingBalance = leaveSummary.remaining ?? 0;
-          const formattedRemainingBalance = formatLeaveDays(remainingBalance);
-          const formattedUsedBalance = formatLeaveDays(leaveSummary.used ?? 0);
-          const formattedTotalBalance = formatLeaveDays(leaveSummary.total ?? 0);
-          const remainingBadgeClass =
-            remainingBalance < 0
-              ? "bg-rose-50 text-rose-700 border border-rose-100"
-              : "bg-emerald-50 text-emerald-700 border border-emerald-100";
-          return (
-            <Card
-              key={employee.id}
-              onClick={() => goToEmployeeHistory(employee.id)}
-              role={readOnly ? undefined : "button"}
-              tabIndex={readOnly ? undefined : 0}
-              className={[
-                "border border-slate-200 shadow-sm rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md",
-                readOnly ? "" : "cursor-pointer",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              <CardContent className="p-6 space-y-4">
-                <div className="flex flex-col md:flex-row md:items-start gap-6">
-                  {/* Avatar & quick status */}
-                  <div className="flex md:flex-col items-center gap-3 md:w-32">
-                    <div
-                      className="relative group h-20 w-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 font-graphik"
+          {/* Table */}
+          <div className="overflow-x-auto border-t border-lp-border">
+            <table className="w-full min-w-[960px] border-collapse text-[13px]">
+              <thead>
+                <tr>
+                  {["Employee", "Department", "Contact", ...(readOnly ? [] : ["Leave balance"]), "Status", "Joined on"].map((h) => (
+                    <th
+                      key={h}
+                      className="lp-friendly-th first:pl-4"
                     >
-                      {employee.profile ? (
-                        <img
-                          src={employee.profile}
-                          alt={`${employee.first_name} ${employee.last_name}`}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-primary/10 text-primary flex items-center justify-center font-semibold text-xl capitalize font-graphik">
-                          {avatarLoadingId === employee.id ? (
-                            <Loader2 className="animate-spin" />
-                          ) : (
-                            <>
-                              {employee?.first_name?.charAt(0)}
-                              {employee?.last_name?.charAt(0)}
-                            </>
-                          )}
-                        </div>
-                      )}
-                      {!readOnly && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <div className="flex gap-2">
-                            <label
-                              className="cursor-pointer text-white text-xs font-semibold bg-black/50 px-2 py-1 rounded-md shadow"
-                              onClick={(event) => event.stopPropagation()}
-                            >
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => handleAvatarChange(e, employee.id)}
-                                className="hidden"
+                      {h}
+                    </th>
+                  ))}
+                  {!readOnly && <th className="lp-friendly-th w-[1%] pr-4" aria-label="Actions" />}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredEmployees.map((employee) => {
+                  const leaveSummary = getLeaveSummary(employee);
+                  const remainingBalance = leaveSummary.remaining ?? 0;
+                  const city = employee.address?.city;
+                  return (
+                    <tr
+                      key={employee.id}
+                      onClick={() => goToEmployeeHistory(employee.id)}
+                      role={readOnly ? undefined : "button"}
+                      tabIndex={readOnly ? undefined : 0}
+                      className={`border-b border-lp-border transition-colors last:border-0 hover:bg-lp-canvas ${readOnly ? "" : "cursor-pointer"}`}
+                    >
+                      {/* Employee */}
+                      <td className="py-2.5 pl-4 pr-4 align-middle">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="lp-tone--violet relative group h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[var(--t-soft)] ring-2 ring-[var(--t-border)]">
+                            {employee.profile ? (
+                              <img
+                                src={employee.profile}
+                                alt={`${employee.first_name} ${employee.last_name}`}
+                                className="h-full w-full object-cover"
                               />
-                              <Pencil className="h-4 w-4" />
-                            </label>
-                            {employee.profile && (
-                              <button
-                                className="text-white text-xs font-semibold bg-red-600/80 px-2 py-1 rounded-md shadow"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  handleDeleteAvatar(employee.id);
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-[13px] font-semibold uppercase text-[var(--t-ink)]">
+                                {avatarLoadingId === employee.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <>
+                                    {employee?.first_name?.charAt(0)}
+                                    {employee?.last_name?.charAt(0)}
+                                  </>
+                                )}
+                              </div>
+                            )}
+                            {!readOnly && (
+                              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                                <label
+                                  className="inline-flex cursor-pointer items-center justify-center rounded-xs p-0.5 text-white hover:bg-white/20"
+                                  onClick={(event) => event.stopPropagation()}
+                                  title="Change photo"
+                                >
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => handleAvatarChange(e, employee.id)}
+                                    className="hidden"
+                                  />
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </label>
+                                {employee.profile && (
+                                  <button
+                                    className="inline-flex items-center justify-center rounded-xs p-0.5 text-white hover:bg-lp-danger"
+                                    title="Remove photo"
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleDeleteAvatar(employee.id);
+                                    }}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-lp-ink">
+                              {employee.first_name} {employee.last_name}
+                            </p>
+                            <p className="truncate text-xs text-lp-ink-subtle">
+                              {employee?.employee_no || employee.id} | {employee.designation?.title || "Role not set"}
+                            </p>
+                          </div>
                         </div>
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <Badge
-                        className={
-                          employee.is_active === true
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-100 font-graphik"
-                            : "bg-amber-50 text-amber-700 border border-amber-100 font-graphik"
-                        }
-                      >
-                        {employee.is_active === true ? "Active" : "Not Active"}
-                      </Badge>
-                      {employee.department?.name && (
-                        <Badge
-                          variant="outline"
-                          className="border-slate-200 text-slate-700 bg-white font-graphik"
-                        >
-                          {employee.department?.name}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
+                      </td>
 
-                  {/* Core details */}
-                  <div className="flex-1 space-y-3">
-                    <div className="flex flex-wrap items-start gap-3 justify-between">
-                      <div>
-                        <CardTitle className="text-lg text-slate-900 font-semibold font-graphik">
-                          {employee.first_name} {employee.last_name}
-                        </CardTitle>
-                        <p className="text-sm text-slate-600 font-graphik font-semibold">
-                          {employee.designation?.title || "Role not set"}
-                        </p>
-                      </div>
+                      {/* Department */}
+                      <td className="px-4 py-2.5 align-middle">
+                        <p className="text-lp-ink">{employee.department?.name || "—"}</p>
+                        {city && <p className="text-xs text-lp-ink-subtle">{city}</p>}
+                      </td>
+
+                      {/* Contact */}
+                      <td className="px-4 py-2.5 align-middle">
+                        <p className="max-w-[240px] truncate text-lp-ink">{employee.email}</p>
+                        {employee.phone_number && (
+                          <p className="text-xs tabular-nums text-lp-ink-subtle">{employee.phone_number}</p>
+                        )}
+                      </td>
+
+                      {/* Leave balance */}
                       {!readOnly && (
-                        <div className="flex gap-2">
-                          {/* <Button
-                            title="Edit"
-                            variant="ghost"
-                            size="icon"
-                            className="text-slate-600"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleEditEmployee(employee);
-                            }}
-                          >
-                            <Edit3 className="h-4 w-4" />
-                          </Button> */}
-                          {!employeeActiveStatus ? (
-                            <Button
-                              title="Suspend"
-                              variant="ghost"
-                              size="icon"
-                              className="text-rose-600 font-graphik"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setEmployeeToDelete(employee);
-                                setShowConfirmDelete(true);
-                              }}
-                            >
-                              <UserRoundX className="h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <Button
-                              title="Suspend"
-                              variant="outline"
-                              size="sm"
-                              className="text-rose-600 border-rose-200 font-graphik"
-                              onClick={async (event) => {
-                                event.stopPropagation();
-                                const resp =
-                                  await employeeAPI.activateSuspendedEmployee(
-                                    employee.id
-                                  );
-                                if (resp?.status) {
-                                  fetchEmployees();
-                                }
-                              }}
-                            >
-                              Revoke suspend
-                            </Button>
-                          )}
+                        <td className="px-4 py-2.5 align-middle">
+                          <p className={`inline-flex h-7 items-center rounded-full px-3 text-[13px] font-semibold tabular-nums ${remainingBalance < 0 ? "bg-lp-danger-soft text-lp-danger" : "bg-lp-success-soft text-lp-success"}`}>
+                            {formatLeaveDays(remainingBalance)}
+                            <span className="pl-1 font-normal text-lp-ink-muted"> / {formatLeaveDays(leaveSummary.total ?? 0)}</span>
+                          </p>
+                          <p className="mt-1 text-xs text-lp-ink-subtle">
+                            {leaveSummary.cycle_name || "Current cycle"} · Used {formatLeaveDays(leaveSummary.used ?? 0)}
+                          </p>
+                        </td>
+                      )}
 
-                          {!employee?.is_password_created &&
-                            !employeeActiveStatus && (
+                      {/* Status */}
+                      <td className="px-4 py-2.5 align-middle">
+                        {employeeActiveStatus ? (
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-lp-danger-soft px-2.5 text-xs font-semibold text-lp-danger">
+                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                            Suspended
+                          </span>
+                        ) : employee.is_active === true ? (
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-lp-success-soft px-2.5 text-xs font-semibold text-lp-success">
+                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-lp-sunken px-2.5 text-xs font-semibold text-lp-ink-muted">
+                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                            Not active
+                          </span>
+                        )}
+                      </td>
+
+                      {/* DOJ */}
+                      <td className="whitespace-nowrap px-4 py-2.5 align-middle tabular-nums text-lp-ink">
+                        {employee.date_of_joining
+                          ? new Date(employee.date_of_joining).toLocaleDateString("en-GB", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : "—"}
+                      </td>
+
+                      {/* Actions */}
+                      {!readOnly && (
+                        <td className="py-2.5 pl-4 pr-4 align-middle">
+                          <div className="flex items-center justify-end gap-2">
+                            {!employee?.is_password_created && !employeeActiveStatus && (
                               <Button
                                 title="Resend invite"
                                 variant="outline"
                                 size="sm"
+                                className="h-8 whitespace-nowrap px-3 text-xs"
                                 onClick={(event) => {
                                   event.stopPropagation();
                                   setResendTarget(employee);
                                   setShowResendConfirm(true);
                                 }}
-                                className="px-3 font-graphik"
                               >
                                 Resend invite
                               </Button>
                             )}
-                        </div>
+                            {!employeeActiveStatus ? (
+                              <Button
+                                title="Suspend"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-sm text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  setEmployeeToDelete(employee);
+                                  setShowConfirmDelete(true);
+                                }}
+                              >
+                                <UserRoundX className="h-4 w-4" />
+                              </Button>
+                            ) : (
+                              <Button
+                                title="Revoke suspend"
+                                variant="outline"
+                                size="sm"
+                                className="h-8 whitespace-nowrap px-3 text-xs text-lp-danger hover:text-lp-danger"
+                                onClick={async (event) => {
+                                  event.stopPropagation();
+                                  const resp = await employeeAPI.activateSuspendedEmployee(employee.id);
+                                  if (resp?.status) {
+                                    fetchEmployees();
+                                  }
+                                }}
+                              >
+                                Revoke suspend
+                              </Button>
+                            )}
+                          </div>
+                        </td>
                       )}
-                    </div>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {filteredEmployees.length === 0 && (
+              <FriendlyEmpty
+                tone="violet"
+                icon={Users}
+                title="No employees found"
+                description="Try a different search or filter — or add a new employee to get started."
+              />
+            )}
+          </div>
+        </Card>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <User className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">ID</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {employee?.employee_no || employee.id}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <Mail className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">Email</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {employee.email}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <Phone className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">Phone</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {employee.phone_number}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <MapPin className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">Location</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {employee.address?.city}, {employee.address?.zip_code}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <IndianRupee className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">Payable</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {employee.employee_salary?.payable_salary ?? "—"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-slate-700">
-                        <Calendar className="h-4 w-4 text-slate-600 font-semibold" />
-                        <span className="font-semibold font-graphik text-slate-700">Joined</span>
-                        <span className="text-slate-500 font-graphik font-medium">
-                          {new Date(
-                            employee.date_of_joining
-                          ).toLocaleDateString("en-GB", {
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </div>
+        {/* Snapshot rail */}
+        <div className="flex min-w-0 flex-col gap-4">
+          {[
+            { title: "Department mix", icon: Building2, rows: departmentMix, unit: "employees", tone: "violet", subtitle: "Biggest teams by headcount" },
+            { title: "Role coverage", icon: Briefcase, rows: roleCoverage, unit: "total", tone: "blue", subtitle: "Most common job titles" },
+            { title: "Team status", icon: Clock, rows: statusSnapshot, unit: "", tone: "green", subtitle: "Quick team snapshot" },
+          ].map((panel) => (
+            <Card key={panel.title} className="min-w-0 overflow-hidden">
+              <SectionHeader tone={panel.tone} icon={panel.icon} title={panel.title} subtitle={panel.subtitle} />
+              <CardContent className="space-y-2 px-4 pb-3 pt-0">
+                {panel.rows.length ? (
+                  panel.rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className={`lp-tone--${panel.tone} flex items-center gap-3 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2.5`}
+                    >
+                      <IconTile tone={panel.tone} icon={panel.icon} size="sm" className="bg-lp-surface" />
+                      <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-lp-ink">
+                        {row.label}
+                      </p>
+                      <p className="shrink-0 text-[15px] font-semibold tabular-nums text-[var(--t-ink)]">
+                        {row.value}
+                        <span className="text-xs font-medium text-lp-ink-subtle">{panel.unit ? ` ${panel.unit}` : ""}</span>
+                      </p>
                     </div>
-
-                    {/* Leave Balance */}
-                    {!readOnly && (
-                      <div className="flex flex-wrap items-center justify-between gap-3 text-sm mt-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="text-slate-700 font-semibold font-graphik">
-                          {leaveSummary.cycle_name || "Current cycle"}
-                        </span>
-                        <div className="flex flex-wrap gap-3 text-xs font-semibold font-graphik">
-                          <Badge className={remainingBadgeClass}>
-                            Remaining: {formattedRemainingBalance}
-                          </Badge>
-                          <Badge className="bg-amber-50 text-amber-700 border border-amber-100 font-graphik">
-                            Used: {formattedUsedBalance}
-                          </Badge>
-                          <Badge className="bg-slate-100 text-slate-700 border border-slate-200 font-graphik">
-                            Total: {formattedTotalBalance}
-                          </Badge>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                  ))
+                ) : (
+                  <p className="rounded-xl bg-lp-canvas px-4 py-3 text-[13px] text-lp-ink-muted">Nothing to show yet — this fills in as you add employees.</p>
+                )}
               </CardContent>
             </Card>
-          );
-        })}
+          ))}
+        </div>
       </div>
-      {filteredEmployees.length === 0 && <NoDataFound />}
 
       {/* Dialogs & Modals */}
       <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-none shadow-2xl font-graphik">
-          <div className="bg-slate-900 text-white p-6 sticky top-0 z-10">
+        <DialogContent className="w-[calc(100vw-32px)] max-w-[960px] flex max-h-[94vh] flex-col gap-0 overflow-hidden p-0">
+          <div className="shrink-0 border-b border-lp-border bg-lp-surface px-5 py-4 pr-12">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-3 text-xl font-semibold font-graphik">
-                <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
+              <DialogTitle className="flex items-center gap-3 text-[15px] font-semibold text-lp-ink">
+                <span className="border-transparent bg-lp-primary-soft text-lp-primary-ink flex h-10 w-10 items-center justify-center rounded-full">
                   <User className="h-5 w-5" />
                 </span>
                 <span>Add New Employee</span>
               </DialogTitle>
             </DialogHeader>
           </div>
-          <div className="p-6">
+          <div className="flex min-h-0 flex-1 flex-col">
             <AddEmployeeForm onClose={() => setShowAddForm(false)} onSuccess={() => handleAddSuccess()} />
           </div>
         </DialogContent>
       </Dialog>
       <ConfirmationModal open={showConfirmDelete} onClose={() => setShowConfirmDelete(false)} onConfirm={() => handleDeleteEmployee()} employee={employeeToDelete} />
       {showResendConfirm && resendTarget && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm font-graphik animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl overflow-hidden border border-slate-200">
-            <div className="bg-slate-900 p-4 flex items-center gap-3">
-              <Mail className="h-5 w-5 text-emerald-400" />
-              <h3 className="text-md font-bold text-white">Resend Invite</h3>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--lp-overlay)] p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-[400px] overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg">
+            <div className="flex items-center gap-3 px-4 pt-4">
+              <Mail className="h-5 w-5 shrink-0 text-lp-primary-ink" />
+              <h3 className="text-[15px] font-semibold text-lp-ink">Resend Invite</h3>
             </div>
-            <div className="p-6 space-y-4">
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Send a new onboarding invitation to <span className="font-bold text-slate-900">{resendTarget.email}</span>?
+            <div className="space-y-4 px-4 pt-2 pb-4">
+              <p className="text-sm text-lp-ink-muted">
+                Send a new onboarding invitation to <span className="break-all font-medium text-lp-ink">{resendTarget.email}</span>?
               </p>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" className="h-9 rounded-lg font-bold text-xs" onClick={() => { setShowResendConfirm(false); setResendTarget(null); }}>CANCEL</Button>
-                <Button className="h-9 rounded-lg bg-slate-900 hover:bg-slate-800 font-bold text-xs px-4" onClick={handleResendInvite} disabled={resendingInvite}>
-                  {resendingInvite ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : null}
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <Button variant="outline" className="w-full sm:w-auto" onClick={() => { setShowResendConfirm(false); setResendTarget(null); }}>CANCEL</Button>
+                <Button className="w-full sm:w-auto" onClick={handleResendInvite} disabled={resendingInvite}>
+                  {resendingInvite ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   CONFIRM SEND
                 </Button>
               </div>

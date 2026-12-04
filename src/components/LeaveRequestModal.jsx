@@ -34,6 +34,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconTile, FriendlyEmpty } from "@/components/kit";
 import dayjs from "dayjs";
 import { employeeLeaveApi } from "../api/employee/leaveApi";
 import { useFormValidation } from "../hooks/useFormValidation";
@@ -127,9 +128,9 @@ const LeaveRequestModal = ({
   const negativeBalanceDrift =
     remainingAfterRequest < 0 ? Math.abs(remainingAfterRequest) : 0;
   const availableBalanceClass =
-    availableBalance < 0 ? "text-rose-600" : "text-slate-900";
+    availableBalance < 0 ? "text-lp-danger" : "text-lp-ink";
   const remainingAfterClass =
-    remainingAfterRequest < 0 ? "text-rose-600" : "text-emerald-700";
+    remainingAfterRequest < 0 ? "text-lp-danger" : "text-lp-success";
 
   const initialValues = {
     leave_type: "",
@@ -380,12 +381,12 @@ const LeaveRequestModal = ({
   };
   const getStatusBadge = (status) => {
     const statusStyles = {
-      pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
-      approved: "bg-green-100 text-green-800 border-green-200",
-      rejected: "bg-red-100 text-red-800 border-red-200",
+      pending: "bg-lp-warning-soft text-lp-warning",
+      approved: "bg-lp-success-soft text-lp-success",
+      rejected: "bg-lp-danger-soft text-lp-danger",
     };
     return (
-      statusStyles[status] || "bg-slate-100 text-slate-800 border-slate-200"
+      statusStyles[status] || "bg-lp-sunken text-lp-ink-muted"
     );
   };
 
@@ -438,33 +439,31 @@ const LeaveRequestModal = ({
   const leaveTypeLabel = leaveCalculate?.leave_type || "Select leave type";
 
   return (
-    <div className="w-full max-h-[95vh] flex flex-col overflow-hidden">
+    <div className="flex max-h-[90vh] w-full flex-col overflow-hidden bg-lp-surface text-lp-ink">
       {/* Premium Header */}
-      <Card className="bg-slate-900 text-white">
-        <CardContent className="p-4 md:p-6">
-          <div className="grid grid-cols-12 items-center gap-4">
-            <div className="col-span-12 md:col-span-8 space-y-2">
+      <Card className="!rounded-none border-0 border-b border-lp-border bg-lp-surface text-lp-ink shadow-none">
+        <CardContent className="px-4 pb-4 pt-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-center gap-3">
-                <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-                  <CalendarPlus className="h-5 w-5" />
-                </span>
-                <div className="space-y-0.5">
-                  <h2 className="text-2xl font-semibold font-graphik text-[#FFFFFF] tracking-tight">
-                    {readOnly ? "Leave Request Details" : "New Leave Request"}
+                <IconTile tone="green" icon={CalendarPlus} />
+                <div className="min-w-0 space-y-0.5">
+                  <h2 className="text-[15px] font-semibold leading-[26px] tracking-[-0.01em] text-lp-ink">
+                    {readOnly ? "Leave request details" : "New leave request"}
                   </h2>
-                  <p className="text-[#FFFFFF] font-graphik font-medium">
+                  <p className="text-sm text-lp-ink-muted">
                     {readOnly
                       ? "Review what you submitted and its current status."
-                      : "Submit time away with clear dates, reasons, and coverage."}
+                      : "Pick your leave type and dates, add a short reason, and we'll send it for approval."}
                   </p>
                 </div>
               </div>
             </div>
-            <div className="col-span-12 md:col-span-4 flex md:justify-end pb-2">
+            <div className="flex shrink-0 justify-end">
               {readOnly && leaveRequestViewMode?.status && (
                 <span
                   className={cn(
-                    "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium capitalize shadow-sm",
+                    "inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-xs font-medium capitalize [&_svg]:h-3.5 [&_svg]:w-3.5",
                     getStatusBadge(leaveRequestViewMode?.status)
                   )}
                 >
@@ -477,9 +476,9 @@ const LeaveRequestModal = ({
                   variant="ghost"
                   size="icon"
                   onClick={onClose}
-                  className="rounded-md hover:bg-slate-100 bg-[#e2e8f0] text-slate-700 transition-colors"
+                  className="h-8 w-8 rounded-md text-lp-ink-subtle hover:bg-lp-hover hover:text-lp-ink"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </Button>
               )}
             </div>
@@ -488,24 +487,22 @@ const LeaveRequestModal = ({
       </Card>
 
       {/* Main Content Area */}
-      <div className="flex-1 overflow-y-auto px-4 md:px-8 py-4 md:py-6 scroll-slim">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-[1fr,350px]">
-            <div className="space-y-6">
+      <div className="flex-1 overflow-y-auto bg-lp-canvas px-4 py-3 scroll-slim">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="min-w-0 space-y-4">
               {/* Leave Details Section */}
-              <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-                <div className="flex items-center gap-2.5 mb-5 border-b border-slate-50 pb-4">
-                  <div className="h-8 w-8 border-[#047857] bg-[#e2e8f0] text-[#047857] flex items-center justify-center rounded-md">
-                    <FileText className="h-4 w-4" />
-                  </div>
-                  <h3 className="font-semibold font-graphik text-slate-900 text-lg capitalize tracking-tight">Leave Details</h3>
+              <div className="rounded-lg border border-lp-border bg-lp-surface p-4 shadow-xs">
+                <div className="mb-4 flex items-center gap-2">
+                  <IconTile tone="green" icon={FileText} size="sm" />
+                  <h3 className="text-[15px] font-semibold leading-6 text-lp-ink">Leave details</h3>
                 </div>
 
                 <div className="space-y-4">
                   {/* Leave Type Selection */}
-                  <div className="space-y-2">
-                    <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">
-                      Leave Type <span className="text-rose-500 font-graphik font-medium text-sm">*</span>
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">
+                      Leave type <span className="text-lp-danger">*</span>
                     </Label>
                     <Select
                       value={leaveType ? leaveType.toString() : ""}
@@ -545,18 +542,18 @@ const LeaveRequestModal = ({
                       }}
                       disabled={readOnly}
                     >
-                      <SelectTrigger className="h-12 bg-white border-slate-200 font-graphik rounded-xl focus:ring-indigo-500/20 focus:border-[#131313] transition-all font-medium">
-                        <SelectValue placeholder="Choose leave type..." className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider" />
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Choose leave type..." className="text-sm text-lp-ink" />
                       </SelectTrigger>
-                      <SelectContent className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">
+                      <SelectContent className="text-sm text-lp-ink">
                         {leaves?.map((type) => (
                           <SelectItem
                             key={type?.id}
                             value={type?.leave_id.toString()}
-                            className="py-3 rounded-lg"
+                            className="text-sm"
                           >
                             <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-slate-700 font-graphik capitalize tracking-wider">
+                              <span className="text-sm text-lp-ink">
                                 {type?.leave_type}
                               </span>
                             </div>
@@ -565,10 +562,10 @@ const LeaveRequestModal = ({
                         <SelectItem
                           key={FLOATING_LEAVE_VALUE}
                           value={FLOATING_LEAVE_VALUE}
-                          className="py-3 rounded-lg"
+                          className="text-sm"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-700 font-graphik capitalize tracking-wider">
+                            <span className="text-sm text-lp-ink">
                               {FLOATING_LEAVE_LABEL}
                             </span>
                           </div>
@@ -576,10 +573,10 @@ const LeaveRequestModal = ({
                         <SelectItem
                           key={EXTRA_WORK_LEAVE_VALUE}
                           value={EXTRA_WORK_LEAVE_VALUE}
-                          className="py-3 rounded-lg"
+                          className="text-sm"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-slate-700 font-graphik capitalize tracking-wider">
+                            <span className="text-sm text-lp-ink">
                               {EXTRA_WORK_LEAVE_LABEL}
                             </span>
                           </div>
@@ -587,7 +584,7 @@ const LeaveRequestModal = ({
                       </SelectContent>
                     </Select>
                     {errors.leave_type && (
-                      <p className="text-rose-500 text-xs font-bold flex items-center gap-1.5 mt-1 animate-in fade-in slide-in-from-top-1">
+                      <p className="flex items-center gap-1.5 text-xs text-lp-danger">
                         <AlertCircle className="h-3.5 w-3.5" />
                         {errors.leave_type}
                       </p>
@@ -595,19 +592,19 @@ const LeaveRequestModal = ({
                   </div>
 
                   {isFloatingLeave && (
-                    <div className="space-y-2">
-                      <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">
-                        Festival <span className="text-rose-500 font-graphik font-medium text-sm">*</span>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">
+                        Festival <span className="text-lp-danger">*</span>
                       </Label>
                       <Select
                         value={selectedFestivalKey}
                         onValueChange={handleFestivalChange}
                         disabled={readOnly}
                       >
-                        <SelectTrigger className="h-12 bg-white border-slate-200 font-graphik rounded-xl focus:ring-indigo-500/20 focus:border-[#131313] transition-all font-medium">
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Choose restricted holiday..." />
                         </SelectTrigger>
-                        <SelectContent className="text-sm font-semibold text-slate-700 font-graphik">
+                        <SelectContent className="text-sm text-lp-ink">
                           {restrictedHolidays.map((holiday) => (
                             <SelectItem
                               key={holiday.key}
@@ -624,26 +621,26 @@ const LeaveRequestModal = ({
                   )}
 
                   {/* Date Selection Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">Start Date <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">Start date <span className="text-lp-danger">*</span></Label>
                       <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full h-12 justify-start text-left text-sm font-medium text-slate-700 font-graphik capitalize tracking-wider hover:bg-slate-50 hover:border-slate-300 transition-all",
-                              !startDate && !dates?.start_date && "text-slate-400"
+                              "h-10 w-full justify-start gap-2 border-lp-border-strong px-3 text-left font-normal text-lp-ink hover:border-lp-border-strong hover:bg-lp-surface",
+                              !startDate && !dates?.start_date && "text-lp-ink-subtle"
                             )}
                             disabled={readOnly || isFloatingLeave}
                           >
-                            <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-6 w-6 items-center font-graphik justify-center rounded-md">
-                              <CalendarIcon className="w-3 h-3" />
+                            <span className="flex items-center justify-center text-lp-ink-subtle">
+                              <CalendarIcon className="h-4 w-4" />
                             </span>
                             {startDate || dates?.start_date ? format(startDate || dates?.start_date, "dd MMM yyyy") : <span>Pick start date</span>}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 rounded-2xl border-none shadow-2xl" align="start">
+                        <PopoverContent className="w-auto rounded-lg border-lp-border p-0 shadow-md" align="start">
                           <Calendar
                             mode="single"
                             selected={startDate || dates?.start_date}
@@ -658,29 +655,29 @@ const LeaveRequestModal = ({
                         </PopoverContent>
                       </Popover>
                       {errors.start_date && (
-                        <p className="text-rose-500 text-xs font-bold mt-1">{errors.start_date}</p>
+                        <p className="text-xs text-lp-danger">{errors.start_date}</p>
                       )}
                     </div>
 
-                    <div className="space-y-2">
-                      <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">End Date <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">End date <span className="text-lp-danger">*</span></Label>
                       <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
                         <PopoverTrigger asChild>
                           <Button
                             variant="outline"
                             className={cn(
-                              "w-full h-12 justify-start text-left text-sm font-medium text-slate-700 font-graphik capitalize tracking-wider hover:bg-slate-50 hover:border-slate-300 transition-all",
-                              !endDate && !dates?.end_date && "text-slate-400"
+                              "h-10 w-full justify-start gap-2 border-lp-border-strong px-3 text-left font-normal text-lp-ink hover:border-lp-border-strong hover:bg-lp-surface",
+                              !endDate && !dates?.end_date && "text-lp-ink-subtle"
                             )}
                             disabled={readOnly || isFloatingLeave}
                           >
-                            <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-6 w-6 items-center font-graphik justify-center rounded-md">
-                              <CalendarIcon className="w-3 h-3" />
+                            <span className="flex items-center justify-center text-lp-ink-subtle">
+                              <CalendarIcon className="h-4 w-4" />
                             </span>
                             {endDate || dates?.end_date ? format(endDate || dates?.end_date, "dd MMM yyyy") : <span>Pick end date</span>}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0 rounded-2xl border-none shadow-2xl" align="start">
+                        <PopoverContent className="w-auto rounded-lg border-lp-border p-0 shadow-md" align="start">
                           <Calendar
                             mode="single"
                             selected={endDate || dates?.end_date}
@@ -696,7 +693,7 @@ const LeaveRequestModal = ({
                         </PopoverContent>
                       </Popover>
                       {errors.end_date && (
-                        <p className="text-rose-500 text-xs font-bold mt-1">{errors.end_date}</p>
+                        <p className="text-xs text-lp-danger">{errors.end_date}</p>
                       )}
                     </div>
                   </div>
@@ -705,45 +702,43 @@ const LeaveRequestModal = ({
 
               {/* Day Selection Grid */}
               {dayCount > 0 && !isFloatingLeave && (
-                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-8 w-8 items-center justify-center rounded-md">
-                        <Clock className="h-4 w-4" />
-                      </span>
-                      <h3 className="font-semibold font-graphik text-slate-900 text-lg capitalize tracking-tight">Daily Breakdown</h3>
+                <div className="overflow-hidden rounded-lg border border-lp-border bg-lp-surface shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lp-border px-4 py-4">
+                    <div className="flex items-center gap-2">
+                      <IconTile tone="sky" icon={Clock} size="sm" />
+                      <h3 className="text-[15px] font-semibold leading-6 text-lp-ink">Daily breakdown</h3>
                     </div>
-                    <Badge className="bg-white border-slate-200 text-indigo-600 font-bold px-3 py-1 text-xs shadow-sm">
-                      {dayCount} {dayCount === 1 ? "Working Day" : "Working Days"}
+                    <Badge className="lp-tone--sky h-6 rounded-full border-transparent bg-[var(--t-soft)] px-2.5 text-xs font-medium tabular-nums text-[var(--t-ink)] shadow-none">
+                      {dayCount} {dayCount === 1 ? "working day" : "working days"}
                     </Badge>
                   </div>
 
-                  <div className="divide-y divide-slate-100 max-h-64 md:max-h-80 overflow-y-auto scroll-slim">
+                  <div className="max-h-64 divide-y divide-lp-border overflow-y-auto scroll-slim md:max-h-80">
                     {leaveDays?.map((day, index) => (
                       <div
                         key={day.date}
-                        className="flex items-center justify-between gap-6 px-6 py-4 hover:bg-slate-50/50 transition-colors"
+                        className="flex flex-col gap-3 px-4 py-2.5 transition-colors hover:bg-lp-canvas sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                       >
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center shadow-md">
-                            <span className="text-[10px] font-black uppercase leading-none text-slate-400 mb-0.5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-md border border-lp-border bg-lp-canvas text-lp-ink">
+                            <span className="mb-0.5 text-[11px] font-semibold uppercase leading-none tracking-[.08em] text-lp-primary-ink">
                               {dayjs(day.date).format("MMM")}
                             </span>
-                            <span className="text-lg font-black leading-none tracking-tighter">
+                            <span className="text-[15px] font-semibold leading-none tabular-nums">
                               {dayjs(day.date).format("DD")}
                             </span>
                           </div>
                           <div>
-                            <p className="font-bold text-slate-900 leading-tight">
+                            <p className="text-sm font-semibold leading-5 text-lp-ink">
                               {dayjs(day.date).format("dddd")}
                             </p>
-                            <p className="text-xs text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">
+                            <p className="flex items-center gap-1 text-xs leading-[18px] text-lp-ink-subtle">
                               {dayjs(day.date).format("DD MMMM YYYY")}
                             </p>
                           </div>
                         </div>
 
-                        <div className="w-full md:w-48">
+                        <div className="w-full sm:w-48">
                           <Select
                             value={day?.type?.toString()}
                             onValueChange={(val) => handleLeaveTypeChange(index, val)}
@@ -751,18 +746,18 @@ const LeaveRequestModal = ({
                           >
                             <SelectTrigger
                               className={cn(
-                                "h-11 border-slate-200 rounded-xl font-bold transition-all",
-                                dayErrors[index] && "border-rose-300 bg-rose-50 text-rose-600"
+                                "w-full",
+                                dayErrors[index] && "border-lp-danger"
                               )}
                             >
                               <SelectValue placeholder="Select duration" />
                             </SelectTrigger>
-                            <SelectContent className="rounded-xl border-slate-200 shadow-xl">
+                            <SelectContent className="text-sm">
                               {LEAVE?.map((type) => (
                                 <SelectItem
                                   key={type?.id}
                                   value={type?.id.toString()}
-                                  className="py-2.5 font-bold"
+                                  className="text-sm"
                                 >
                                   {type?.name}
                                 </SelectItem>
@@ -770,7 +765,7 @@ const LeaveRequestModal = ({
                             </SelectContent>
                           </Select>
                           {dayErrors[index] && (
-                            <p className="text-rose-500 text-[10px] font-bold mt-1 uppercase tracking-tight">
+                            <p className="mt-1.5 text-xs text-lp-danger">
                               {dayErrors[index]}
                             </p>
                           )}
@@ -783,39 +778,37 @@ const LeaveRequestModal = ({
 
               {/* Reason Section */}
               {(!isFloatingLeave || selectedFestival) && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className="flex items-center gap-2.5 mb-5 border-b border-slate-50 pb-4">
-                    <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-8 w-8 items-center font-graphik justify-center rounded-md">
-                      <FileText className="h-4 w-4" />
-                    </span>
-                    <h3 className="font-semibold font-graphik text-slate-900 text-lg capitalize tracking-tight">Justification</h3>
+                <div className="rounded-lg border border-lp-border bg-lp-surface p-4 shadow-xs">
+                  <div className="mb-4 flex items-center gap-2">
+                    <IconTile tone="orange" icon={FileText} size="sm" />
+                    <h3 className="text-[15px] font-semibold leading-6 text-lp-ink">Reason</h3>
                   </div>
 
                   <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">{isFloatingLeave ? "Justification" : "Reason for Leave"} <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+                    <div className="flex flex-col gap-1.5">
+                      <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">{isFloatingLeave ? "Justification" : "Reason for leave"} <span className="text-lp-danger">*</span></Label>
                       <Textarea
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
                         placeholder={isFloatingLeave ? "Why are you choosing this festival?" : "Why is this leave being requested?"}
                         rows={4}
                         disabled={readOnly}
-                        className="bg-white border-slate-200 rounded-xl focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none font-medium fontmontserrat text-sm text-slate-700"
+                        className="resize-none"
                       />
                       {errors.reason && (
-                        <p className="text-rose-500 text-xs font-bold mt-1">{errors.reason}</p>
+                        <p className="text-xs text-lp-danger">{errors.reason}</p>
                       )}
                     </div>
 
                     {!isFloatingLeave && (
-                      <div className="space-y-2">
-                        <Label className="text-[10px] capitalize tracking-wider font-semibold font-graphik text-slate-600 flex items-center gap-1">Emergency Contact <span className="text-slate-400 font-graphik font-medium text-xs">(optional)</span></Label>
+                      <div className="flex flex-col gap-1.5">
+                        <Label className="flex items-center gap-1 text-[13px] font-medium leading-[18px] text-lp-ink">Emergency contact <span className="text-xs font-normal text-lp-ink-subtle">(optional)</span></Label>
                         <Input
                           value={emergencyContact}
                           onChange={(e) => setEmergencyContact(e.target.value)}
                           placeholder="Who can be reached while you are away?"
                           disabled={readOnly}
-                          className="h-12 rounded-xl border-slate-200 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium fontmontserrat text-sm text-slate-700"
+                          className="w-full"
                         />
                       </div>
                     )}
@@ -825,26 +818,24 @@ const LeaveRequestModal = ({
             </div>
 
             {/* Premium Summary Sidebar */}
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-4">
               {leaveCalculate ? (
-                <div className="space-y-6 lg:sticky lg:top-0 h-fit">
+                <div className="h-fit space-y-4 lg:sticky lg:top-0">
                   {/* Summary Card */}
-                  <div className="bg-slate-900 rounded-xl py-4 px-6 text-white shadow-xl shadow-indigo-100 overflow-hidden relative group transition-all duration-500">
-                    <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-500">
+                  <div className="lp-tone--blue relative overflow-hidden rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] p-4 text-lp-ink shadow-xs">
+                    <div className="hidden">
                       <LayoutDashboard className="h-24 w-24" />
                     </div>
 
-                    <div className="flex items-center gap-2 mb-6 relative">
-                      <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-8 w-8 items-center justify-center rounded-md">
-                        <CheckCircle2 className="h-4 w-4" />
-                      </span>
-                      <h3 className="font-semibold font-graphik text-[#FFFFFF] capitalize tracking-tight text-md">Leave Summary</h3>
+                    <div className="relative mb-4 flex items-center gap-2">
+                      <IconTile tone="blue" icon={CheckCircle2} size="sm" />
+                      <h3 className="text-[15px] font-semibold leading-6 text-lp-ink">Leave summary</h3>
                     </div>
 
-                    <div className="space-y-4 relative">
-                      <div className="space-y-1">
-                        <p className="text-indigo-100 text-[10px] capitalize font-semibold font-graphik tracking-widest">Leave Type</p>
-                        <p className="font-black text-lg font-graphik truncate">
+                    <div className="relative space-y-4">
+                      <div className="flex flex-col gap-1.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Leave type</p>
+                        <p className="truncate text-sm font-semibold text-lp-ink">
                           {isFloatingLeave
                             ? FLOATING_LEAVE_LABEL
                             : isExtraWorkLeave
@@ -853,19 +844,19 @@ const LeaveRequestModal = ({
                         </p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
-                        <div className="space-y-1">
-                          <p className="text-indigo-100 text-[10px] capitalize font-semibold font-graphik tracking-widest">Selected Days</p>
-                          <p className="font-bold text-xl font-graphik">{totalLeaveCount || 0} <span className="text-xs font-medium font-graphik">Days</span></p>
+                      <div className="grid grid-cols-2 gap-4 border-t border-[var(--t-border)] pt-4">
+                        <div className="flex flex-col gap-1.5">
+                          <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Selected days</p>
+                          <p className="text-[15px] font-semibold tabular-nums text-lp-ink">{totalLeaveCount || 0} <span className="text-[13px] font-normal text-lp-ink-muted">days</span></p>
                         </div>
-                        <div className="space-y-1 text-right">
-                          <p className="text-indigo-100 text-[10px] capitalize font-graphik font-semibold tracking-widest">Total Days</p>
-                          <p className="font-bold text-lg font-graphik">{dayCount || 0}</p>
+                        <div className="flex flex-col gap-1 text-right">
+                          <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Total days</p>
+                          <p className="text-[15px] font-semibold tabular-nums text-lp-ink">{dayCount || 0}</p>
                         </div>
                       </div>
 
                       {startDate && endDate && (
-                        <div className="mt-2 p-3 bg-white/10 rounded-xl border border-white/10 text-xs font-bold flex items-center justify-center gap-2 group-hover:bg-white/20 transition-colors">
+                        <div className="mt-2 flex items-center justify-center gap-2 rounded-md border border-[var(--t-border)] bg-lp-surface px-3 py-2.5 text-[13px] font-medium tabular-nums text-lp-ink">
                           <CalendarIcon className="h-3.5 w-3.5" />
                           {format(startDate, "dd MMM")} {" - "} {format(endDate, "dd MMM yyyy")}
                         </div>
@@ -875,35 +866,35 @@ const LeaveRequestModal = ({
 
                   {/* Policy Snapshot Card */}
                   {!isFloatingLeave && (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5 animate-in slide-in-from-right-4 duration-500">
-                      <div className="flex items-center gap-2.5 pb-4 border-b border-slate-50">
-                        <span className="border-[#047857] bg-[#e2e8f0] text-[#047857] flex h-8 w-8 items-center justify-center rounded-md">
-                          <CalendarDays className="h-4 w-4" />
-                        </span>
-                        <h3 className="font-semibold text-slate-900 text-sm capitalize font-graphik tracking-tight">
-                          {isExtraWorkLeave ? "Extra Work Balance" : "Leave Balance"}
+                    <div className="space-y-4 rounded-lg border border-lp-border bg-lp-surface p-4 shadow-xs">
+                      <div className="flex items-center gap-2">
+                        <IconTile tone="green" icon={CalendarDays} size="sm" />
+                        <h3 className="text-[15px] font-semibold leading-6 text-lp-ink">
+                          {isExtraWorkLeave ? "Extra work balance" : "Leave balance"}
                         </h3>
                       </div>
 
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between group">
-                          <span className="text-xs font-semibold font-graphik text-slate-400 capitalize tracking-wider group-hover:text-slate-600 transition-colors">
-                            {isExtraWorkLeave ? "Available Balance" : "Cycle Available Balance"}
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-3 gap-2">
+                        <div className="lp-tone--green rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                          <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">
+                            {isExtraWorkLeave ? "Available balance" : "Cycle available balance"}
                           </span>
-                          <span className={`font-black text-slate-900 text-md ${availableBalanceClass}`}>{formattedAvailableBalance}</span>
+                          <span className={`mt-1 block text-[15px] font-semibold tabular-nums ${availableBalanceClass}`}>{formattedAvailableBalance}</span>
                         </div>
-                        <div className="flex items-center justify-between group">
-                          <span className="text-xs font-semibold font-graphik text-slate-400 capitalize tracking-wider group-hover:text-slate-600 transition-colors">Working Days Selected</span>
-                          <span className="font-black text-slate-900 text-md">{dayCount || 0}</span>
+                        <div className="lp-tone--blue rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                          <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">Working days selected</span>
+                          <span className="mt-1 block text-[15px] font-semibold tabular-nums text-lp-ink">{dayCount || 0}</span>
                         </div>
-                        <div className="pt-3 border-t border-slate-100 flex items-center justify-between group">
-                          <span className="text-xs font-semibold font-graphik text-emerald-600 capitalize tracking-wider">Remaining After Request</span>
-                          <span className={`font-black text-md group-hover:scale-110 transition-transform ${remainingAfterClass}`}>
+                        <div className="lp-tone--orange rounded-lg border border-[var(--t-border)] bg-[var(--t-soft)] px-2.5 py-3 text-center">
+                          <span className="block text-xs font-medium leading-4 text-[var(--t-ink)]">Remaining after request</span>
+                          <span className={`mt-1 block text-[15px] font-semibold tabular-nums ${remainingAfterClass}`}>
                             {formattedRemainingAfterRequest}
                           </span>
                         </div>
+                        </div>
                         {remainingAfterRequest < 0 && (
-                          <div className="rounded-xl border border-dashed border-rose-200 bg-rose-50/60 px-3 py-2.5 text-xs text-rose-600 font-semibold flex items-center gap-2">
+                          <div className="flex items-center gap-2 rounded-md bg-lp-danger-soft px-3 py-2.5 text-[13px] font-medium text-lp-danger">
                             <AlertCircle className="h-3.5 w-3.5" />
                             Drops {formatLeaveDays(negativeBalanceDrift)} below zero
                           </div>
@@ -913,11 +904,13 @@ const LeaveRequestModal = ({
                   )}
                 </div>
               ) : (
-                <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center space-y-3">
-                  <div className="h-10 w-10 border-[#047857] bg-[#e2e8f0] text-[#047857] flex items-center mx-auto justify-center rounded-md">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-slate-500 capitalize font-graphik tracking-widest">Select leave type to see summary</p>
+                <div className="rounded-xl border border-dashed border-lp-border bg-lp-surface">
+                  <FriendlyEmpty
+                    tone="green"
+                    icon={FileText}
+                    title="Your summary will appear here"
+                    description="Select leave type to see summary"
+                  />
                 </div>
               )}
             </div>
@@ -926,13 +919,13 @@ const LeaveRequestModal = ({
       </div>
 
       {/* Modern Action Footer */}
-      <div className="flex-shrink-0 px-4 md:px-8 py-4 md:py-6 bg-white border-t border-slate-200">
-        <div className="flex flex-col-reverse sm:flex-row items-center sm:justify-end gap-4 w-full">
+      <div className="flex-shrink-0 border-t border-lp-border bg-lp-canvas px-4 py-4">
+        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             onClick={onClose}
-            className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300 w-full sm:w-auto"
+            className="h-10 w-full bg-lp-surface sm:w-auto"
           >
             <X className="h-4 w-4" />
             Cancel
@@ -941,10 +934,10 @@ const LeaveRequestModal = ({
             <Button
               type="submit"
               onClick={handleSubmit}
-              className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik w-full sm:w-auto"
+              className="h-10 w-full px-4 font-semibold sm:w-auto"
             >
-              <CheckCircle2 className="h-5 w-5" />
-              Submit Request
+              <CheckCircle2 className="h-4 w-4" />
+              Submit request
             </Button>
           )}
         </div>

@@ -29,7 +29,9 @@ import {
   FileCheck2,
   Loader2,
   XCircle,
+  BadgeCheck,
 } from "lucide-react";
+import { SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 
 const WORK_TYPE_LABELS = {
   remote: "Remote Work",
@@ -44,9 +46,9 @@ const WORKING_HOURS_LABELS = {
 };
 
 const statusStyles = {
-  pending: "bg-amber-50 text-amber-700 border-amber-100",
-  approved: "bg-emerald-50 text-emerald-700 border-emerald-100",
-  rejected: "bg-rose-50 text-rose-700 border-rose-100",
+  pending: "bg-lp-warning-soft text-lp-warning",
+  approved: "bg-lp-success-soft text-lp-success",
+  rejected: "bg-lp-danger-soft text-lp-danger",
 };
 
 const ProofOfWorkAdminTab = ({ employeeId }) => {
@@ -117,32 +119,31 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
   };
 
   return (
-    <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white font-graphik space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h3 className="text-xl font-bold text-slate-900">Proof of Work</h3>
-          <p className="text-sm font-medium text-slate-500">
-            Review evidence submitted by this employee.
-          </p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3">
+    <div className="overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-xs">
+      <SectionHeader
+        tone="orange"
+        icon={BadgeCheck}
+        title="Proof of work"
+        subtitle="Review work evidence this employee submitted."
+        actions={
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-44 h-11 border-slate-200 font-graphik">
+            <SelectTrigger className="h-9 w-full text-[13px] sm:w-44">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="all">All statuses</SelectItem>
               <SelectItem value="pending">Pending</SelectItem>
               <SelectItem value="approved">Approved</SelectItem>
               <SelectItem value="rejected">Rejected</SelectItem>
             </SelectContent>
           </Select>
           <Select value={typeFilter} onValueChange={setTypeFilter}>
-            <SelectTrigger className="w-full sm:w-56 h-11 border-slate-200 font-graphik">
+            <SelectTrigger className="h-9 w-full text-[13px] sm:w-56">
               <SelectValue placeholder="Work Type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="all">All types</SelectItem>
               {Object.entries(WORK_TYPE_LABELS).map(([value, label]) => (
                 <SelectItem key={value} value={value}>
                   {label}
@@ -151,39 +152,50 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
             </SelectContent>
           </Select>
         </div>
-      </div>
+        }
+      />
 
+      <div className="px-4 pb-3 sm:px-4 sm:pb-4">
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-500">
+        <div className="flex items-center justify-center py-8 text-lp-primary">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : filteredSubmissions.length === 0 ? (
-        <NoDataFound title="No proof of work submissions found" />
+        <FriendlyEmpty
+          tone="orange"
+          icon={FileCheck2}
+          title="No proof of work submissions found"
+          description="When this employee submits work evidence, it will show up here for review."
+        />
       ) : (
         <div className="space-y-4">
           {filteredSubmissions.map((submission) => (
-            <Card key={submission.id} className="border border-slate-100 rounded-xl shadow-sm">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-                  <div className="space-y-2">
+            <Card key={submission.id} className="rounded-xl border border-lp-border bg-lp-surface shadow-xs transition-colors hover:bg-lp-canvas">
+              <CardContent className="space-y-4 p-4">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="flex min-w-0 items-start gap-3">
+                  <IconTile tone="orange" icon={FileCheck2} size="sm" />
+                  <div className="flex min-w-0 flex-col gap-1.5">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h4 className="text-lg font-bold text-slate-900">{submission.title}</h4>
-                      <Badge className={`capitalize border ${statusStyles[submission.status] || statusStyles.pending}`}>
+                      <h4 className="text-sm font-semibold leading-5 text-lp-ink">{submission.title}</h4>
+                      <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full border-0 px-2.5 py-0 text-xs font-semibold capitalize shadow-none ${statusStyles[submission.status] || statusStyles.pending}`}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
                         {submission.status}
                       </Badge>
                     </div>
-                    <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-500">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-lp-ink-subtle">
                       <span>{WORK_TYPE_LABELS[submission.work_type] || submission.work_type}</span>
                       <span>{WORKING_HOURS_LABELS[submission.working_hours] || submission.working_hours || "Full Day"}</span>
                       <span>Applied {dayjs(submission.createdAt).format("D MMM YYYY")}</span>
                       <span>Work date {dayjs(submission.work_date).format("D MMM YYYY")}</span>
                     </div>
                   </div>
+                  </div>
                   {submission.status === "pending" && (
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row">
                       <Button
                         size="sm"
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                        className="w-full bg-lp-success text-lp-surface hover:bg-lp-success hover:brightness-95 sm:w-auto"
                         disabled={reviewingId === submission.id}
                         onClick={() => reviewSubmission(submission, "approved")}
                       >
@@ -193,7 +205,7 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-rose-200 text-rose-600 hover:bg-rose-50"
+                        className="w-full border-lp-danger bg-lp-surface text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger sm:w-auto"
                         disabled={reviewingId === submission.id}
                         onClick={() => setRejectTarget(submission)}
                       >
@@ -204,13 +216,13 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
                   )}
                 </div>
 
-                <p className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-sm font-medium leading-relaxed text-slate-700">
+                <p className="rounded-xl border border-lp-border bg-lp-canvas px-4 py-3 text-sm leading-relaxed text-lp-ink">
                   {submission.description}
                 </p>
 
                 {submission.manager_comment && (
-                  <div className="rounded-lg border border-slate-100 bg-white p-3 text-sm text-slate-600">
-                    <span className="font-bold text-slate-900">Manager comment: </span>
+                  <div className="rounded-xl bg-lp-info-soft px-4 py-3 text-sm text-lp-ink">
+                    <span className="font-semibold text-lp-info">Manager comment: </span>
                     {submission.manager_comment}
                   </div>
                 )}
@@ -222,11 +234,11 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
                       href={attachment.file?.file_path}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex max-w-full items-center gap-2 rounded-md border border-lp-border bg-lp-surface px-3 py-2 text-[13px] font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover"
                     >
-                      <FileCheck2 className="h-4 w-4 text-emerald-600" />
+                      <FileCheck2 className="h-4 w-4 shrink-0 text-lp-accent" />
                       {attachment.file?.file_name || `File #${attachment.file_id}`}
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3 w-3 text-lp-ink-subtle" />
                     </a>
                   ))}
                 </div>
@@ -235,14 +247,15 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
           ))}
         </div>
       )}
+      </div>
 
       <Dialog open={Boolean(rejectTarget)} onOpenChange={(open) => !open && setRejectTarget(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Reject Proof of Work</DialogTitle>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md gap-0 rounded-xl p-0">
+          <DialogHeader className="border-b border-lp-border px-4 pt-4 pb-4">
+            <DialogTitle className="text-[15px] font-semibold leading-6 text-lp-ink">Reject proof of work</DialogTitle>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label>Manager Comment</Label>
+          <div className="flex flex-col gap-1.5 px-4 py-3">
+            <Label className="text-[13px] font-medium text-lp-ink">Manager comment</Label>
             <Textarea
               value={rejectComment}
               onChange={(event) => setRejectComment(event.target.value)}
@@ -250,12 +263,12 @@ const ProofOfWorkAdminTab = ({ employeeId }) => {
               rows={4}
             />
           </div>
-          <DialogFooter>
+          <DialogFooter className="border-t border-lp-border bg-lp-canvas px-4 py-4">
             <Button variant="outline" onClick={() => setRejectTarget(null)}>
               Cancel
             </Button>
             <Button
-              className="bg-rose-600 hover:bg-rose-700 text-white"
+              className="bg-lp-danger text-[color:var(--lp-on-danger)] hover:bg-lp-danger-hover"
               disabled={!rejectComment.trim() || reviewingId === rejectTarget?.id}
               onClick={() => reviewSubmission(rejectTarget, "rejected", rejectComment.trim())}
             >

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/kit";
 import { TabsContent } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
@@ -82,21 +83,20 @@ function Currency() {
   }, []);
 
   return (
-    <Card className="border-0 shadow-md">
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-          <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-            <IndianRupee className="h-5 w-5" />
-          </span>
-          <span>Currency Settings</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="currency" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Default Currency</Label>
+    <Card className="overflow-hidden shadow-xs">
+      <SectionHeader
+        className="border-b border-lp-border"
+        tone="amber"
+        icon={IndianRupee}
+        title="Currency"
+        subtitle="Choose the currency used for salaries and payroll."
+      />
+      <CardContent className="space-y-4 p-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="currency" className="text-[13px] font-medium text-lp-ink">Default Currency</Label>
             <Select
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="w-full"
               disabled
               value={prefixData.name}
               onValueChange={(value) => {
@@ -120,10 +120,10 @@ function Currency() {
               </SelectContent>
             </Select>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="currencySymbol" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Currency Symbol</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="currencySymbol" className="text-[13px] font-medium text-lp-ink">Currency Symbol</Label>
             <Input
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="w-full"
               disabled
               id="currencySymbol"
               value={prefixData.symbol}
@@ -136,15 +136,17 @@ function Currency() {
             />
           </div>
         </div>
+      </CardContent>
+      <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
         <Button
           // onClick={() => handleSave()}
           // disabled
-          className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+          className="w-full sm:w-auto"
         >
-          <Save className="h-4 w-4 mr-2" />
-          Save Currency Settings
+          <Save className="h-4 w-4" />
+          Save currency settings
         </Button>
-      </CardContent>
+      </div>
     </Card>
   );
 }

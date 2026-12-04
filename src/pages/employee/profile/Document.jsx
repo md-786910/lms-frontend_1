@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { empProfileApi } from "../../../api/employee/profile";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import NoDataFound from "../../../common/NoDataFound";
+import { SectionHeader, FriendlyEmpty, IconTile } from "@/components/kit";
 import { Download, FileText } from "lucide-react";
 
 function Document() {
@@ -31,62 +31,63 @@ function Document() {
   }
 
   if (!documents.length) {
-    return <NoDataFound />;
+    return <FriendlyEmpty tone="orange" icon={FileText} title="No documents yet" description="Documents HR uploads for you will show up here." />;
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-white shadow-lg">
+    <section className="space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-2 px-6 py-4 border-b bg-white/70 backdrop-blur">
-        <FileText className="h-5 w-5 text-blue-600" />
-        <h3 className="text-lg font-semibold text-slate-800">
-          Documents
-        </h3>
-      </div>
+      <SectionHeader
+        tone="orange"
+        icon={FileText}
+        title="Documents"
+        subtitle="Identity and education documents on file."
+        className="!px-0 !pt-0 !pb-4 border-b border-lp-border"
+      />
 
       {/* Content */}
-      <div className="p-6">
+      <div>
         {documents.length === 0 ? (
           /* Empty State */
-          <div className="flex flex-col items-center justify-center py-12 text-center text-slate-500">
-            <FileText className="h-10 w-10 mb-3 opacity-40" />
-            <p className="text-sm">No documents available</p>
-          </div>
+          <FriendlyEmpty tone="orange" icon={FileText} title="No documents available" description="Documents HR uploads for you will show up here." />
         ) : (
           <div
-            className={`grid gap-6 ${
+            className={`grid gap-4 ${
               documents.length === 1
                 ? "grid-cols-1"
-                : "grid-cols-1 md:grid-cols-2"
+                : "grid-cols-1 xl:grid-cols-2"
             }`}
           >
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-xl border border-lp-border bg-lp-surface px-4 py-2.5 transition-colors hover:border-lp-border-strong"
               >
                 {/* Glow */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-blue-50" />
+                <div className="absolute inset-0 bg-lp-canvas opacity-0 transition-opacity group-hover:opacity-100" />
 
-                <div className="relative flex items-start justify-between gap-4">
+                <div className="relative flex flex-wrap items-center justify-between gap-3">
                   {/* Left - Info */}
-                  <div>
-                    <Label className="text-sm font-semibold text-slate-700">
+                  <div className="flex min-w-0 items-center gap-3">
+                  <IconTile tone="orange" icon={FileText} size="sm" />
+                  <div className="min-w-0">
+                    <Label className="text-sm font-semibold text-lp-ink">
                       {doc.document_category?.type || "Unknown Document"}
                     </Label>
 
-                    <p className="mt-1 text-sm text-slate-600">
-                      Document Number:{" "}
+                    <p className="mt-0.5 text-xs text-lp-ink-subtle">
+                      Document number:{" "}
                       {doc.document_number ? (
-                        <span className="font-medium text-slate-700">
+                        <span className="tabular-nums text-lp-ink-muted">
                           {doc.document_number}
                         </span>
                       ) : (
-                        <span className="italic text-slate-400">
-                          Not Provided
+                        <span className="text-lp-ink-subtle">
+                          Not provided
                         </span>
                       )}
                     </p>
+                  </div>
                   </div>
 
                   {/* Right - Download */}
@@ -96,7 +97,7 @@ function Document() {
                       download={doc.file.file_name || "document"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-md transition-all duration-200 hover:scale-105 hover:bg-primary/90 hover:shadow-md"
+                      className="inline-flex h-8 items-center justify-center gap-2 rounded-md border border-lp-border bg-lp-surface px-3 text-[13px] font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover"
                     >
                       <Download className="h-4 w-4" />
                       Download
@@ -108,7 +109,7 @@ function Document() {
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

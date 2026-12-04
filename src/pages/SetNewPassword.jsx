@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Lock, Mail } from 'lucide-react';
+import { Building2, Lock, Mail } from 'lucide-react';
 import { jwtDecode } from "jwt-decode";
 
 const SetNewPassword = () => {
@@ -70,41 +70,74 @@ const SetNewPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 p-4">
-            <div className="w-full max-w-md">
-                <Card className="border-0 shadow-xl bg-white/70 backdrop-blur-sm">
-                    <CardHeader className="space-y-1 pb-6">
-                        <CardTitle className="text-2xl font-semibold text-center">Set New Password</CardTitle>
-                        <CardDescription className="text-center">
+        <div className="lp-auth">
+            <aside
+                className="lp-auth__art lp-tone--blue border-r border-[color:var(--t-border)] text-lp-ink"
+                style={{ background: 'linear-gradient(150deg, var(--t-soft) 0%, var(--lp-surface) 72%)' }}
+                aria-hidden="true"
+            >
+                <div className="lp-tone--violet pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full border border-[color:var(--t-border)] bg-[color:var(--t-soft)]" />
+                <div className="lp-tone--blue pointer-events-none absolute -right-16 top-16 h-40 w-40 rounded-full bg-[color:var(--t-border)]" />
+                <div className="lp-tone--pink pointer-events-none absolute bottom-40 right-40 h-16 w-16 rounded-full bg-[color:var(--t-border)]" />
+                <div className="lp-auth__brand relative">
+                    <span className="lp-sidebar__logo">
+                        <Building2 className="h-4 w-4" />
+                    </span>
+                    <b className="font-semibold text-lp-ink">Leanport HR</b>
+                </div>
+                <div className="relative">
+                    <h1 className="lp-auth__headline text-lp-ink">
+                        Welcome aboard 👋 <span className="text-[color:var(--t-strong)]">Let's activate your account.</span>
+                    </h1>
+                    <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
+                        Choose a strong password to finish setting up your employee account.
+                    </p>
+                </div>
+                <p className="relative text-[13px] text-lp-ink-subtle">Leanport HR</p>
+            </aside>
+            <main className="lp-auth__main relative bg-lp-surface">
+            <div className="mb-4 flex w-full max-w-[400px] items-center gap-3 min-[901px]:hidden">
+                <span className="lp-sidebar__logo">
+                    <Building2 className="h-4 w-4" />
+                </span>
+                <span className="text-[15px] font-semibold text-lp-ink">
+                    Leanport <span className="text-lp-ink-subtle">HR</span>
+                </span>
+            </div>
+            <div className="w-full max-w-[400px]">
+                <Card className="border-0 bg-lp-surface shadow-none">
+                    <CardHeader className="gap-1 px-0 pt-0 pb-4">
+                        <CardTitle className="text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Set new password</CardTitle>
+                        <CardDescription className="text-sm text-lp-ink-muted">
                             Enter a strong password below
                         </CardDescription>
                     </CardHeader>
 
-                    <CardContent>
+                    <CardContent className="p-0">
                         {tokenError ? (
-                            <Alert className="border-red-200 bg-red-50 mb-4">
-                                <AlertDescription className="text-red-700">
+                            <Alert className="mb-4 rounded-md border-lp-danger bg-lp-danger-soft">
+                                <AlertDescription className="text-[13px] font-medium text-lp-danger">
                                     {tokenError}
                                 </AlertDescription>
                             </Alert>
                         ) : (
-                            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                                 <div className="space-y-2">
-                                    <Label>Email</Label>
+                                    <Label className="text-[13px] font-medium text-lp-ink">Email</Label>
                                     <div className="relative">
-                                        <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                                        <Mail className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
                                         <Input
                                             value={email}
                                             disabled
-                                            className="pl-10 h-12 bg-slate-100 text-slate-600"
+                                            className="h-10 pl-9"
                                         />
                                     </div>
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="password">New Password</Label>
+                                    <Label htmlFor="password" className="text-[13px] font-medium text-lp-ink">New password</Label>
                                     <div className="relative">
-                                        <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                                        <Lock className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
                                         <Input
                                             id="password"
                                             name="password"
@@ -112,15 +145,15 @@ const SetNewPassword = () => {
                                             value={values.password}
                                             onChange={handleChange}
                                             onBlur={handleBlur}
-                                            className="pl-10 h-12"
+                                            className="h-10 pl-9"
                                             placeholder="Enter new password"
                                         />
                                     </div>
-                                    {errors.password && <p className="text-red-500 text-sm">{errors.password}</p>}
+                                    {errors.password && <p className="text-xs text-lp-danger">{errors.password}</p>}
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label htmlFor="confirmPassword">Confirm Password</Label>
+                                    <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-lp-ink">Confirm password</Label>
                                     <Input
                                         id="confirmPassword"
                                         name="confirmPassword"
@@ -128,15 +161,15 @@ const SetNewPassword = () => {
                                         value={values.confirmPassword}
                                         onChange={handleChange}
                                         onBlur={handleBlur}
-                                        className="h-12"
+                                        className="h-10 w-full"
                                         placeholder="Confirm password"
                                     />
-                                    {errors.confirmPassword && <p className="text-red-500 text-sm">{errors.confirmPassword}</p>}
+                                    {errors.confirmPassword && <p className="text-xs text-lp-danger">{errors.confirmPassword}</p>}
                                 </div>
 
                                 {apiMessage && (
-                                    <Alert className={isSuccess ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'}>
-                                        <AlertDescription className={isSuccess ? 'text-green-700' : 'text-red-700'}>
+                                    <Alert className={isSuccess ? 'rounded-md border-lp-success bg-lp-success-soft' : 'rounded-md border-lp-danger bg-lp-danger-soft'}>
+                                        <AlertDescription className={isSuccess ? 'text-[13px] font-medium text-lp-success' : 'text-[13px] font-medium text-lp-danger'}>
                                             {apiMessage}
                                         </AlertDescription>
                                     </Alert>
@@ -144,16 +177,17 @@ const SetNewPassword = () => {
 
                                 <Button
                                     type="submit"
-                                    className="w-full h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium"
+                                    className="h-10 w-full rounded-lg text-[15px] font-semibold shadow-sm"
                                     disabled={isSubmitting || !email}
                                 >
-                                    {isSubmitting ? 'Saving...' : 'Set New Password'}
+                                    {isSubmitting ? 'Saving...' : 'Set new password'}
                                 </Button>
                             </form>
                         )}
                     </CardContent>
                 </Card>
             </div>
+            </main>
         </div>
     );
 };

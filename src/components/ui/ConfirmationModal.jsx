@@ -13,10 +13,10 @@ const ConfirmationModal = ({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-center">Are you sure you want to Suspend this employee?</DialogTitle>    
+          <DialogTitle className="text-lg font-semibold leading-[26px] text-left">Are you sure you want to Suspend this employee?</DialogTitle>    
         </DialogHeader>
-        <div className="text-center mb-4">{message}</div>
-        <div className="flex justify-center space-x-4 pt-4">
+        <div className="text-sm text-lp-ink-muted">{message}</div>
+        <div className="-mx-6 -mb-6 mt-2 flex flex-col-reverse gap-2 border-t border-lp-border px-6 py-4 sm:flex-row sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
           <Button variant="outline" onClick={() => onClose(false)}>
             No
           </Button>

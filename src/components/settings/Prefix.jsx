@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import "react-quill/dist/quill.snow.css";
 import { Settings as SettingsIcon, Save, Hash } from "lucide-react";
@@ -86,30 +87,29 @@ function Prefix({ value }) {
   return (
     <>
       {/* Prefix & Currency Settings */}
-      <Card className="border-0 shadow-md">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-            <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-              <Hash className="h-5 w-5" />
-            </span>
-            <span>Prefix Settings</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
+      <Card className="overflow-hidden shadow-xs">
+        <SectionHeader
+          className="border-b border-lp-border"
+          tone="sky"
+          icon={Hash}
+          title="Employee ID prefix"
+          subtitle="The letters each department's employee numbers start with."
+        />
+        <CardContent className="space-y-3 p-4">
           {prefixList?.map((pref) => (
             <>
               <div
                 key={pref?.id}
-                className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#f1f5f9] p-3 rounded-md"
+                className="grid grid-cols-1 gap-4 rounded-lg border border-lp-border bg-lp-surface p-4 sm:grid-cols-2"
               >
-                <div className="space-y-2">
-                  <Label htmlFor="empPrefix" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Department</Label>
-                  <Input id="empPrefix" className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" value={pref?.name} />
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="empPrefix" className="text-[13px] font-medium text-lp-ink">Department</Label>
+                  <Input id="empPrefix" className="w-full" value={pref?.name} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="salaryPrefix" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Prefix</Label>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="salaryPrefix" className="text-[13px] font-medium text-lp-ink">Prefix</Label>
                   <Input
-                    className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik" 
+                    className="w-full"
                     id="salaryPrefix"
                     value={pref?.prefix}
                     name="prefix"
@@ -118,7 +118,7 @@ function Prefix({ value }) {
                     }
                   />
                   {errors[pref?.id]?.name && (
-                    <p className="text-red-500 text-sm">
+                    <p className="mt-1.5 text-xs text-lp-danger">
                       {errors[pref?.id].name}
                     </p>
                   )}
@@ -126,15 +126,17 @@ function Prefix({ value }) {
               </div>
             </>
           ))}
+        </CardContent>
+        <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
           <Button
             onClick={() => handleSave("Prefix")}
             disabled={loader}
-            className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+            className="w-full sm:w-auto"
           >
-            <Save className="h-4 w-4 mr-2" />
-            {loader ? "saving data..." : "Save Prefix Settings"}
+            <Save className="h-4 w-4" />
+            {loader ? "Saving..." : "Save prefix settings"}
           </Button>
-        </CardContent>
+        </div>
       </Card>
     </>
   );

@@ -49,6 +49,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageHero, StatTile, SectionHeader, IconTile } from "@/components/kit";
 
 const TimeLogs = () => {
   const [currentDate] = useState(new Date());
@@ -170,45 +171,56 @@ const TimeLogs = () => {
   };
 
   return (
-    <div className="space-y-6 ">
+    <div className="space-y-4">
       {/* Header with Current Status */}
-      <div className="bg-primary rounded-2xl p-6 text-white shadow-md">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold mb-2">Time Tracking</h1>
-            <p className="text-blue-100">
-              Track your work hours and manage attendance
-            </p>
-          </div>
-          <div className="mt-4 lg:mt-0 flex flex-col items-center lg:items-end">
-            <div className="text-3xl font-mono font-bold mb-2">
-              {getCurrentTime()}
-            </div>
-            <p className="text-blue-100 text-sm">
-              {format(currentDate, "EEEE, MMMM d, yyyy")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHero
+        tone="sky"
+        icon={Clock}
+        eyebrow="Attendance"
+        title="Time & attendance"
+        subtitle="Clock in and out, see how many hours you've worked, and check your attendance history."
+      />
 
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Clock In/Out Section */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2">
-            <Timer className="h-5 w-5 text-blue-600" />
-            <span>Today's Attendance</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <div className="flex flex-col sm:flex-row gap-4">
+      <Card className="min-w-0 overflow-hidden lg:col-span-5">
+        <SectionHeader
+          tone="sky"
+          icon={Timer}
+          title="Today's attendance"
+          subtitle="Clock in when you start, out when you finish"
+        />
+        <CardContent className="px-4 pb-4 pt-0">
+          <div className="flex flex-col gap-4">
+            <div className="lp-tone--sky rounded-2xl border border-[var(--t-border)] bg-[var(--t-soft)] px-4 py-4 text-center">
+              <div className="text-2xl leading-[52px] font-semibold tracking-[-0.02em] tabular-nums text-lp-ink">
+                {getCurrentTime()}
+              </div>
+              <p className="mt-1 text-sm font-medium text-[var(--t-ink)]">
+                {format(currentDate, "EEEE, MMMM d, yyyy")}
+              </p>
+              <div className="mt-4 flex justify-center">
+                <Badge
+                  className={`inline-flex h-8 items-center gap-2 rounded-full border-transparent px-3 text-sm font-semibold shadow-none ${
+                    clockedIn
+                      ? "bg-lp-success-soft text-lp-success hover:bg-lp-success-soft"
+                      : "bg-lp-sunken text-lp-ink-muted hover:bg-lp-sunken"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-current" />
+                  {clockedIn ? "Clocked In" : "Clocked Out"}
+                </Badge>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Button
                   onClick={handleClockIn}
                   disabled={clockedIn || isLoading}
-                  className="flex-1 h-16 bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
+                  className="flex-1 h-10 px-4 text-[15px] font-semibold rounded-xl bg-lp-primary text-white hover:bg-lp-primary-hover"
                 >
-                  <Play className="h-6 w-6 mr-2" />
+                  <Play className="h-4 w-4 mr-2" />
                   {isLoading && clockedIn === false
                     ? "Clocking In..."
                     : "Clock In"}
@@ -217,9 +229,9 @@ const TimeLogs = () => {
                   onClick={handleClockOut}
                   disabled={!clockedIn || isLoading}
                   variant="outline"
-                  className="flex-1 h-16 border-red-200 text-red-600 hover:bg-red-50"
+                  className="flex-1 h-10 px-4 text-[15px] font-semibold rounded-xl border-transparent bg-lp-danger text-white hover:bg-lp-danger-hover hover:text-white"
                 >
-                  <Square className="h-6 w-6 mr-2" />
+                  <Square className="h-4 w-4 mr-2" />
                   {isLoading && clockedIn === true
                     ? "Clocking Out..."
                     : "Clock Out"}
@@ -228,40 +240,32 @@ const TimeLogs = () => {
             </div>
 
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-slate-600">
+              <div className="p-4 border border-lp-border bg-lp-canvas rounded-xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-lp-ink">
                     Status
                   </span>
-                  <Badge
-                    className={
-                      clockedIn
-                        ? "bg-green-100 text-green-800"
-                        : "bg-slate-100 text-slate-800"
-                    }
-                  >
-                    {clockedIn ? "Clocked In" : "Clocked Out"}
-                  </Badge>
+                  <span className="text-xs text-lp-ink-subtle">Today's session</span>
                 </div>
                 {currentSession && (
-                  <div className="space-y-2 text-sm text-slate-600">
-                    <div className="flex justify-between">
-                      <span>Clock In:</span>
-                      <span className="font-medium">
+                  <div className="mt-3 space-y-2 border-t border-lp-border pt-3 text-sm text-lp-ink-muted">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2"><IconTile tone="green" icon={Play} size="sm" />Clock In:</span>
+                      <span className="font-semibold tabular-nums text-lp-ink">
                         {currentSession.clockIn}
                       </span>
                     </div>
                     {currentSession.clockOut && (
-                      <div className="flex justify-between">
-                        <span>Clock Out:</span>
-                        <span className="font-medium">
+                      <div className="flex items-center justify-between">
+                        <span className="flex items-center gap-2"><IconTile tone="red" icon={Square} size="sm" />Clock Out:</span>
+                        <span className="font-semibold tabular-nums text-lp-ink">
                           {currentSession.clockOut}
                         </span>
                       </div>
                     )}
-                    <div className="flex justify-between">
-                      <span>Duration:</span>
-                      <span className="font-medium">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2"><IconTile tone="sky" icon={Timer} size="sm" />Duration:</span>
+                      <span className="font-semibold tabular-nums text-lp-ink">
                         {formatDuration(
                           currentSession.clockIn,
                           currentSession.clockOut
@@ -276,84 +280,68 @@ const TimeLogs = () => {
         </CardContent>
       </Card>
 
+      {/* Monthly Summary */}
+      <Card className="min-w-0 lg:col-span-7">
+        <SectionHeader
+          tone="sky"
+          icon={CalendarIcon}
+          title="Monthly summary"
+          subtitle="How this month is going so far"
+        />
+        <CardContent className="px-4 pb-4 pt-0">
+          <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2">
+            <StatTile
+              tone="blue"
+              icon={CalendarIcon}
+              label="Days worked"
+              value={monthlyStats.actualWorkedDays}
+              note={<>of {monthlyStats.totalWorkingDays} required</>}
+            />
+            <StatTile
+              tone="green"
+              icon={Clock}
+              label="Total hours"
+              value={<>{monthlyStats.totalActualHours}h</>}
+              note={<>of {monthlyStats.totalRequiredHours}h required</>}
+            />
+            <StatTile
+              tone="amber"
+              icon={Coffee}
+              label="Late check-ins"
+              value={monthlyStats.lateCheckins}
+              note="This month"
+            />
+            <StatTile
+              tone="violet"
+              icon={Timer}
+              label="Avg hours/day"
+              value={<>{monthlyStats.averageHoursPerDay}h</>}
+              note="This month"
+            />
+          </div>
+        </CardContent>
+      </Card>
+      </div>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-0 shadow-lg">
-          <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-slate-600 text-sm font-medium">
-                    Today's Hours
-                  </p>
-                  <p className="text-2xl font-bold text-slate-800 mt-2">8h 30m</p>
-                  <p className="text-sm text-green-600 mt-1">On target</p>
-                </div>
-              <div className="p-3 rounded-2xl bg-blue-100 text-blue-700">
-                <Clock className="h-6 w-6 text-blue-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-0 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">This Week</p>
-                <p className="text-2xl font-bold text-slate-800 mt-2">
-                  42h 15m
-                </p>
-                <p className="text-sm text-slate-500 mt-1">5 days worked</p>
-              </div>
-              <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-700">
-                <TrendingUp className="h-6 w-6 text-emerald-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-0 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">This Month</p>
-                <p className="text-2xl font-bold text-slate-800 mt-2">144h</p>
-                <p className="text-sm text-orange-600 mt-1">32h remaining</p>
-              </div>
-              <div className="p-3 rounded-2xl bg-violet-100 text-violet-700">
-                <CalendarIcon className="h-6 w-6 text-violet-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-0 shadow-lg">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-slate-600 text-sm font-medium">Attendance</p>
-                <p className="text-2xl font-bold text-slate-800 mt-2">95%</p>
-                <p className="text-sm text-green-600 mt-1">Excellent</p>
-              </div>
-              <div className="p-3 rounded-2xl bg-amber-100 text-amber-700">
-                <CheckCircle className="h-6 w-6 text-amber-700" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatTile tone="sky" icon={Clock} label="Today's hours" value="8h 30m" note="On target" />
+        <StatTile tone="green" icon={TrendingUp} label="This week" value="42h 15m" note="5 days worked" />
+        <StatTile tone="violet" icon={CalendarIcon} label="This month" value="144h" note="32h remaining" />
+        <StatTile tone="amber" icon={CheckCircle} label="Attendance" value="95%" note="Excellent" />
       </div>
 
       {/* Time Logs Table */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-            <CardTitle className="flex items-center space-x-2">
-              <Clock className="h-5 w-5 text-blue-600" />
-              <span>Time Log History</span>
-            </CardTitle>
-            <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+      <Card className="min-w-0 overflow-hidden">
+        <SectionHeader
+          tone="sky"
+          icon={Clock}
+          title="Time log history"
+          subtitle="Your clock-ins and clock-outs, day by day"
+          actions={
+            <>
               <Select defaultValue="this-month">
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="h-10 w-full text-sm sm:w-[180px]">
                   <SelectValue placeholder="Select period" />
                 </SelectTrigger>
                 <SelectContent>
@@ -364,42 +352,43 @@ const TimeLogs = () => {
                   <SelectItem value="custom">Custom Range</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
+              <Button variant="outline" size="sm" className="h-10 bg-lp-surface">
+                <Download className="h-4 w-4" />
                 Export
               </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto">
-            <Table>
+            </>
+          }
+        />
+        <CardContent className="p-0">
+          <div className="overflow-x-auto border-t border-lp-border">
+            <Table className="min-w-[900px] text-[13px]">
               <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Clock In</TableHead>
-                  <TableHead>Clock Out</TableHead>
-                  <TableHead>Break Time</TableHead>
-                  <TableHead>Working Hours</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Notes</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="lp-friendly-th first:pl-4">Date</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Clock in</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Clock out</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Break time</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Working hours</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Location</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Status</TableHead>
+                  <TableHead className="lp-friendly-th first:pl-4">Notes</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {timeLogs.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="font-medium">
+                  <TableRow key={log.id} className="border-b border-lp-border last:border-0 hover:bg-lp-canvas">
+                    <TableCell className="px-4 py-2.5 pl-4 text-sm font-semibold text-lp-ink tabular-nums whitespace-nowrap">
                       {format(parseISO(log.date), "MMM dd, yyyy")}
                     </TableCell>
-                    <TableCell>{log.clockIn}</TableCell>
-                    <TableCell>{log.clockOut || "-"}</TableCell>
-                    <TableCell>{log.breakTime}</TableCell>
-                    <TableCell className="font-medium">
+                    <TableCell className="px-4 py-2.5 tabular-nums text-lp-ink">{log.clockIn}</TableCell>
+                    <TableCell className="px-4 py-2.5 tabular-nums text-lp-ink">{log.clockOut || "-"}</TableCell>
+                    <TableCell className="px-4 py-2.5 tabular-nums text-lp-ink-muted">{log.breakTime}</TableCell>
+                    <TableCell className="px-4 py-2.5 font-semibold tabular-nums text-lp-ink">
                       {log.workingHours || "-"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-4 py-2.5">
                       <Badge
+                        className="inline-flex h-6 items-center rounded-full px-2.5 text-xs font-semibold shadow-none"
                         variant={
                           log.location === "Office" ? "default" : "secondary"
                         }
@@ -407,67 +396,25 @@ const TimeLogs = () => {
                         {log.location}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-4 py-2.5">
                       <Badge
-                        className={
+                        className={`inline-flex h-6 items-center gap-1.5 rounded-full border-transparent px-2.5 text-xs font-semibold shadow-none ${
                           log.status === "completed"
-                            ? "bg-green-100 text-green-800"
-                            : "bg-blue-100 text-blue-800"
-                        }
+                            ? "capitalize bg-lp-success-soft text-lp-success hover:bg-lp-success-soft"
+                            : "capitalize bg-lp-info-soft text-lp-info hover:bg-lp-info-soft"
+                        }`}
                       >
+                        <span className="h-1.5 w-1.5 rounded-full bg-current" />
                         {log.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm text-slate-600">
+                    <TableCell className="px-4 py-2.5 pr-4 text-[13px] text-lp-ink-muted">
                       {log.notes}
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Monthly Summary */}
-      <Card className="border-0 shadow-lg">
-        <CardHeader>
-          <CardTitle>Monthly Summary</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="text-center p-4 bg-blue-50 rounded-lg">
-              <div className="text-2xl font-bold text-blue-600">
-                {monthlyStats.actualWorkedDays}
-              </div>
-              <p className="text-sm text-slate-600">Days Worked</p>
-              <p className="text-xs text-slate-500">
-                of {monthlyStats.totalWorkingDays} required
-              </p>
-            </div>
-            <div className="text-center p-4 bg-green-50 rounded-lg">
-              <div className="text-2xl font-bold text-green-600">
-                {monthlyStats.totalActualHours}h
-              </div>
-              <p className="text-sm text-slate-600">Total Hours</p>
-              <p className="text-xs text-slate-500">
-                of {monthlyStats.totalRequiredHours}h required
-              </p>
-            </div>
-            <div className="text-center p-4 bg-orange-50 rounded-lg">
-              <div className="text-2xl font-bold text-orange-600">
-                {monthlyStats.lateCheckins}
-              </div>
-              <p className="text-sm text-slate-600">Late Check-ins</p>
-              <p className="text-xs text-slate-500">This month</p>
-            </div>
-            <div className="text-center p-4 bg-purple-50 rounded-lg">
-              <div className="text-2xl font-bold text-purple-600">
-                {monthlyStats.averageHoursPerDay}h
-              </div>
-              <p className="text-sm text-slate-600">Avg Hours/Day</p>
-              <p className="text-xs text-slate-500">This month</p>
-            </div>
           </div>
         </CardContent>
       </Card>

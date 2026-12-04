@@ -13,87 +13,29 @@ const EmployeeCard = ({ employee, onEdit, onDelete, getStatusColor, handleAvatar
   };
 
   return (
-    <Card key={employee.id} className="border-0 shadow-lg hover:shadow-xl transition-shadow">
-      <CardHeader className="pb-4">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center space-x-4">
-            <div>
-              <CardTitle className="text-lg text-slate-800">
-                {employee.first_name} {employee.last_name}
-              </CardTitle>
-              <p className="text-slate-600">{employee.designation?.title}</p>
-              <Badge className={`mt-2 ${getStatusColor(employee.status)}`}>
-                {employee.status}
-              </Badge>
-            </div>
-          </div>
-          <div className="flex space-x-2">
-            <Button variant="ghost" size="sm" onClick={() => onEdit(employee)}>
-              <Edit3 className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-red-600"
-              onClick={() => onDelete(employee)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2 space-y-3">
-            {/* Details */}
-            <div className="flex items-center space-x-3 text-sm">
-              <User className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">ID: {employee.id}</span>
-            </div>
-            <div className="flex items-center space-x-3 text-sm">
-              <Mail className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">{employee.email}</span>
-            </div>
-            <div className="flex items-center space-x-3 text-sm">
-              <Phone className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">{employee.phone_number}</span>
-            </div>
-            <div className="flex items-center space-x-3 text-sm">
-              <MapPin className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">{employee.department?.name}</span>
-            </div>
-            <div className="flex items-center space-x-3 text-sm">
-              <DollarSign className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">{employee.salary}</span>
-            </div>
-            <div className="flex items-center space-x-3 text-sm">
-              <Calendar className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">
-                Joined: {new Date(employee.date_of_joining).toLocaleDateString()}
-              </span>
-            </div>
-          </div>
-
+    <Card key={employee.id} className="min-w-0 transition-colors hover:border-lp-border-strong">
+      {/* Header row: avatar, name, status */}
+      <CardHeader className="px-4 pt-4 pb-4">
+        <div className="flex min-w-0 items-start gap-4">
           {/* Avatar with edit on hover */}
-          <div className="relative group" style={{ width: '8rem', height: '8rem' }}>
+          <div className="relative group h-14 w-14 shrink-0">
             {employee.avatarUrl ? (
               <img
                 src={employee.avatarUrl}
                 alt={`${employee.first_name} ${employee.last_name}`}
-                className="w-full h-full object-cover rounded-md"
+                className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center text-white font-semibold text-2xl rounded-md">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-lp-primary-soft text-[15px] font-semibold text-lp-primary-ink">
                 {employee.avatar}
               </div>
             )}
 
             <div
               onClick={triggerFileUpload}
-              className="absolute bottom-0 left-0 right-0 h-8 bg-black bg-opacity-50 rounded-b-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full bg-[color:var(--lp-overlay)] opacity-0 transition-opacity group-hover:opacity-100"
             >
-              <Edit3 className="text-white w-4 h-4 z-10" />
+              <Edit3 className="z-10 h-4 w-4 text-[color:var(--lp-on-primary)]" />
             </div>
 
             <input
@@ -104,8 +46,65 @@ const EmployeeCard = ({ employee, onEdit, onDelete, getStatusColor, handleAvatar
               className="hidden"
             />
           </div>
+
+          <div className="min-w-0 flex-1">
+            <CardTitle className="truncate text-[15px] leading-6 font-semibold text-lp-ink">
+              {employee.first_name} {employee.last_name}
+            </CardTitle>
+            <p className="truncate text-[13px] leading-[18px] text-lp-ink-subtle">{employee.designation?.title}</p>
+            <Badge className={`mt-2 h-6 rounded-full px-2.5 text-xs font-medium ${getStatusColor(employee.status)}`}>
+              {employee.status}
+            </Badge>
+          </div>
+        </div>
+      </CardHeader>
+
+      {/* Meta grid */}
+      <CardContent className="px-4 pb-4">
+        <div className="grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-lp-border pt-4 sm:grid-cols-2">
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <User className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">ID: {employee.id}</span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <Mail className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">{employee.email}</span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <Phone className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">{employee.phone_number}</span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <MapPin className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">{employee.department?.name}</span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <DollarSign className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">{employee.salary}</span>
+          </div>
+          <div className="flex min-w-0 items-center gap-2 text-[13px]">
+            <Calendar className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
+            <span className="min-w-0 truncate text-lp-ink-muted">
+              Joined: {new Date(employee.date_of_joining).toLocaleDateString()}
+            </span>
+          </div>
         </div>
       </CardContent>
+
+      {/* Footer actions */}
+      <div className="flex justify-end gap-1 border-t border-lp-border px-4 py-3">
+        <Button variant="ghost" size="sm" className="text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink" onClick={() => onEdit(employee)}>
+          <Edit3 className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger"
+          onClick={() => onDelete(employee)}
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      </div>
     </Card>
   );
 };

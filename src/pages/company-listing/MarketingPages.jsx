@@ -37,33 +37,33 @@ import {
 } from "lucide-react";
 
 const PageShell = ({ eyebrow, title, description, children, actions = true }) => (
-  <div className="bg-white text-slate-950">
-    <section className="relative overflow-hidden bg-[#f8fbff]">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#90D7F5] to-transparent" />
+  <div className="bg-lp-surface text-lp-ink">
+    <section className="relative overflow-hidden bg-lp-canvas">
+      <div className="absolute inset-x-0 top-0 h-px bg-lp-border" />
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
         <div className="max-w-4xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#90D7F5]/60 bg-white px-4 py-2 text-sm font-bold text-[#222875] shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-lp-border bg-lp-surface px-3.5 py-1.5 text-[13px] font-medium text-lp-primary-ink shadow-xs">
             <Sparkles className="h-4 w-4" />
             {eyebrow}
           </div>
-          <h1 className="mt-7 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl leading-tight">
+          <h1 className="mt-7 text-4xl font-semibold tracking-[-0.02em] text-lp-ink sm:text-5xl lg:text-6xl leading-tight">
             {title}
           </h1>
-          <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">
+          <p className="mt-6 max-w-3xl text-lg leading-8 text-lp-ink-muted">
             {description}
           </p>
           {actions && (
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <Link
                 to="/company/get-started"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#222875] px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-indigo-100 transition duration-300 hover:-translate-y-0.5 hover:bg-[#1a1f5c]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lp-primary px-6 text-[15px] font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
               >
                 Start company setup
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-7 py-3.5 text-base font-bold text-slate-900 transition duration-300 hover:-translate-y-0.5 hover:border-[#222875] hover:text-[#222875]"
+                className="inline-flex h-12 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-6 text-[15px] font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover"
               >
                 Open portal
               </Link>
@@ -78,24 +78,24 @@ const PageShell = ({ eyebrow, title, description, children, actions = true }) =>
 
 const SectionIntro = ({ eyebrow, title, description, center = false }) => (
   <div className={center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}>
-    <p className="text-sm font-bold uppercase tracking-widest text-[#222875]">{eyebrow}</p>
-    <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{title}</h2>
-    {description && <p className="mt-4 text-lg leading-8 text-slate-600">{description}</p>}
+    <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-primary-ink">{eyebrow}</p>
+    <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-lp-ink sm:text-4xl">{title}</h2>
+    {description && <p className="mt-4 text-lg leading-8 text-lp-ink-muted">{description}</p>}
   </div>
 );
 
 const FeatureTile = ({ icon: Icon, title, description, items = [] }) => (
-  <div className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#90D7F5] hover:shadow-xl hover:shadow-slate-200/70">
-    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#222875] text-white transition duration-300 group-hover:bg-[#90D7F5] group-hover:text-[#222875]">
+  <div className="group h-full rounded-lg border border-lp-border bg-lp-surface p-6 shadow-xs transition-colors hover:border-lp-border-strong">
+    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-lp-primary text-white transition-colors group-hover:bg-lp-sidebar group-hover:text-lp-sidebar-accent">
       <Icon className="h-6 w-6" />
     </div>
-    <h3 className="mt-5 text-xl font-bold text-slate-950">{title}</h3>
-    <p className="mt-3 leading-7 text-slate-600">{description}</p>
+    <h3 className="mt-5 text-lg font-semibold text-lp-ink">{title}</h3>
+    <p className="mt-2 text-sm leading-6 text-lp-ink-muted">{description}</p>
     {items.length > 0 && (
       <ul className="mt-5 space-y-3">
         {items.map((item) => (
-          <li key={item} className="flex gap-3 text-sm leading-6 text-slate-600">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+          <li key={item} className="flex gap-3 text-sm leading-6 text-lp-ink-muted">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-lp-success" />
             {item}
           </li>
         ))}
@@ -107,20 +107,20 @@ const FeatureTile = ({ icon: Icon, title, description, items = [] }) => (
 const CTASection = ({ title, description }) => (
   <section className="py-20 sm:py-24">
     <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
-      <div className="rounded-[28px] bg-[#222875] px-6 py-12 text-center text-white shadow-2xl shadow-indigo-200 sm:px-12">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-        <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-[#CBEFFF]">{description}</p>
+      <div className="rounded-3xl bg-lp-primary px-6 py-12 text-center text-white sm:px-12">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] sm:text-4xl">{title}</h2>
+        <p className="mx-auto mt-4 max-w-2xl text-lg leading-8 text-white/80">{description}</p>
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             to="/company/get-started"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-bold text-[#222875] transition duration-300 hover:-translate-y-0.5 hover:bg-[#CBEFFF]"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-lp-surface px-6 text-[15px] font-medium text-lp-primary-ink shadow-xs transition-colors hover:bg-lp-primary-soft"
           >
             Get started
             <ArrowRight className="h-5 w-5" />
           </Link>
           <Link
             to="/company/features"
-            className="inline-flex items-center justify-center rounded-full border border-white/40 px-7 py-3.5 text-base font-bold text-white transition duration-300 hover:bg-white/10"
+            className="inline-flex h-12 items-center justify-center rounded-full border border-white/40 px-6 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
           >
             View features
           </Link>
@@ -198,7 +198,7 @@ export const CompanyFeatures = () => (
       </div>
     </section>
 
-    <section className="bg-[#f8fbff] py-20 sm:py-24">
+    <section className="bg-lp-canvas py-20 sm:py-24">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <SectionIntro
@@ -212,9 +212,9 @@ export const CompanyFeatures = () => (
               ["Light admin", "Admin-protected access with user management restrictions kept for full admins."],
               ["Employee", "Leave balances, leave requests, salary data, documents, profile data, notifications, and password settings."],
             ].map(([role, text]) => (
-              <div key={role} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 className="text-lg font-bold text-[#222875]">{role}</h3>
-                <p className="mt-2 leading-7 text-slate-600">{text}</p>
+              <div key={role} className="rounded-lg border border-lp-border bg-lp-surface p-6 shadow-xs">
+                <h3 className="text-lg font-semibold text-lp-ink">{role}</h3>
+                <p className="mt-2 text-sm leading-6 text-lp-ink-muted">{text}</p>
               </div>
             ))}
           </div>
@@ -289,23 +289,23 @@ export const CompanyServices = () => (
       </div>
     </section>
 
-    <section className="bg-[#0f172a] py-20 sm:py-24 text-white">
+    <section className="bg-lp-sidebar py-20 sm:py-24 text-lp-sidebar-ink">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-[#90D7F5]">Delivery path</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">From registration to repeatable HR operations.</h2>
-            <p className="mt-4 text-lg leading-8 text-slate-300">
+            <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-sidebar-accent">Delivery path</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-white sm:text-4xl">From registration to repeatable HR operations.</h2>
+            <p className="mt-4 text-lg leading-8 text-lp-sidebar-muted">
               The product gives admins the setup controls and daily workflow screens needed to operate without spreadsheet handoffs.
             </p>
           </div>
           <div className="grid gap-4">
             {["Configure company defaults", "Invite employees", "Approve leave and send notifications", "Generate salary slips", "Download and email leave reports"].map((item, index) => (
-              <div key={item} className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/10 p-5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#90D7F5] text-sm font-bold text-[#222875]">
+              <div key={item} className="flex items-center gap-4 rounded-lg border border-white/10 bg-lp-sidebar-hover p-5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lp-primary text-sm font-semibold text-white">
                   {index + 1}
                 </div>
-                <span className="font-semibold">{item}</span>
+                <span className="font-medium text-lp-sidebar-ink">{item}</span>
               </div>
             ))}
           </div>
@@ -357,33 +357,33 @@ export const CompanyPricing = () => (
           {plans.map((plan) => (
             <div
               key={plan.name}
-              className={`relative rounded-2xl border p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                plan.highlighted ? "border-[#222875] bg-[#f8fbff] ring-4 ring-[#90D7F5]/25" : "border-slate-200 bg-white"
+              className={`relative rounded-lg border p-6 shadow-xs transition-colors ${
+                plan.highlighted ? "border-lp-primary bg-lp-surface ring-4 ring-lp-primary-soft" : "border-lp-border bg-lp-surface hover:border-lp-border-strong"
               }`}
             >
               {plan.highlighted && (
-                <div className="absolute -top-4 left-6 rounded-full bg-[#222875] px-4 py-1.5 text-xs font-bold text-white">
+                <div className="absolute -top-3 left-6 inline-flex h-6 items-center rounded-full bg-lp-primary px-3 text-xs font-medium text-white">
                   Recommended
                 </div>
               )}
-              <h3 className="text-2xl font-bold text-slate-950">{plan.name}</h3>
-              <p className="mt-3 min-h-16 leading-7 text-slate-600">{plan.fit}</p>
-              <div className="mt-7 rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-                <div className="text-sm font-bold uppercase tracking-widest text-[#222875]">Contact for pricing</div>
-                <p className="mt-2 text-sm leading-6 text-slate-500">Final pricing can follow employee count, rollout needs, and selected modules.</p>
+              <h3 className="text-2xl font-semibold tracking-[-0.01em] text-lp-ink">{plan.name}</h3>
+              <p className="mt-2 min-h-16 text-sm leading-6 text-lp-ink-muted">{plan.fit}</p>
+              <div className="mt-6 rounded-md bg-lp-canvas p-4 ring-1 ring-lp-border">
+                <div className="text-2xs font-semibold uppercase tracking-[.06em] text-lp-primary-ink">Contact for pricing</div>
+                <p className="mt-1.5 text-[13px] leading-[18px] text-lp-ink-subtle">Final pricing can follow employee count, rollout needs, and selected modules.</p>
               </div>
-              <ul className="mt-7 space-y-4">
+              <ul className="mt-6 space-y-3">
                 {plan.features.map((feature) => (
-                  <li key={feature} className="flex gap-3 text-sm leading-6 text-slate-600">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <li key={feature} className="flex gap-3 text-sm leading-6 text-lp-ink-muted">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-lp-success" />
                     {feature}
                   </li>
                 ))}
               </ul>
               <Link
                 to="/company/get-started"
-                className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 font-bold transition duration-300 ${
-                  plan.highlighted ? "bg-[#222875] text-white hover:bg-[#1a1f5c]" : "border border-slate-300 text-slate-900 hover:border-[#222875] hover:text-[#222875]"
+                className={`mt-8 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors ${
+                  plan.highlighted ? "bg-lp-primary text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] hover:bg-lp-primary-hover" : "border border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-hover hover:border-lp-border-strong"
                 }`}
               >
                 Start setup
@@ -395,7 +395,7 @@ export const CompanyPricing = () => (
       </div>
     </section>
 
-    <section className="bg-[#f8fbff] py-20 sm:py-24">
+    <section className="bg-lp-canvas py-20 sm:py-24">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <SectionIntro
           eyebrow="Included modules"
@@ -404,7 +404,7 @@ export const CompanyPricing = () => (
         />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {["Company onboarding", "Role-based login", "Leave workflows", "Employee profiles", "Document uploads", "Salary records", "Notifications", "Reports and dashboards"].map((item) => (
-            <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5 font-semibold text-slate-700 shadow-sm">
+            <div key={item} className="rounded-lg border border-lp-border bg-lp-surface p-5 text-sm font-medium text-lp-ink shadow-xs">
               {item}
             </div>
           ))}
@@ -463,25 +463,25 @@ export const CompanyWhyUs = () => (
       </div>
     </section>
 
-    <section className="bg-[#0f172a] py-20 sm:py-24 text-white">
+    <section className="bg-lp-sidebar py-20 sm:py-24 text-lp-sidebar-ink">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-[#90D7F5]">Spreadsheet replacement</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">A system of record for repetitive HR work.</h2>
-            <p className="mt-4 text-lg leading-8 text-slate-300">
+            <p className="text-xs font-semibold uppercase tracking-[.06em] text-lp-sidebar-accent">Spreadsheet replacement</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.02em] text-white sm:text-4xl">A system of record for repetitive HR work.</h2>
+            <p className="mt-4 text-lg leading-8 text-lp-sidebar-muted">
               Instead of sending leave, payroll, document, and employee updates across separate files, teams can run them through one role-aware application.
             </p>
           </div>
-          <div className="overflow-hidden rounded-2xl bg-white text-slate-950">
+          <div className="overflow-hidden rounded-lg bg-lp-surface text-lp-ink shadow-sm">
             {[
               ["Manual tracking", "Shared spreadsheets, email trails, separate folders, and repeated calculations."],
               ["Leanport HR", "Requests, approvals, balances, salary history, documents, reports, notifications, and settings in one workspace."],
               ["Employee experience", "Employees can view their data, apply for leave, check balances, review salary history, and download paid salary slips."],
             ].map(([title, text], index) => (
-              <div key={title} className={`p-6 ${index !== 2 ? "border-b border-slate-200" : ""}`}>
-                <h3 className="font-bold text-[#222875]">{title}</h3>
-                <p className="mt-2 leading-7 text-slate-600">{text}</p>
+              <div key={title} className={`p-6 ${index !== 2 ? "border-b border-lp-border" : ""}`}>
+                <h3 className="font-semibold text-lp-primary-ink">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-lp-ink-muted">{text}</p>
               </div>
             ))}
           </div>
@@ -557,7 +557,7 @@ export const CompanyAbout = () => (
       </div>
     </section>
 
-    <section className="bg-[#f8fbff] py-20 sm:py-24">
+    <section className="bg-lp-canvas py-20 sm:py-24">
       <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
         <SectionIntro
           eyebrow="What the product covers"
@@ -576,7 +576,7 @@ export const CompanyAbout = () => (
             "Reports and dashboard metrics",
             "Departments, designations, currencies, and leave types",
           ].map((item) => (
-            <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5 font-semibold leading-7 text-slate-700 shadow-sm">
+            <div key={item} className="rounded-lg border border-lp-border bg-lp-surface p-5 text-sm font-medium leading-6 text-lp-ink shadow-xs">
               {item}
             </div>
           ))}
@@ -627,22 +627,22 @@ export const CompanyContact = () => (
             ))}
           </div>
 
-          <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/60 sm:p-8">
+          <div className="rounded-3xl border border-lp-border bg-lp-surface p-5 shadow-sm sm:p-8">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#222875] text-white">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-lp-primary text-white">
                 <MessageSquare className="h-6 w-6" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-slate-950">Request a setup discussion</h2>
-                <p className="mt-1 text-sm text-slate-500">This form is a front-end contact experience for routing inquiries.</p>
+                <h2 className="text-xl font-semibold tracking-[-0.01em] text-lp-ink sm:text-2xl">Request a setup discussion</h2>
+                <p className="mt-1 text-[13px] leading-[18px] text-lp-ink-muted">This form is a front-end contact experience for routing inquiries.</p>
               </div>
             </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <input className="rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25" placeholder="First name" />
-              <input className="rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25" placeholder="Last name" />
-              <input className="rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25" placeholder="Work email" />
-              <input className="rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25" placeholder="Company name" />
-              <select className="rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25 sm:col-span-2" defaultValue="">
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <input className="h-10 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 text-sm text-lp-ink shadow-xs outline-none transition placeholder:text-lp-ink-subtle focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)]" placeholder="First name" />
+              <input className="h-10 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 text-sm text-lp-ink shadow-xs outline-none transition placeholder:text-lp-ink-subtle focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)]" placeholder="Last name" />
+              <input className="h-10 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 text-sm text-lp-ink shadow-xs outline-none transition placeholder:text-lp-ink-subtle focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)]" placeholder="Work email" />
+              <input className="h-10 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 text-sm text-lp-ink shadow-xs outline-none transition placeholder:text-lp-ink-subtle focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)]" placeholder="Company name" />
+              <select className="h-10 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 text-sm text-lp-ink shadow-xs outline-none transition focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)] sm:col-span-2" defaultValue="">
                 <option value="" disabled>What do you want to discuss?</option>
                 <option>Company onboarding</option>
                 <option>Leave management</option>
@@ -650,11 +650,11 @@ export const CompanyContact = () => (
                 <option>Salary records and salary slips</option>
                 <option>Pricing and rollout scope</option>
               </select>
-              <textarea className="min-h-36 rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-[#222875] focus:ring-4 focus:ring-[#90D7F5]/25 sm:col-span-2" placeholder="Tell us what your HR team needs to manage." />
+              <textarea className="min-h-36 w-full rounded-md border border-lp-border-strong bg-lp-surface px-3 py-2.5 text-sm text-lp-ink shadow-xs outline-none transition placeholder:text-lp-ink-subtle focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)] sm:col-span-2" placeholder="Tell us what your HR team needs to manage." />
             </div>
             <a
               href="mailto:support@leanporthr.com?subject=Leanport%20HR%20setup%20discussion"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#222875] px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-indigo-100 transition duration-300 hover:-translate-y-0.5 hover:bg-[#1a1f5c]"
+              className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-lp-primary px-5 text-[15px] font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
             >
               Email setup request
               <Send className="h-5 w-5" />
@@ -694,18 +694,18 @@ const faqGroups = [
 ];
 
 const FAQRow = ({ question, answer, isOpen, onToggle }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div className="rounded-lg border border-lp-border bg-lp-surface shadow-xs">
     <button
       type="button"
       onClick={onToggle}
-      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+      className="flex w-full items-center justify-between gap-4 rounded-lg px-5 py-4 text-left transition-colors hover:bg-lp-hover"
     >
-      <span className="font-bold text-slate-950">{question}</span>
-      <ChevronDown className={`h-5 w-5 shrink-0 text-[#222875] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+      <span className="text-[15px] font-semibold text-lp-ink">{question}</span>
+      <ChevronDown className={`h-5 w-5 shrink-0 text-lp-ink-subtle transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
     </button>
     <div className={`grid transition-all duration-300 ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
       <div className="overflow-hidden">
-        <p className="border-t border-slate-100 px-5 py-4 leading-7 text-slate-600">{answer}</p>
+        <p className="border-t border-lp-border px-5 py-4 text-sm leading-6 text-lp-ink-muted">{answer}</p>
       </div>
     </div>
   </div>
@@ -731,8 +731,8 @@ export const CompanyFAQ = () => {
             <div className="grid gap-8">
               {faqGroups.map((group) => (
                 <div key={group.category}>
-                  <h2 className="mb-4 flex items-center gap-3 text-xl font-bold text-slate-950">
-                    <HelpCircle className="h-5 w-5 text-[#222875]" />
+                  <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold text-lp-ink">
+                    <HelpCircle className="h-5 w-5 text-lp-primary" />
                     {group.category}
                   </h2>
                   <div className="grid gap-3">
@@ -819,20 +819,20 @@ const LegalPage = ({ type }) => {
       <section className="py-20 sm:py-24">
         <div className="max-w-8xl mx-auto xl:mx-60 px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
-            <div className="rounded-2xl border border-slate-200 bg-[#f8fbff] p-6 shadow-sm">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#222875] text-white">
+            <div className="h-fit rounded-lg bg-lp-sidebar p-6 text-lp-sidebar-ink">
+              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-lp-primary text-white">
                 <Icon className="h-6 w-6" />
               </div>
-              <h2 className="mt-5 text-xl font-bold text-slate-950">Plain-language policy</h2>
-              <p className="mt-3 leading-7 text-slate-600">
+              <h2 className="mt-5 text-lg font-semibold text-white">Plain-language policy</h2>
+              <p className="mt-2 text-sm leading-6 text-lp-sidebar-muted">
                 This page is product-specific website copy and not a substitute for jurisdiction-specific legal advice.
               </p>
             </div>
             <div className="grid gap-4">
               {page.sections.map(([heading, text]) => (
-                <div key={heading} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <h3 className="text-lg font-bold text-[#222875]">{heading}</h3>
-                  <p className="mt-3 leading-8 text-slate-600">{text}</p>
+                <div key={heading} className="rounded-lg border border-lp-border bg-lp-surface p-6 shadow-xs">
+                  <h3 className="text-[15px] leading-[22px] font-semibold text-lp-ink">{heading}</h3>
+                  <p className="mt-2 text-sm leading-6 text-lp-ink-muted">{text}</p>
                 </div>
               ))}
             </div>

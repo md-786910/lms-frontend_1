@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Eye, Trash2, FileText, UploadCloud, Badge } from "lucide-react";
 import { employeeAPI } from "../../api/employeeApi";
-import NoDataFound from "../../common/NoDataFound";
+import { SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import axiosInstance from "../../api/axiosInstance";
 
 const documentTypes = [
@@ -87,22 +87,29 @@ const DocumentsForm = ({
   const isImage = (fileName) => /\.(jpg|jpeg|png)$/i.test(fileName);
   const isPdf = (fileName) => /\.pdf$/i.test(fileName);
   return (
-    <div className="space-y-8 font-graphik">
+    <div className="space-y-4 font-graphik">
       {/* Upload Form */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border border-gray-100 rounded-xl shadow-sm bg-white">
-        {/* Document Type */}
-        <div className="space-y-2">
+      <div className="overflow-hidden rounded-xl border border-lp-border bg-lp-surface">
+      <SectionHeader
+        tone="orange"
+        icon={UploadCloud}
+        title="Documents"
+        subtitle="Upload ID proofs, certificates and more"
+      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3 px-4 pb-4 pt-1 sm:px-4">
+        {/* Document type */}
+        <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="docType"
-            className="text-sm font-bold text-slate-700 font-graphik uppercase tracking-wider"
+            className="text-[13px] font-semibold leading-[18px] text-lp-ink"
           >
-            Document Type *
+            Document type *
           </Label>
           <Select
             value={selectedType}
             onValueChange={(value) => setSelectedType(value)}
           >
-            <SelectTrigger className="h-11 border-slate-200 focus:border-slate-900 transition-all font-graphik rounded-md shadow-sm">
+            <SelectTrigger className="font-graphik">
               <SelectValue placeholder="Select type" />
             </SelectTrigger>
             <SelectContent className="font-graphik">
@@ -116,18 +123,18 @@ const DocumentsForm = ({
         </div>
 
         {/* File Upload */}
-        <div className="space-y-2">
+        <div className="flex flex-col gap-1.5">
           <Label
             htmlFor="docFile"
-            className="text-sm font-bold text-slate-700 font-graphik uppercase tracking-wider"
+            className="text-[13px] font-semibold leading-[18px] text-lp-ink"
           >
-            File <span className="text-[10px] text-slate-400 font-normal">(PDF, JPG, PNG)</span> *
+            File <span className="text-xs font-normal text-lp-ink-subtle">(PDF, JPG, PNG)</span> *
           </Label>
           <Input
             id="docFile"
             type="file"
             accept=".pdf,.jpg,.jpeg,.png"
-            className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik cursor-pointer file:font-bold file:text-slate-700 file:bg-slate-50 file:border-0 file:mr-4 file:h-full"
+            className="h-10 cursor-pointer rounded-lg border border-dashed border-lp-border-strong bg-lp-surface py-0 pl-1 text-[13px] text-lp-ink-muted shadow-none transition-colors hover:border-lp-primary hover:bg-lp-primary-soft file:mr-3 file:h-full file:cursor-pointer file:border-0 file:bg-transparent file:px-2 file:text-[13px] file:font-medium file:text-lp-primary-ink font-graphik"
             onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
           />
         </div>
@@ -137,24 +144,26 @@ const DocumentsForm = ({
           <Button
             type="button"
             onClick={handleAddDocument}
-            className="w-full h-11 border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-lg transition-all font-graphik font-bold uppercase tracking-wider"
+            className="w-full h-10 font-graphik"
           >
-            <UploadCloud className="w-4 h-4 mr-2" />
+            <UploadCloud className="w-4 h-4" />
             Add Document
           </Button>
         </div>
       </div>
+      </div>
 
       {/* Unsaved Files */}
       {Array.isArray(documents) && documents.some((doc) => doc.isPending) && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-amber-100 pb-2">
-            <h3 className="text-lg font-bold text-amber-700 font-graphik uppercase tracking-wider">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <IconTile tone="amber" icon={UploadCloud} size="sm" />
+            <h3 className="text-[15px] font-semibold text-lp-ink">
               Unsaved Files
             </h3>
-            <Badge className="bg-amber-100 text-amber-700 border-amber-200 font-bold">New</Badge>
+            <Badge className="inline-flex h-6 items-center rounded-full border-transparent bg-lp-warning-soft px-2.5 text-xs font-medium text-lp-warning shadow-none hover:bg-lp-warning-soft">New</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {documents
               .filter((doc) => doc.isPending)
               .reverse()
@@ -166,34 +175,32 @@ const DocumentsForm = ({
                 return (
                   <div
                     key={doc.id || index}
-                    className="border border-amber-100 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between bg-amber-50/30 hover:bg-amber-50 transition-all duration-200"
+                    className="border border-lp-border rounded-xl px-4 py-2.5 sm:px-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-lp-surface hover:bg-lp-canvas transition-colors"
                   >
-                    <div className="flex items-center gap-4 w-full md:w-auto">
-                      <div className="h-12 w-12 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <div className="flex items-center gap-3 w-full md:w-auto min-w-0">
+                      <IconTile tone="amber" icon={FileText} />
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-sm font-medium text-lp-ink flex items-center gap-2">
                           {docType}
                         </div>
-                        <div className="text-xs text-slate-500 max-w-[200px] truncate">
+                        <div className="text-xs text-lp-ink-subtle max-w-[200px] truncate">
                           {doc.file.name}
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6 mt-4 md:mt-0 w-full md:w-auto justify-between md:justify-end">
+                    <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
                       {doc.previewUrl && /\.(jpg|jpeg|png)$/i.test(doc.file.name) && (
-                        <div className="h-14 w-20 border rounded-lg overflow-hidden bg-white shadow-sm">
+                        <div className="h-10 w-16 border border-lp-border rounded-sm overflow-hidden bg-lp-surface">
                           <img src={doc.previewUrl} alt="preview" className="h-full w-full object-cover" />
                         </div>
                       )}
                       <Button
                         variant="outline"
                         size="sm"
-                        className="border-rose-200 text-rose-600 hover:bg-rose-50 font-bold rounded-lg h-10 px-4"
+                        className="text-lp-danger hover:bg-lp-danger-soft hover:text-lp-danger hover:border-lp-danger"
                         onClick={() => handleDeleteDocument(doc)}
                       >
-                        <Trash2 className="w-4 h-4 mr-2" />
+                        <Trash2 className="w-4 h-4" />
                         Remove
                       </Button>
                     </div>
@@ -206,14 +213,15 @@ const DocumentsForm = ({
 
       {/* Uploaded Documents */}
       {Array.isArray(documents) && documents.some((doc) => !doc.isPending) && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-            <h3 className="text-lg font-bold text-slate-700 font-graphik uppercase tracking-wider">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <IconTile tone="orange" icon={FileText} size="sm" />
+            <h3 className="text-[15px] font-semibold text-lp-ink">
               Uploaded Documents
             </h3>
-            <Badge variant="outline" className="text-slate-400 border-slate-200 font-bold">{documents.filter(d => !d.isPending).length}</Badge>
+            <Badge variant="outline" className="inline-flex h-6 items-center rounded-full border-transparent bg-lp-sunken px-2.5 text-xs font-medium tabular-nums text-lp-ink-muted">{documents.filter(d => !d.isPending).length}</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {documents
               .filter((doc) => !doc.isPending)
               .reverse()
@@ -230,38 +238,36 @@ const DocumentsForm = ({
                 return (
                   <div
                     key={doc.id || index}
-                    className="flex items-center justify-between border border-slate-100 rounded-xl p-5 bg-white hover:shadow-md transition-all duration-200 group"
+                    className="flex items-center justify-between gap-3 border border-lp-border rounded-xl px-4 py-2.5 sm:px-4 bg-lp-surface hover:bg-lp-canvas transition-colors group"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="h-12 w-12 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-slate-900 group-hover:text-white transition-all">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <div className="space-y-1">
-                        <div className="text-sm font-bold text-slate-900 uppercase tracking-tight">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <IconTile tone="orange" icon={FileText} />
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-sm font-medium text-lp-ink truncate">
                           {docType}
                         </div>
-                        <div className="text-xs text-slate-400 font-medium truncate max-w-[250px]">
+                        <div className="text-xs text-lp-ink-subtle truncate max-w-[160px] sm:max-w-[250px]">
                           {fileName}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-1">
                       {filePath && (
-                        <Button asChild variant="ghost" size="icon" className="h-10 w-10 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-full">
+                        <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-sm text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink">
                           <a href={filePath} target="_blank" rel="noopener noreferrer" title="View Document">
-                            <Eye className="w-5 h-5" />
+                            <Eye className="w-4 h-4" />
                           </a>
                         </Button>
                       )}
                       <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="h-10 w-10 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-full"
+                        className="h-8 w-8 rounded-sm text-lp-ink-muted hover:bg-lp-danger-soft hover:text-lp-danger"
                         onClick={() => handleDeleteDocument(doc)}
                         title="Delete Document"
                       >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
@@ -271,7 +277,16 @@ const DocumentsForm = ({
         </div>
       )}
 
-      {documents.length === 0 && <div className="p-12"><NoDataFound /></div>}
+      {documents.length === 0 && (
+        <div className="rounded-xl border border-dashed border-lp-border bg-lp-surface">
+          <FriendlyEmpty
+            tone="orange"
+            icon={FileText}
+            title="No documents yet"
+            description="Pick a document type and file above, then click Add Document."
+          />
+        </div>
+      )}
     </div>
   );
 };

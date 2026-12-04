@@ -13,6 +13,15 @@ import {
   Calendar,
   History,
   ClipboardCheck,
+  Briefcase,
+  Building2,
+  Hash,
+  CalendarRange,
+  CalendarDays,
+  CalendarClock,
+  CalendarX,
+  CalendarCheck,
+  Lightbulb,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import NoDataFound from "../../common/NoDataFound";
+import { StatTile, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
 import { employeeAPI } from "../../api/employeeApi";
 import { leaveApi as leaveHistoryApi } from "../../api/leave/leave";
 import { leaveApi as employeeLeaveApi } from "../../api/employeeLeave/employeeLeave";
@@ -54,10 +63,10 @@ import { generalAPI } from "../../api/generalApi";
 import axiosInstance from "../../api/axiosInstance";
 
 const statusStyles = {
-  approved: "bg-emerald-50 text-emerald-700 border border-emerald-100",
-  pending: "bg-amber-50 text-amber-700 border border-amber-100",
-  rejected: "bg-rose-50 text-rose-700 border border-rose-100",
-  other: "bg-slate-50 text-slate-700 border border-slate-100",
+  approved: "bg-lp-success-soft text-lp-success",
+  pending: "bg-lp-warning-soft text-lp-warning",
+  rejected: "bg-lp-danger-soft text-lp-danger",
+  other: "bg-lp-sunken text-lp-ink-muted",
 };
 
 const parseLeaveDays = (leave) => {
@@ -457,43 +466,68 @@ const EmployeeHistory = () => {
     return { days, totalDays };
   }, [historyLeaveRecords]);
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (loading) return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-lp-primary" /></div>;
 
   const employeeName = employee ? `${employee.first_name || ""} ${employee.last_name || ""}`.trim() : "Employee";
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Header Card */}
-      <Card className="border border-slate-200 shadow-lg rounded-md bg-slate-900 text-white">
-        <CardContent className="p-5 md:p-7">
-          <div className="grid grid-cols-12 items-center gap-4">
-            <div className="col-span-12 md:col-span-8 space-y-2">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-bold font-graphik text-[#FFFFFF]">{employeeName}</h1>
-                <Badge className={employee?.is_active ? "bg-emerald-100 font-graphik text-emerald-700 border border-emerald-100" : "bg-rose-50 text-rose-700 border border-rose-100"}>
+    <div className="space-y-4 pb-8">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+      {/* Profile summary (sticky on lg+) */}
+      <Card className="min-w-0 overflow-hidden xl:sticky xl:top-[calc(var(--lp-header-height)+24px)]">
+        <div className="lp-tone--violet h-20 bg-[linear-gradient(115deg,var(--t-soft)_0%,var(--t-border)_100%)]" />
+        <CardContent className="-mt-12 p-4 sm:p-4">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="lp-tone--violet flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-lp-surface bg-[var(--t-strong)] text-2xl font-semibold text-lp-surface shadow-md">
+              {getInitials(employee)}
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-col items-center gap-2">
+                <h1 className="text-xl font-semibold leading-7 tracking-[-0.015em] text-lp-ink break-words">{employeeName}</h1>
+                <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold shadow-none ${employee?.is_active ? "border-transparent bg-lp-success-soft text-lp-success hover:bg-lp-success-soft" : "border-transparent bg-lp-sunken text-lp-ink-muted hover:bg-lp-sunken"}`}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                   {employee?.is_active ? "Active" : "Inactive"}
                 </Badge>
               </div>
-              <p className="text-[#FFFFFF] font-medium text-xl font-graphik">
-                {employee?.designation?.title || "No Designation"} • {employee?.department?.name || "No Department"}
-              </p>
-              <p className="text-md text-[#FFFFFF] font-graphik tracking-wider">{employee?.employee_no}</p>
             </div>
-            <div className="col-span-12 md:col-span-4 flex md:justify-end pb-2">
-              <div onClick={() => navigate("/admin/employees")} className="rounded-xl shadow-sm border-slate-200 flex items-center border p-2 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                <span>Back to Employees</span>
+          </div>
+          <div className="mt-4 space-y-2 border-t border-lp-border pt-4 text-left">
+            <div className="flex items-center gap-3">
+              <IconTile tone="violet" icon={Briefcase} size="sm" />
+              <div className="min-w-0">
+                <p className="text-xs text-lp-ink-subtle">Role</p>
+                <p className="truncate text-sm font-semibold text-lp-ink">{employee?.designation?.title || "No Designation"}</p>
               </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <IconTile tone="sky" icon={Building2} size="sm" />
+              <div className="min-w-0">
+                <p className="text-xs text-lp-ink-subtle">Department</p>
+                <p className="truncate text-sm font-semibold text-lp-ink">{employee?.department?.name || "No Department"}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <IconTile tone="amber" icon={Hash} size="sm" />
+              <div className="min-w-0">
+                <p className="text-xs text-lp-ink-subtle">Employee ID</p>
+                <p className="truncate text-sm font-semibold tabular-nums text-lp-ink">{employee?.employee_no}</p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-4 border-t border-lp-border pt-4">
+            <div onClick={() => navigate("/admin/employees")} className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-lp-border bg-lp-surface px-4 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover">
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to employees</span>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {/* Main Tabs */}
-      <Card className="border border-slate-200 shadow-sm rounded-2xl overflow-hidden bg-white min-h-[600px]">
+      <Card className="min-h-[600px] min-w-0 overflow-hidden">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/50 pb-7">
-            <TabsList className="flex flex-wrap gap-3 bg-transparent p-0">
+          <div className="lp-tone--violet border-b border-lp-border bg-lp-canvas px-3 py-3 sm:px-4">
+            <TabsList className="flex h-auto w-full justify-start gap-1.5 overflow-x-auto rounded-none bg-transparent p-0">
               {[
                 { id: "basic", label: "Basic Info", icon: User },
                 { id: "address", label: "Address", icon: MapPin },
@@ -507,9 +541,9 @@ const EmployeeHistory = () => {
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#e2e8f0] bg-white px-4 py-2 text-base font-medium text-slate-700 shadow-sm transition hover:border-emerald-100 hover:bg-slate-50 font-graphik data-[state=active]:border-slate-900 data-[state=active]:bg-slate-900 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                  className="group inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 text-sm font-semibold text-lp-ink-muted shadow-none transition-colors hover:bg-lp-surface hover:text-lp-ink data-[state=active]:border-[var(--t-border)] data-[state=active]:bg-lp-surface data-[state=active]:text-[var(--t-ink)] data-[state=active]:shadow-xs"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] group-data-[state=active]:border-transparent group-data-[state=active]:bg-[#e2e8f0] group-data-[state=active]:text-[#047857]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md text-lp-ink-subtle group-data-[state=active]:bg-[var(--t-soft)] group-data-[state=active]:text-[var(--t-strong)]">
                     <tab.icon className="h-4 w-4" />
                   </span>
                   {tab.label}
@@ -518,7 +552,7 @@ const EmployeeHistory = () => {
             </TabsList>
           </div>
 
-          <div className="p-4">
+          <div className="px-4 py-4 sm:px-4">
             <TabsContent value="basic" className="mt-0">
               <BasicInfoForm ref={basicInfoRef} initialValues={basicInfo} onChange={setBasicInfo} departments={departments} designations={designations} />
             </TabsContent>
@@ -539,55 +573,50 @@ const EmployeeHistory = () => {
               <SalaryForm ref={salaryRef} salaryInfo={salaryInfo} setSalaryInfo={setSalaryInfo} />
             </TabsContent>
             {/* Leave Balance - Top Section */}
-            <TabsContent value="leave_balance" className="mt-0 space-y-6">
-              <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white font-graphik">
-                <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <TabsContent value="leave_balance" className="mt-0 space-y-4">
+              <div className="min-w-0">
+                <div className="mb-4 grid grid-cols-1 gap-4">
                   {[firstCycleLeaveSummary, secondCycleLeaveSummary].map((summary) => (
                     <div
                       key={summary.cycle}
-                      className="rounded-md border border-slate-200 bg-white p-4 shadow-sm"
+                      className="rounded-xl border border-lp-border bg-lp-surface p-4"
                     >
-                      <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-5">
+                      <div className="mb-4 flex items-center gap-3">
+                        <IconTile tone="green" icon={CalendarRange} />
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                          <p className="text-xs font-semibold text-lp-ink-subtle">
                             {summary.cycle_name}
                           </p>
-                          <h3 className="text-lg font-bold text-slate-900">
+                          <h3 className="text-[15px] font-semibold text-lp-ink">
                             {summary.cycle_label}-2026
                           </h3>
                         </div>
-                        <div className="rounded-md border border-slate-100 bg-slate-50 p-3">
-                          <p className="text-xs font-semibold text-slate-500">
-                            Cycle Entitlement
-                          </p>
-                          <p className="text-2xl font-bold text-slate-900">
-                            {formatLeaveDays(summary.total)}
-                          </p>
-                        </div>
-                        <div className="rounded-md border border-amber-100 bg-amber-50 p-3">
-                          <p className="text-xs font-semibold text-amber-700">
-                            Leave In Cycle
-                          </p>
-                          <p className="text-2xl font-bold text-amber-700">
-                            {formatLeaveDays(summary.availed ?? summary.used)}
-                          </p>
-                        </div>
-                        <div className="rounded-md border border-rose-100 bg-rose-50 p-3">
-                          <p className="text-xs font-semibold text-rose-700">
-                            Deduction
-                          </p>
-                          <p className="text-2xl font-bold text-rose-700">
-                            {formatLeaveDays(summary.deduction ?? 0)}
-                          </p>
-                        </div>
-                        <div className="rounded-md border border-emerald-100 bg-emerald-50 p-3">
-                          <p className="text-xs font-semibold text-emerald-700">
-                            Remaining
-                          </p>
-                          <p className="text-2xl font-bold text-emerald-700">
-                            {formatLeaveDays(summary.remaining)}
-                          </p>
-                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                        <StatTile
+                          tone="violet"
+                          icon={CalendarDays}
+                          label="Cycle entitlement"
+                          value={formatLeaveDays(summary.total)}
+                        />
+                        <StatTile
+                          tone="orange"
+                          icon={CalendarClock}
+                          label="Leave in cycle"
+                          value={formatLeaveDays(summary.availed ?? summary.used)}
+                        />
+                        <StatTile
+                          tone="red"
+                          icon={CalendarX}
+                          label="Deduction"
+                          value={formatLeaveDays(summary.deduction ?? 0)}
+                        />
+                        <StatTile
+                          tone="green"
+                          icon={CalendarCheck}
+                          label="Remaining"
+                          value={formatLeaveDays(summary.remaining)}
+                        />
                       </div>
                     </div>
                   ))}
@@ -596,35 +625,32 @@ const EmployeeHistory = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="history" className="mt-0 space-y-6">
+            <TabsContent value="history" className="mt-0 space-y-4">
               {/* Leave History Content */}
-              <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white font-graphik">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              <div className="min-w-0">
+                <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
                   {[
-                    { label: "Total Leaves", value: historySummary.totalDays, color: "bg-slate-50 text-slate-700 border-slate-100" },
-                    { label: "Total Leaves Approved", value: historySummary.days.approved, color: "bg-emerald-50 text-emerald-700 border-emerald-100" },
-                    { label: "Total Leaves Pending", value: historySummary.days.pending, color: "bg-amber-50 text-amber-700 border-amber-100" },
-                    { label: "Total Leaves Rejected", value: historySummary.days.rejected, color: "bg-rose-50 text-rose-700 border-rose-100" },
+                    { label: "Total Leaves", value: historySummary.totalDays, tone: "blue", icon: CalendarDays },
+                    { label: "Total Leaves Approved", value: historySummary.days.approved, tone: "green", icon: CalendarCheck },
+                    { label: "Total Leaves Pending", value: historySummary.days.pending, tone: "amber", icon: CalendarClock },
+                    { label: "Total Leaves Rejected", value: historySummary.days.rejected, tone: "red", icon: CalendarX },
                   ].map((stat) => (
-                    <div key={stat.label} className={`p-5 rounded-xl border ${stat.color} transition-all duration-200 hover:shadow-md`}>
-                      <p className="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">{stat.label}</p>
-                      <p className="text-3xl font-extrabold">{stat.value}</p>
-                    </div>
+                    <StatTile key={stat.label} tone={stat.tone} icon={stat.icon} label={stat.label} value={stat.value} />
                   ))}
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-4 mb-8">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <div className="relative w-full sm:w-64">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lp-ink-subtle" />
                     <Input
                       placeholder="Search leaves..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 h-12 border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                      className="h-10 pl-9 text-sm"
                     />
                   </div>
                   <Select value={yearFilter} onValueChange={setYearFilter}>
-                    <SelectTrigger className="w-full md:w-32 h-12 border-slate-200 focus:border-slate-900 transition-all font-graphik">
+                    <SelectTrigger className="h-10 w-full text-sm sm:w-32">
                       <SelectValue placeholder="Year" />
                     </SelectTrigger>
                     <SelectContent className="font-graphik">
@@ -637,7 +663,7 @@ const EmployeeHistory = () => {
                     </SelectContent>
                   </Select>
                   <Select value={monthFilter} onValueChange={setMonthFilter}>
-                    <SelectTrigger className="w-full md:w-48 h-12 border-slate-200 focus:border-slate-900 transition-all font-graphik">
+                    <SelectTrigger className="h-10 w-full text-sm sm:w-44">
                       <SelectValue placeholder="Month" />
                     </SelectTrigger>
                     <SelectContent className="font-graphik">
@@ -650,7 +676,7 @@ const EmployeeHistory = () => {
                     </SelectContent>
                   </Select>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-full md:w-48 h-12 border-slate-200 focus:border-slate-900 transition-all font-graphik">
+                    <SelectTrigger className="h-10 w-full text-sm sm:w-44">
                       <SelectValue placeholder="Status" />
                     </SelectTrigger>
                     <SelectContent className="font-graphik">
@@ -663,36 +689,42 @@ const EmployeeHistory = () => {
                 </div>
 
                 {filteredLeaves.length === 0 ? (
-                  <NoDataFound title="No leave records found" />
+                  <FriendlyEmpty
+                    tone="green"
+                    icon={CalendarDays}
+                    title="No leave records found"
+                    description="Try another year, month or status — leave this employee takes will show up here."
+                  />
                 ) : (
-                  <div className="space-y-4">
+                  <div className="overflow-hidden rounded-xl border border-lp-border">
                     {filteredLeaves.map((leave) => (
-                      <div key={leave.id} className="p-6 rounded-xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-all duration-200 group">
+                      <div key={leave.id} className="group border-b border-lp-border bg-lp-surface px-4 py-2.5 transition-colors last:border-b-0 hover:bg-lp-canvas sm:px-4">
                         <div className="flex flex-col lg:flex-row justify-between gap-4">
-                          <div className="flex items-center gap-5">
-                            <div className={`h-14 w-14 rounded-xl flex items-center justify-center text-xl font-bold shadow-inner ${statusStyles[leave.status?.toLowerCase()] || statusStyles.other}`}>
+                          <div className="flex min-w-0 items-center gap-4">
+                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold ${statusStyles[leave.status?.toLowerCase()] || statusStyles.other}`}>
                               {leave.leave_type?.leave_type?.[0] || "L"}
                             </div>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-3">
-                                <span className="font-bold text-lg text-slate-900 group-hover:text-black transition-colors">{leave.leave_type?.leave_type}</span>
-                                <Badge className={`font-semibold px-2 py-0.5 rounded-md ${statusStyles[leave.status?.toLowerCase()] || statusStyles.other}`}>
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-semibold text-lp-ink">{leave.leave_type?.leave_type}</span>
+                                <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full border-transparent px-2.5 text-xs font-semibold capitalize shadow-none ${statusStyles[leave.status?.toLowerCase()] || statusStyles.other}`}>
+                                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                                   {leave.status}
                                 </Badge>
                               </div>
-                              <p className="text-sm font-medium text-slate-500 flex items-center gap-2">
-                                <Calendar className="h-4 w-4" />
+                              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums text-lp-ink-muted">
+                                <Calendar className="h-4 w-4 shrink-0 text-lp-ink-subtle" />
                                 {dayjs(leave.start_date).format("D MMM YYYY")} - {dayjs(leave.end_date).format("D MMM YYYY")}
-                                <span className="text-slate-900 font-bold ml-1">({leave.total_days} days)</span>
+                                <span className="font-medium text-lp-ink">({leave.total_days} days)</span>
                               </p>
                             </div>
                           </div>
-                          <div className="flex flex-col items-start lg:items-end justify-center text-left lg:text-right border-t lg:border-t-0 pt-4 lg:pt-0">
-                            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mb-1">Applied on {dayjs(leave.createdAt).format("D MMM YYYY")}</p>
+                          <div className="flex flex-col items-start justify-center gap-1 border-t border-lp-border pt-3 text-left lg:items-end lg:border-t-0 lg:pt-0 lg:text-right">
+                            <p className="text-xs text-lp-ink-subtle">Applied on {dayjs(leave.createdAt).format("D MMM YYYY")}</p>
                             {leave.reason && (
-                              <div className="flex items-start gap-2 bg-slate-50 p-2 rounded-lg max-w-md">
-                                <FileText className="h-4 w-4 text-slate-400 mt-0.5 flex-shrink-0" />
-                                <p className="text-sm text-slate-600 line-clamp-2 italic">{leave.reason}</p>
+                              <div className="flex max-w-md items-start gap-2">
+                                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-lp-ink-subtle" />
+                                <p className="text-[13px] text-lp-ink-muted line-clamp-2">{leave.reason}</p>
                               </div>
                             )}
                           </div>
@@ -704,23 +736,29 @@ const EmployeeHistory = () => {
               </div>
             </TabsContent>
 
-            <TabsContent value="proof_of_work" className="mt-0 space-y-6">
+            <TabsContent value="proof_of_work" className="mt-0 space-y-4">
               <ProofOfWorkAdminTab employeeId={employeeId} />
             </TabsContent>
           </div>
 
           {/* Action Bar (Sticky at bottom if needed, but here simple) */}
           {activeTab !== "history" && activeTab !== "leave_balance" && activeTab !== "proof_of_work" && (
-            <div className="p-6 border-t border-slate-100 bg-slate-50/30 flex justify-end gap-3 font-graphik">
-              <Button onClick={() => setHit(Math.random())} disabled={saveLoading} className="rounded-xl shadow-sm border-slate-200 border text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300">Reset Changes</Button>
-              <Button onClick={handleSave} disabled={saveLoading} className="min-w-[120px] border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik">
+            <div className="flex flex-col gap-3 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+              <Hint tone="violet" icon={Lightbulb} className="sm:max-w-md">
+                Make your changes in any tab, then click Save changes.
+              </Hint>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button onClick={() => setHit(Math.random())} disabled={saveLoading} className="h-10 border border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover">Reset changes</Button>
+              <Button onClick={handleSave} disabled={saveLoading} className="h-10 min-w-[140px]">
                 {saveLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Save Changes
+                Save changes
               </Button>
+              </div>
             </div>
           )}
         </Tabs>
       </Card>
+      </div>
     </div>
   );
 };

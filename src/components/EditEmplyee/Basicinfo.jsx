@@ -12,7 +12,8 @@ import { useFormValidation } from "../../hooks/useFormValidation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, IdCard } from "lucide-react";
+import { SectionHeader } from "@/components/kit";
 import { format, parseISO, isValid } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -46,8 +47,8 @@ const DatePickerField = ({ name, label, value, required, onChange, onBlur, error
   const displayValue = dateValue && isValid(dateValue) ? format(dateValue, "PPP") : "Pick a date";
 
   return (
-    <div className="flex flex-col space-y-2">
-      <Label htmlFor={name} className="text-[#131313] font-graphik">
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={name} className="text-[13px] font-semibold leading-[18px] text-lp-ink">
         {label} {required && "*"}
       </Label>
       <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -56,11 +57,11 @@ const DatePickerField = ({ name, label, value, required, onChange, onBlur, error
             type="button"
             variant={"outline"}
             className={cn(
-              "w-full justify-start text-left font-normal border-gray-200 h-10 px-3",
-              !dateValue && "text-muted-foreground"
+              "w-full justify-start text-left font-normal h-10 px-3 border-lp-border-strong bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-surface hover:border-lp-border-strong",
+              !dateValue && "text-lp-ink-subtle"
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4" />
+            <CalendarIcon className="h-4 w-4 text-lp-ink-subtle" />
             {displayValue}
           </Button>
         </PopoverTrigger>
@@ -80,7 +81,7 @@ const DatePickerField = ({ name, label, value, required, onChange, onBlur, error
           />
         </PopoverContent>
       </Popover>
-      {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+      {error && <p className="text-xs text-lp-danger">{error}</p>}
     </div>
   );
 };
@@ -116,7 +117,7 @@ const BasicInfoForm = forwardRef(
 
     const renderError = (field) =>
       touched[field] && errors[field] ? (
-        <p className="text-red-500 text-sm mt-1">{errors[field]}</p>
+        <p className="text-xs text-lp-danger">{errors[field]}</p>
       ) : null;
 
     if (!values) {
@@ -124,39 +125,41 @@ const BasicInfoForm = forwardRef(
     }
 
     return (
-      <div className="font-graphik text-slate-900">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 border border-gray-100 rounded-xl shadow-sm bg-white">
+      <div className="font-graphik text-lp-ink">
+        <div className="overflow-hidden rounded-xl border border-lp-border bg-lp-surface">
+          <SectionHeader tone="violet" icon={IdCard} title="Basic info" subtitle="Name, contact details and job role" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 px-4 pb-4 pt-1 sm:px-4">
           {/* First Name */}
-          <div className="space-y-2">
-            <Label htmlFor="first_name" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">First Name *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="first_name" className="text-[13px] font-semibold leading-[18px] text-lp-ink">First name *</Label>
             <Input
               id="first_name"
               name="first_name"
               value={values.first_name || ""}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="font-graphik"
             />
             {renderError("first_name")}
           </div>
 
           {/* Last Name */}
-          <div className="space-y-2">
-            <Label htmlFor="last_name" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Last Name</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="last_name" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Last name</Label>
             <Input
               id="last_name"
               name="last_name"
               value={values.last_name || ""}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="font-graphik"
             />
             {renderError("last_name")}
           </div>
 
           {/* Email */}
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Email *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="email" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Email *</Label>
             <Input
               id="email"
               name="email"
@@ -164,28 +167,28 @@ const BasicInfoForm = forwardRef(
               value={values.email || ""}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="font-graphik"
             />
             {renderError("email")}
           </div>
 
           {/* Phone Number */}
-          <div className="space-y-2">
-            <Label htmlFor="phone_number" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Phone *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="phone_number" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Phone *</Label>
             <Input
               id="phone_number"
               name="phone_number"
               value={values.phone_number || ""}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="font-graphik"
             />
             {renderError("phone_number")}
           </div>
 
           {/* Gender */}
-          <div className="space-y-2">
-            <Label htmlFor="gender" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Gender *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="gender" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Gender *</Label>
             <Select
               value={values.gender || ""}
               onValueChange={(val) =>
@@ -194,7 +197,7 @@ const BasicInfoForm = forwardRef(
                 })
               }
             >
-              <SelectTrigger onBlur={() => triggerBlur("gender")} className="h-11 font-graphik border border-slate-200 focus:border-slate-900 transition-all">
+              <SelectTrigger onBlur={() => triggerBlur("gender")} className="font-graphik">
                 <SelectValue placeholder="Select gender" />
               </SelectTrigger>
               <SelectContent className="font-graphik">
@@ -210,8 +213,8 @@ const BasicInfoForm = forwardRef(
           </div>
 
           {/* Marital Status */}
-          <div className="space-y-2">
-            <Label htmlFor="martial_status" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Marital Status *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="martial_status" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Marital status *</Label>
             <Select
               value={values.martial_status || ""}
               onValueChange={(val) =>
@@ -220,7 +223,7 @@ const BasicInfoForm = forwardRef(
                 })
               }
             >
-              <SelectTrigger onBlur={() => triggerBlur("martial_status")} className="h-11 font-graphik border border-slate-200 focus:border-slate-900 transition-all">
+              <SelectTrigger onBlur={() => triggerBlur("martial_status")} className="font-graphik">
                 <SelectValue placeholder="Select status" />
               </SelectTrigger>
               <SelectContent className="font-graphik">
@@ -256,15 +259,15 @@ const BasicInfoForm = forwardRef(
           />
 
           {/* Department */}
-          <div className="space-y-2">
-            <Label htmlFor="department_id" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Department *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="department_id" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Department *</Label>
             <Select
               value={String(values.department_id || "")}
               onValueChange={(val) =>
                 handleChange({ target: { name: "department_id", value: val } })
               }
             >
-              <SelectTrigger onBlur={() => triggerBlur("department_id")} className="w-full h-11 font-graphik border border-slate-200 focus:border-slate-900 transition-all">
+              <SelectTrigger onBlur={() => triggerBlur("department_id")} className="w-full font-graphik">
                 <SelectValue placeholder="Select department" />
               </SelectTrigger>
               <SelectContent className="font-graphik">
@@ -279,15 +282,15 @@ const BasicInfoForm = forwardRef(
           </div>
 
           {/* Designation */}
-          <div className="space-y-2">
-            <Label htmlFor="designation_id" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Designation *</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="designation_id" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Designation *</Label>
             <Select
               value={String(values.designation_id || "")}
               onValueChange={(val) =>
                 handleChange({ target: { name: "designation_id", value: val } })
               }
             >
-              <SelectTrigger onBlur={() => triggerBlur("designation_id")} className="w-full h-11 font-graphik border border-slate-200 focus:border-slate-900 transition-all">
+              <SelectTrigger onBlur={() => triggerBlur("designation_id")} className="w-full font-graphik">
                 <SelectValue placeholder="Select designation" />
               </SelectTrigger>
               <SelectContent className="font-graphik">
@@ -305,17 +308,18 @@ const BasicInfoForm = forwardRef(
           </div>
 
           {/* Nationality */}
-          <div className="space-y-2 w-full">
-            <Label htmlFor="nationality" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Nationality *</Label>
+          <div className="flex flex-col gap-1.5 w-full">
+            <Label htmlFor="nationality" className="text-[13px] font-semibold leading-[18px] text-lp-ink">Nationality *</Label>
             <Input
               id="nationality"
               name="nationality"
               value={values.nationality || ""}
               onChange={handleChange}
               onBlur={handleBlur}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="font-graphik"
             />
             {renderError("nationality")}
+          </div>
           </div>
         </div>
       </div>

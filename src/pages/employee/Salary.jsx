@@ -9,24 +9,33 @@ import {
   Minus,
   Plus,
   TrendingUp,
+  Wallet,
+  CalendarRange,
+  Briefcase,
+  HandCoins,
+  Sparkles,
+  Landmark,
+  PiggyBank,
+  Receipt,
+  History,
 } from "lucide-react";
 import { salaryAPI } from "../../api/employee/salary";
 import dayjs from "dayjs";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { toast } from "sonner";
 import axiosInstance from "../../api/axiosInstance";
-import NoDataFound from "../../common/NoDataFound";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 
 const getStatusColor = (status) => {
   switch (status) {
     case "paid":
-      return "bg-emerald-100 text-emerald-800 border border-emerald-200";
+      return "border-transparent bg-lp-success-soft text-lp-success hover:bg-lp-success-soft capitalize";
     case "pending":
-      return "bg-amber-100 text-amber-800 border border-amber-200";
+      return "border-transparent bg-lp-warning-soft text-lp-warning hover:bg-lp-warning-soft capitalize";
     case "processing":
-      return "bg-blue-100 text-blue-800 border border-blue-200";
+      return "border-transparent bg-lp-info-soft text-lp-info hover:bg-lp-info-soft capitalize";
     default:
-      return "bg-slate-100 text-slate-700 border border-slate-200";
+      return "border-transparent bg-lp-sunken text-lp-ink-muted hover:bg-lp-sunken capitalize";
   }
 };
 
@@ -112,27 +121,24 @@ const Salary = () => {
   }, [updateDashboard]);
 
   return (
-    <div className=" space-y-8">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="rounded-md border border-slate-200 bg-white/80 shadow-sm backdrop-blur-sm p-6 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-semibold text-slate-900">
-            Salary &amp; Payroll
-          </h1>
-          <p className="text-slate-600 text-sm">
-            Your monthly payout overview, deductions, and downloadable payslips in one place.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
+      <PageHero
+        tone="amber"
+        icon={Wallet}
+        title="Your salary"
+        subtitle="See what you're paid each month, what's deducted, and download your payslips anytime."
+        actions={
+          <>
           <Button
             variant="outline"
-            className="border-slate-200 text-slate-800 hover:text-slate-900"
+            className="h-10 bg-lp-surface shadow-xs"
             onClick={() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })}
           >
-            View History
+            View history
           </Button>
           <Button
-            className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-md shadow-slate-900/20 font-graphik"
+            className="h-10"
             onClick={async () => {
               const currentMonth = salaryHistory?.find(
                 (item) => item?.month_in_digit === month_in_digit
@@ -144,229 +150,239 @@ const Salary = () => {
               handleDownloadSalary(month_in_digit);
             }}
           >
-            <Download className="h-4 w-4 mr-2" />
-            Download Payslip
+            <Download className="h-4 w-4" />
+            Download payslip
           </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Current Salary Overview */}
-      <Card className="relative overflow-hidden rounded-md border border-slate-800/10 bg-[#111827] text-white shadow-2xl">
-        <CardContent className="relative p-6 md:p-8 space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-3">
-                <h2 className="text-4xl font-semibold tracking-tight">
-                  ₹{salaryInfo?.payable_salary?.toLocaleString() ?? 0}
-                </h2>
-                <Badge className="bg-emerald-100 text-emerald-800 border-0 font-graphik">
-                  Net after deductions
-                </Badge>
-              </div>
-              <p className="text-slate-300 text-sm font-graphik">
-                Updated for {dayjs().format("MMMM YYYY")}
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-              <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-xs text-slate-200 font-graphik">Gross Salary</p>
-                <p className="text-lg font-semibold">
+      <Card className="relative overflow-hidden text-lp-ink">
+        <SectionHeader
+          tone="green"
+          icon={Wallet}
+          title="Take-home pay"
+          subtitle="What reaches your bank this month"
+        />
+        <CardContent className="relative space-y-3 px-4 pb-4 pt-0">
+          <div className="grid grid-cols-1 items-stretch gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.2fr)]">
+            <div className="lp-tone--blue flex items-center gap-3 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-4 py-3">
+              <IconTile tone="blue" icon={TrendingUp} size="sm" />
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-lp-ink-muted">Gross salary</p>
+                <p className="text-xl font-semibold tabular-nums text-lp-ink">
                   ₹{salaryInfo?.salary_with_allowance?.toLocaleString() ?? 0}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-                <p className="text-xs text-slate-200">Deductions</p>
-                <p className="text-lg font-semibold">₹{mandatoryDeductions?.toLocaleString()}</p>
+            </div>
+            <span className="hidden items-center justify-center text-lg font-semibold text-lp-ink-subtle sm:flex" aria-hidden="true">−</span>
+            <div className="lp-tone--red flex items-center gap-3 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-4 py-3">
+              <IconTile tone="red" icon={Minus} size="sm" />
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-lp-ink-muted">Deductions</p>
+                <p className="text-xl font-semibold tabular-nums text-lp-danger">₹{mandatoryDeductions?.toLocaleString()}</p>
               </div>
+            </div>
+            <span className="hidden items-center justify-center text-lg font-semibold text-lp-ink-subtle sm:flex" aria-hidden="true">=</span>
+            <div className="lp-tone--green flex items-center justify-between gap-3 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-lp-ink-muted">Take-home pay</p>
+                <h2 className="text-2xl font-semibold tracking-[-0.02em] tabular-nums text-lp-success">
+                  ₹{salaryInfo?.payable_salary?.toLocaleString() ?? 0}
+                </h2>
+              </div>
+              <Badge className="inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border-0 bg-lp-surface px-2.5 text-xs font-semibold text-lp-success shadow-none hover:bg-lp-surface">
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                Net after deductions
+              </Badge>
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-slate-200">
-              <span>Net retention</span>
-              <span className="font-medium">{netRetention.toFixed(0)}%</span>
-            </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <p className="shrink-0 text-xs text-lp-ink-muted">
+              Updated for {dayjs().format("MMMM YYYY")}
+            </p>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-lp-sunken">
               <div
-                className="h-full rounded-full bg-emerald-400"
+                className="h-full rounded-full bg-lp-success"
                 style={{ width: `${netRetention}%` }}
               />
             </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* YTD Summary */}
-      <Card className="border border-slate-200 shadow-lg rounded-md">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-slate-900">
-            <TrendingUp className="h-5 w-5 text-indigo-600" />
-            Year-to-Date Summary ({dayjs().year()})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex items-center justify-between text-sm text-slate-600">
-                <span>Gross Pay</span>
-                <IndianRupee className="h-5 w-5 text-indigo-600" />
-              </div>
-              <p className="mt-2 text-2xl font-semibold text-slate-900">
-                ₹{ytdSummary?.grossPay?.toLocaleString() ?? 0}
-              </p>
-            </div>
-            <div className="rounded-xl border border-red-100 bg-red-50 p-4">
-              <div className="flex items-center justify-between text-sm text-red-700">
-                <span>Total Deductions</span>
-                <Minus className="h-5 w-5" />
-              </div>
-              <p className="mt-2 text-2xl font-semibold text-red-700">
-                ₹{ytdSummary?.totalDeductions?.toLocaleString() ?? 0}
-              </p>
-            </div>
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-              <div className="flex items-center justify-between text-sm text-emerald-700">
-                <span>Net Pay</span>
-                <Plus className="h-5 w-5" />
-              </div>
-              <p className="mt-2 text-2xl font-semibold text-emerald-700">
-                ₹{ytdSummary?.netPay?.toLocaleString()}
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-100 bg-amber-50 p-4">
-              <div className="flex items-center justify-between text-sm text-amber-700">
-                <span>Tax Paid</span>
-                <Calendar className="h-5 w-5" />
-              </div>
-              <p className="mt-2 text-2xl font-semibold text-amber-700">
-                ₹{ytdSummary?.taxPaid?.toLocaleString()}
-              </p>
-            </div>
+            <p className="shrink-0 text-xs text-lp-ink-muted">
+              You keep <span className="font-semibold tabular-nums text-lp-ink">{netRetention.toFixed(0)}%</span> of your gross pay
+            </p>
           </div>
         </CardContent>
       </Card>
 
       {/* Salary Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="border border-slate-200 shadow-lg rounded-md">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Plus className="h-5 w-5 text-emerald-600" />
-              Earnings
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-              <span className="text-slate-700">Basic Salary</span>
-              <span className="font-semibold text-emerald-700">
+      <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Card>
+          <SectionHeader
+            tone="green"
+            icon={Plus}
+            title="Earnings"
+            subtitle="Everything you earn this month"
+          />
+          <CardContent className="flex flex-col px-4 pb-4 pt-0">
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="blue" icon={Briefcase} size="sm" />
+                Basic salary
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{salaryInfo?.base_salary?.toLocaleString() ?? 0}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-              <span className="text-slate-700">Allowances</span>
-              <span className="font-semibold text-emerald-700">
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="teal" icon={HandCoins} size="sm" />
+                Allowances
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{allowancesTotal?.toLocaleString()}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-              <span className="text-slate-700">Bonus</span>
-              <span className="font-semibold text-emerald-700">
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="amber" icon={Sparkles} size="sm" />
+                Bonus
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{salaryInfo?.bonus?.toLocaleString() ?? 0}
               </span>
             </div>
-            <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-lg font-semibold">
-              <span className="text-slate-800">Total Earnings</span>
-              <span className="text-emerald-700">
+            <div className="mt-2 rounded-xl bg-lp-success-soft px-4 py-3 flex items-center justify-between gap-4 text-sm font-semibold">
+              <span className="text-lp-ink">Total earnings</span>
+              <span className="text-[15px] text-lp-success tabular-nums">
                 ₹{salaryInfo?.salary_with_allowance?.toLocaleString() ?? 0}
               </span>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border border-slate-200 shadow-lg rounded-md">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-900">
-              <Minus className="h-5 w-5 text-rose-600" />
-              Deductions
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-rose-100 bg-rose-50 px-4 py-3">
-              <span className="text-slate-700">Income Tax</span>
-              <span className="font-semibold text-rose-700">₹0</span>
+        <Card>
+          <SectionHeader
+            tone="red"
+            icon={Minus}
+            title="Deductions"
+            subtitle="What's taken out before you're paid"
+          />
+          <CardContent className="flex flex-col px-4 pb-4 pt-0">
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="violet" icon={Landmark} size="sm" />
+                Income tax
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">₹0</span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-rose-100 bg-rose-50 px-4 py-3">
-              <span className="text-slate-700">PF Deduction</span>
-              <span className="font-semibold text-rose-700">
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="orange" icon={PiggyBank} size="sm" />
+                PF deduction
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{mandatoryDeductions?.toLocaleString()}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-rose-100 bg-rose-50 px-4 py-3">
-              <span className="text-slate-700">Other Deductions</span>
-              <span className="font-semibold text-rose-700">₹0</span>
+            <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <span className="flex items-center gap-3 text-lp-ink-muted">
+                <IconTile tone="slate" icon={Receipt} size="sm" />
+                Other deductions
+              </span>
+              <span className="font-semibold text-lp-ink tabular-nums">₹0</span>
             </div>
-            <div className="border-t border-slate-100 pt-3 flex items-center justify-between text-lg font-semibold">
-              <span className="text-slate-800">Total Deductions</span>
-              <span className="text-rose-700">₹{mandatoryDeductions?.toLocaleString()}</span>
+            <div className="mt-2 rounded-xl bg-lp-danger-soft px-4 py-3 flex items-center justify-between gap-4 text-sm font-semibold">
+              <span className="text-lp-ink">Total deductions</span>
+              <span className="text-[15px] text-lp-danger tabular-nums">₹{mandatoryDeductions?.toLocaleString()}</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* YTD Summary */}
+        <Card>
+          <SectionHeader
+            tone="amber"
+            icon={CalendarRange}
+            title={<>Year-to-date ({dayjs().year()})</>}
+            subtitle="Your totals so far this year"
+          />
+          <CardContent className="flex flex-col px-4 pb-4 pt-0">
+            {[
+              { label: "Gross pay", value: ytdSummary?.grossPay?.toLocaleString() ?? 0, tone: "blue", icon: IndianRupee },
+              { label: "Total deductions", value: ytdSummary?.totalDeductions?.toLocaleString() ?? 0, tone: "red", icon: Minus },
+              { label: "Tax paid", value: ytdSummary?.taxPaid?.toLocaleString(), tone: "violet", icon: Calendar },
+            ].map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                <span className="flex items-center gap-3 text-lp-ink-muted">
+                  <IconTile tone={row.tone} icon={row.icon} size="sm" />
+                  {row.label}
+                </span>
+                <span className="font-semibold text-lp-ink tabular-nums">₹{row.value}</span>
+              </div>
+            ))}
+            <div className="mt-2 rounded-xl bg-lp-primary-soft px-4 py-3 flex items-center justify-between gap-4 text-sm font-semibold">
+              <span className="text-lp-ink">Net pay</span>
+              <span className="text-[15px] text-lp-primary-ink tabular-nums">₹{ytdSummary?.netPay?.toLocaleString()}</span>
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Salary History */}
-      <Card className="border border-slate-200 shadow-xl rounded-md" id="salary-history">
-  
-  {/* Header */}
-  <CardHeader className="flex flex-col gap-2">
-    <CardTitle className="text-slate-900 text-lg sm:text-xl">
-      Salary History
-    </CardTitle>
-    <p className="text-sm text-slate-600">
-      Download past payslips and review payout status.
-    </p>
-  </CardHeader>
+      <Card className="min-w-0 overflow-hidden" id="salary-history">
 
-  <CardContent>
+  {/* Header */}
+  <SectionHeader
+    tone="amber"
+    icon={History}
+    title="Salary history"
+    subtitle="Download past payslips and review payout status."
+  />
+
+  <CardContent className="p-0">
 
     {/* ================= DESKTOP TABLE ================= */}
-    <div className="hidden lg:block overflow-x-auto rounded-xl border border-slate-100">
-      <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-slate-700">
-          <tr className="border-b border-slate-200">
-            <th className="text-left py-3 px-4">Month</th>
-            <th className="text-right py-3 px-4">Basic</th>
-            <th className="text-right py-3 px-4">Allowances</th>
-            <th className="text-right py-3 px-4">Bonus</th>
-            <th className="text-right py-3 px-4">Deductions</th>
-            <th className="text-right py-3 px-4">Net</th>
-            <th className="text-center py-3 px-4">Status</th>
-            <th className="text-center py-3 px-4">Action</th>
+    <div className="hidden lg:block overflow-x-auto border-t border-lp-border">
+      <table className="w-full min-w-[860px] border-collapse text-[13px]">
+        <thead>
+          <tr>
+            <th className="lp-friendly-th text-left first:pl-4 last:pr-4">Month</th>
+            <th className="lp-friendly-th !text-right first:pl-4 last:pr-4">Basic</th>
+            <th className="lp-friendly-th !text-right first:pl-4 last:pr-4">Allowances</th>
+            <th className="lp-friendly-th !text-right first:pl-4 last:pr-4">Bonus</th>
+            <th className="lp-friendly-th !text-right first:pl-4 last:pr-4">Deductions</th>
+            <th className="lp-friendly-th !text-right first:pl-4 last:pr-4">Net pay</th>
+            <th className="lp-friendly-th !text-center first:pl-4 last:pr-4">Status</th>
+            <th className="lp-friendly-th !text-center first:pl-4 last:pr-4">Action</th>
           </tr>
         </thead>
 
-        <tbody className="divide-y">
+        <tbody>
           {salaryHistory?.map((record, index) => (
-            <tr key={index} className="hover:bg-slate-50">
-              <td className="py-4 px-4 font-medium">
+            <tr key={index} className="border-b border-lp-border last:border-0 hover:bg-lp-canvas transition-colors">
+              <td className="px-4 py-2.5 pl-4 text-sm text-lp-ink align-middle whitespace-nowrap tabular-nums font-semibold">
                 {new Date(`${record?.year}-${record?.month}-01`).toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
                 })}
               </td>
 
-              <td className="text-right px-4">₹{record?.base_salary?.toLocaleString()}</td>
-              <td className="text-right px-4">₹{allowancesTotal?.toLocaleString()}</td>
-              <td className="text-right px-4">₹{record?.bonus?.toLocaleString()}</td>
-              <td className="text-right px-4 text-rose-600">₹{mandatoryDeductions?.toLocaleString()}</td>
-              <td className="text-right px-4 font-semibold">₹{record?.net_salary?.toLocaleString()}</td>
+              <td className="text-right px-4 py-2.5 text-lp-ink align-middle whitespace-nowrap tabular-nums">₹{record?.base_salary?.toLocaleString()}</td>
+              <td className="text-right px-4 py-2.5 text-lp-ink align-middle whitespace-nowrap tabular-nums">₹{allowancesTotal?.toLocaleString()}</td>
+              <td className="text-right px-4 py-2.5 text-lp-ink align-middle whitespace-nowrap tabular-nums">₹{record?.bonus?.toLocaleString()}</td>
+              <td className="text-right px-4 py-2.5 text-lp-ink align-middle whitespace-nowrap tabular-nums !text-lp-danger">₹{mandatoryDeductions?.toLocaleString()}</td>
+              <td className="text-right px-4 py-2.5 align-middle whitespace-nowrap tabular-nums font-semibold text-lp-success">₹{record?.net_salary?.toLocaleString()}</td>
 
-              <td className="text-center px-4">
-                <Badge className={getStatusColor(record?.status)}>
+              <td className="text-center px-4 py-2.5 align-middle">
+                <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold shadow-none ${getStatusColor(record?.status)}`}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" />
                   {record?.status}
                 </Badge>
               </td>
 
-              <td className="text-center px-4">
+              <td className="text-center px-4 py-2.5 pr-4 align-middle">
                 <Button size="sm" variant="ghost">
                   <Download className="h-4 w-4" />
                 </Button>
@@ -376,64 +392,75 @@ const Salary = () => {
         </tbody>
       </table>
 
-      {salaryHistory?.length === 0 && <NoDataFound />}
+      {salaryHistory?.length === 0 && (
+        <FriendlyEmpty
+          tone="amber"
+          icon={Wallet}
+          title="No payslips yet"
+          description="Once your first salary is processed, your payslips will show up here."
+        />
+      )}
     </div>
 
     {/* ================= MOBILE / TABLET CARDS ================= */}
-    <div className="lg:hidden space-y-4">
+    <div className="lg:hidden space-y-3 border-t border-lp-border px-4 py-4 sm:px-4">
 
       {salaryHistory?.length > 0 ? (
         salaryHistory.map((record, index) => (
           <div
             key={index}
-            className="border border-slate-200 rounded-xl p-4 shadow-sm bg-white space-y-3"
+            className="border border-lp-border rounded-xl p-4 bg-lp-surface space-y-3"
           >
 
             {/* Top Row */}
-            <div className="flex justify-between items-start">
-              <div>
-                <p className="font-semibold text-slate-900">
+            <div className="flex justify-between items-start gap-3">
+              <div className="flex items-center gap-3">
+                <IconTile tone="amber" icon={Calendar} size="sm" />
+                <div>
+                <p className="text-sm font-semibold text-lp-ink">
                   {new Date(`${record?.year}-${record?.month}-01`).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
                   })}
                 </p>
-                <p className="text-xs text-slate-500">Salary Month</p>
+                <p className="text-xs text-lp-ink-subtle">Salary month</p>
+                </div>
               </div>
 
-              <Badge className={getStatusColor(record?.status)}>
+              <Badge className={`inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold shadow-none ${getStatusColor(record?.status)}`}>
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
                 {record?.status}
               </Badge>
             </div>
 
             {/* Salary Details */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-2 gap-3 text-[13px] border-t border-lp-border pt-3">
 
               <div>
-                <p className="text-slate-500 text-xs">Basic</p>
-                <p className="font-medium">₹{record?.base_salary?.toLocaleString()}</p>
+                <p className="text-xs text-lp-ink-subtle">Basic</p>
+                <p className="font-medium text-lp-ink tabular-nums">₹{record?.base_salary?.toLocaleString()}</p>
               </div>
 
               <div>
-                <p className="text-slate-500 text-xs">Allowances</p>
-                <p className="font-medium">₹{allowancesTotal?.toLocaleString()}</p>
+                <p className="text-xs text-lp-ink-subtle">Allowances</p>
+                <p className="font-medium text-lp-ink tabular-nums">₹{allowancesTotal?.toLocaleString()}</p>
               </div>
 
               <div>
-                <p className="text-slate-500 text-xs">Bonus</p>
-                <p className="font-medium">₹{record?.bonus?.toLocaleString()}</p>
+                <p className="text-xs text-lp-ink-subtle">Bonus</p>
+                <p className="font-medium text-lp-ink tabular-nums">₹{record?.bonus?.toLocaleString()}</p>
               </div>
 
               <div>
-                <p className="text-slate-500 text-xs">Deductions</p>
-                <p className="font-medium text-rose-600">
+                <p className="text-xs text-lp-ink-subtle">Deductions</p>
+                <p className="font-medium text-lp-danger tabular-nums">
                   ₹{mandatoryDeductions?.toLocaleString()}
                 </p>
               </div>
 
-              <div className="col-span-2">
-                <p className="text-slate-500 text-xs">Net Salary</p>
-                <p className="font-semibold text-lg text-slate-900">
+              <div className="col-span-2 rounded-lg bg-lp-success-soft px-3 py-2">
+                <p className="text-xs text-lp-ink-subtle">Net salary</p>
+                <p className="font-semibold text-xl text-lp-success tabular-nums">
                   ₹{record?.net_salary?.toLocaleString()}
                 </p>
               </div>
@@ -453,15 +480,20 @@ const Salary = () => {
                   handleDownloadSalary(record?.month_in_digit);
                 }}
               >
-                <Download className="h-4 w-4 mr-2" />
-                Download Slip
+                <Download className="h-4 w-4" />
+                Download slip
               </Button>
             </div>
 
           </div>
         ))
       ) : (
-        <NoDataFound />
+        <FriendlyEmpty
+          tone="amber"
+          icon={Wallet}
+          title="No payslips yet"
+          description="Once your first salary is processed, your payslips will show up here."
+        />
       )}
 
     </div>

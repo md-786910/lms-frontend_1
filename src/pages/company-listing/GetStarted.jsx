@@ -172,51 +172,51 @@ const GetStarted = () => {
   return (
     <>
       {init && (
-        <div className="fixed min-h-screen z-30 w-full bg-gradient-to-tr from-white via-[#eaf7ff] to-white">
-          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/60 text-center">
-            <h5 className="text-lg font-medium mb-4">
+        <div className="fixed min-h-screen z-30 w-full bg-lp-canvas">
+          <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-lp-surface/60 text-center">
+            <h5 className="text-lg font-semibold text-lp-ink mb-4">
               Initializing company, please wait...
             </h5>
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent" />
+            <div className="animate-spin rounded-full h-10 w-10 border-[3px] border-lp-primary border-t-transparent" />
           </div>
         </div>
       )}
-      <div className="py-20 my-10">
-        <div className="max-w-7xl mx-auto">
+      <div className="py-12 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {/* Header */}
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold mb-4">
+          <div className="text-center mb-10">
+            <h1 className="text-[26px] leading-[34px] sm:text-4xl sm:leading-tight font-semibold tracking-[-0.02em] text-lp-ink mb-3">
               Get Started with Our HRMS
             </h1>
-            <p className="text-xl text-muted-foreground">
+            <p className="text-base sm:text-lg text-lp-ink-muted">
               Create your company account and start your free trial today
             </p>
           </div>
 
           {/* Progress Steps */}
-          <div className="flex justify-center mb-12">
-            <div className="flex items-center space-x-8">
+          <div className="flex justify-center mb-8">
+            <div className="flex items-center space-x-6 sm:space-x-4">
               {steps.map((step, index) => (
                 <div key={step.number} className="flex items-center">
                 <div
-                  className={`flex items-center justify-center w-12 h-12 rounded-full border-2 ${
+                  className={`flex shrink-0 items-center justify-center w-8 h-8 rounded-full border transition-colors ${
                     currentStep >= step.number
-                      ? "bg-[#EAF7FF] border-[#CDE7FF] text-[#0f172a]"
-                      : "border-white/30 text-[#0f172a]/70"
+                      ? "bg-lp-primary border-lp-primary text-white"
+                      : "bg-lp-surface border-lp-border-strong/60 text-lp-ink-subtle"
                   }`}
                 >
                     {currentStep > step.number ? (
-                      <CheckCircle className="h-6 w-6" />
+                      <CheckCircle className="h-4 w-4" />
                     ) : (
-                      <step.icon className="h-6 w-6" />
+                      <step.icon className="h-4 w-4" />
                     )}
                   </div>
-                  <div className="ml-3 hidden sm:block">
+                  <div className="ml-2.5 hidden sm:block">
                     <p
-                      className={`font-medium ${
+                      className={`text-sm font-semibold ${
                         currentStep >= step.number
-                          ? "text-[#0f172a]"
-                          : "text-[#0f172a]/60"
+                          ? "text-lp-ink"
+                          : "text-lp-ink-subtle"
                       }`}
                     >
                       {step.title}
@@ -224,10 +224,10 @@ const GetStarted = () => {
                   </div>
                   {index < steps.length - 1 && (
                     <div
-                      className={`hidden sm:block w-16 h-0.5 ml-8 ${
+                      className={`hidden sm:block w-12 h-0.5 ml-4 rounded-full ${
                         currentStep > step.number
-                          ? "bg-[#EAF7FF]"
-                          : "bg-white/30"
+                          ? "bg-lp-primary"
+                          : "bg-lp-border"
                       }`}
                     />
                   )}
@@ -237,16 +237,16 @@ const GetStarted = () => {
           </div>
 
           {/* Form */}
-          <Card className="max-w-3xl mx-auto landing-panel border-0 shadow-xl rounded-xl p-4">
+          <Card className="max-w-3xl mx-auto">
             <CardHeader>
-              <CardTitle className="text-[#0f172a] pb-5">
+              <CardTitle className="text-[15px] leading-[22px] font-semibold text-lp-ink">
                 Step {currentStep}: {steps[currentStep - 1].title}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-5">
               {/* Step 1: Company Information */}
               {currentStep === 1 && (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
                     <Label htmlFor="companyName">Company Name *</Label>
                     <Input
@@ -260,12 +260,12 @@ const GetStarted = () => {
                       // disabled
                     />
                     {errors.companyName && (
-                      <p className="text-red-500 text-sm">
+                      <p className="mt-1.5 text-[13px] text-lp-danger">
                         {errors.companyName}
                       </p>
                     )}
                   </div>
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
                       <Label htmlFor="industry">Industry *</Label>
                       <Select
@@ -286,7 +286,7 @@ const GetStarted = () => {
                         </SelectContent>
                       </Select>
                       {errors.industry && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.industry}
                         </p>
                       )}
@@ -313,13 +313,13 @@ const GetStarted = () => {
                         </SelectContent>
                       </Select>
                       {errors.companySize && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.companySize}
                         </p>
                       )}
                     </div>
                   </div>
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
                       <Label htmlFor="country">Country *</Label>
                       <Input
@@ -333,7 +333,7 @@ const GetStarted = () => {
                         disabled
                       />
                       {errors.country && (
-                        <p className="text-red-500 text-sm">{errors.country}</p>
+                        <p className="mt-1.5 text-[13px] text-lp-danger">{errors.country}</p>
                       )}
                     </div>
                     <div>
@@ -354,8 +354,8 @@ const GetStarted = () => {
 
               {/* Step 2: Admin Details */}
               {currentStep === 2 && (
-                <div className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
                       <Label htmlFor="firstName">First Name *</Label>
                       <Input
@@ -368,7 +368,7 @@ const GetStarted = () => {
                         placeholder="Enter your first name"
                       />
                       {errors.firstName && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.firstName}
                         </p>
                       )}
@@ -385,7 +385,7 @@ const GetStarted = () => {
                         placeholder="Enter your last name"
                       />
                       {errors.lastName && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.lastName}
                         </p>
                       )}
@@ -403,10 +403,10 @@ const GetStarted = () => {
                       placeholder="your.email@company.com"
                     />
                     {errors.email && (
-                      <p className="text-red-500 text-sm">{errors.email}</p>
+                      <p className="mt-1.5 text-[13px] text-lp-danger">{errors.email}</p>
                     )}
                   </div>
-                  <div className="grid md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                     <div>
                       <Label htmlFor="phone">Phone Number *</Label>
                       <Input
@@ -419,7 +419,7 @@ const GetStarted = () => {
                         placeholder="+1 (555) 123-4567"
                       />
                       {errors.phone && (
-                        <p className="text-red-500 text-sm">{errors.phone}</p>
+                        <p className="mt-1.5 text-[13px] text-lp-danger">{errors.phone}</p>
                       )}
                     </div>
                     <div>
@@ -434,7 +434,7 @@ const GetStarted = () => {
                         placeholder="e.g., HR Manager"
                       />
                       {errors.jobTitle && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.jobTitle}
                         </p>
                       )}
@@ -445,7 +445,7 @@ const GetStarted = () => {
 
               {/* Step 3: Account Setup */}
               {currentStep === 3 && (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
                     <Label htmlFor="password">Password *</Label>
                     <Input
@@ -458,7 +458,7 @@ const GetStarted = () => {
                       placeholder="Create a strong password"
                     />
                     {errors.password && (
-                      <p className="text-red-500 text-sm">{errors.password}</p>
+                      <p className="mt-1.5 text-[13px] text-lp-danger">{errors.password}</p>
                     )}
                   </div>
                   <div>
@@ -473,13 +473,13 @@ const GetStarted = () => {
                       placeholder="Confirm your password"
                     />
                     {errors.confirmPassword && (
-                      <p className="text-red-500 text-sm">
+                      <p className="mt-1.5 text-[13px] text-lp-danger">
                         {errors.confirmPassword}
                       </p>
                     )}
                   </div>
-                  <div className="space-y-4">
-                    <div className="flex items-center space-x-2">
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Checkbox
                         id="agreeToTerms"
                         checked={values.agreeToTerms}
@@ -489,24 +489,24 @@ const GetStarted = () => {
                           })
                         }
                       />
-                      <Label htmlFor="agreeToTerms" className="text-sm">
+                      <Label htmlFor="agreeToTerms" className="text-sm font-normal text-lp-ink">
                         I agree to the{" "}
-                        <a href="#" className="text-[#0f172a] hover:underline">
+                        <a href="#" className="font-medium text-lp-primary-ink hover:underline">
                           Terms of Service
                         </a>{" "}
                         and{" "}
-                        <a href="#" className="text-[#0f172a] hover:underline">
+                        <a href="#" className="font-medium text-lp-primary-ink hover:underline">
                           Privacy Policy
                         </a>{" "}
                         *
                       </Label>
                       {errors.agreeToTerms && (
-                        <p className="text-red-500 text-sm">
+                        <p className="mt-1.5 text-[13px] text-lp-danger">
                           {errors.agreeToTerms}
                         </p>
                       )}
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Checkbox
                         id="subscribeNewsletter"
                         checked={values.subscribeNewsletter}
@@ -519,7 +519,7 @@ const GetStarted = () => {
                           })
                         }
                       />
-                      <Label htmlFor="subscribeNewsletter" className="text-sm">
+                      <Label htmlFor="subscribeNewsletter" className="text-sm font-normal text-lp-ink">
                         Subscribe to our newsletter for updates and tips
                       </Label>
                     </div>
@@ -528,10 +528,10 @@ const GetStarted = () => {
               )}
 
               {/* Navigation Buttons */}
-              <div className="flex justify-between pt-6">
+              <div className="flex justify-between gap-2 border-t border-lp-border pt-5">
                 <Button
                   variant="outline"
-                  className="text-[#0f172a] border-white/40"
+                  className="font-medium"
                   onClick={handlePrevious}
                   disabled={currentStep === 1}
                 >
@@ -540,7 +540,7 @@ const GetStarted = () => {
                 {currentStep < 3 ? (
                   <Button
                     onClick={handleNext}
-                    className="px-6 py-2.5 bg-[#222875] text-white rounded-full font-bold text-base hover:bg-[#1a1f5c] hover:shadow-lg hover:shadow-indigo-200 transition-all duration-300 active:scale-95 whitespace-nowrap font-graphik"
+                    className="whitespace-nowrap"
                   >
                     Next
                   </Button>
@@ -548,7 +548,7 @@ const GetStarted = () => {
                   <Button
                     onClick={() => handleSubmitForm()}
                     disabled={errors.agreeToTerms}
-                    className="px-6 py-2.5 bg-[#222875] text-white rounded-full font-bold text-base hover:bg-[#1a1f5c] hover:shadow-lg hover:shadow-indigo-200 transition-all duration-300 active:scale-95 whitespace-nowrap font-graphik"
+                    className="whitespace-nowrap"
                   >
                     Create Account
                   </Button>

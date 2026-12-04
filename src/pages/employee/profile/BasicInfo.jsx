@@ -1,64 +1,73 @@
 import React from "react";
 import { useOutletContext } from "react-router-dom";
 import { Label } from "@/components/ui/label";
-import NoDataFound from "../../../common/NoDataFound";
+import { SectionHeader, FriendlyEmpty } from "@/components/kit";
 import LoadingSpinner from "../../../components/LoadingSpinner";
-import { LockKeyhole } from "lucide-react";
+import { LockKeyhole, UserRound } from "lucide-react";
 
 function BasicInfo() {
   const { basicInfo, loading } = useOutletContext();
 
   if (!basicInfo) {
-    return <NoDataFound />;
+    return <FriendlyEmpty tone="teal" icon={UserRound} title="No details yet" description="Your basic details will appear here once HR adds them." />;
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8 mt-8">
-      <div className="space-y-4">
-        <label htmlFor="name" className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Full Name</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between group hover:border-primary/50 transition-colors">
+    <section className="space-y-4">
+      <SectionHeader
+        tone="teal"
+        icon={UserRound}
+        title="Basic information"
+        subtitle="Your name, contact details and personal identifiers."
+        className="!px-0 !pt-0 !pb-4 border-b border-lp-border"
+      />
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label htmlFor="name" className="block text-xs font-medium text-lp-ink-subtle">Full name</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-all text-sm font-medium tabular-nums text-lp-ink">
           {basicInfo.first_name} {basicInfo.last_name}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-      <div className="space-y-4">
-        <label htmlFor="email" className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Email Address</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between group hover:border-primary/50 transition-colors">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label htmlFor="email" className="block text-xs font-medium text-lp-ink-subtle">Email address</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-all text-sm font-medium tabular-nums text-lp-ink">
           {basicInfo.email}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-      <div className="space-y-4">
-        <label htmlFor="phone" className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Phone Number</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between group hover:border-primary/50 transition-colors">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label htmlFor="phone" className="block text-xs font-medium text-lp-ink-subtle">Phone number</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-all text-sm font-medium tabular-nums text-lp-ink">
           {basicInfo.phone_number}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-      <div className="space-y-4">
-        <label htmlFor="dateOfBirth" className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Date of Birth</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between group hover:border-primary/50 transition-colors">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label htmlFor="dateOfBirth" className="block text-xs font-medium text-lp-ink-subtle">Date of birth</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-all text-sm font-medium tabular-nums text-lp-ink">
           {basicInfo.date_of_birth
             ? new Date(basicInfo.date_of_birth).toLocaleDateString()
             : "N/A"}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-      <div className="space-y-4">
-        <label className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Gender</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white capitalize flex items-center justify-between group hover:border-primary/50 transition-colors">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label className="block text-xs font-medium text-lp-ink-subtle">Gender</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-words text-sm font-medium capitalize text-lp-ink">
           {basicInfo.gender || "N/A"}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
-      <div className="space-y-4">
-        <label className="text-xs font-bold text-slate-500 capitalize tracking-wider block">Marital Status</label>
-        <div className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 dark:text-white capitalize flex items-center justify-between group hover:border-primary/50 transition-colors">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
+        <label className="block text-xs font-medium text-lp-ink-subtle">Marital status</label>
+        <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-words text-sm font-medium capitalize text-lp-ink">
           {basicInfo.martial_status || "N/A"}
-          <LockKeyhole className="h-4 w-4 textbase text-slate-400 text-sm opacity-0 group-hover:opacity-100 transition-opacity" />
+          <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>
     </div>
+    </section>
   );
 }
 

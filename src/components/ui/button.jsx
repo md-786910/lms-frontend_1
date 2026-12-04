@@ -4,26 +4,33 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  // LeanPort .lp-btn — 1px border, radius-md, weight 500, .15s colour transitions
+  "lp-button inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-transparent text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lp-focus disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        // .lp-btn--primary
+        default:
+          "bg-lp-primary text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] hover:bg-lp-primary-hover",
+        // .lp-btn--danger
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-lp-danger text-white hover:bg-lp-danger-hover",
+        // .lp-btn--secondary
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-hover hover:border-lp-border-strong",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        danger: "bg-danger text-white-foreground hover:bg-danger/90",
+          "border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-hover hover:border-lp-border-strong",
+        // .lp-btn--ghost
+        ghost: "bg-transparent text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink",
+        // .lp-btn--link
+        link: "h-auto px-0 text-lp-primary-ink hover:underline",
+        danger: "bg-lp-danger text-white hover:bg-lp-danger-hover",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        default: "h-10 px-4 text-sm",          // .lp-btn--md (40px)
+        sm: "lp-button--sm h-8 rounded-sm px-3 text-[13px]", // .lp-btn--sm (32px, radius-sm)
+        lg: "h-11 px-5 text-[15px]",           // .lp-btn--lg (44px)
+        icon: "h-10 w-10 p-0",                 // .lp-iconbtn--md
       },
     },
     defaultVariants: {

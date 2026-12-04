@@ -23,6 +23,8 @@ import {
   Bell,
   IndianRupee,
   Settings,
+  CalendarPlus,
+  FileText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { showNotification } from "../../utils/customToast";
@@ -74,11 +76,17 @@ const EmployeeLayout = () => {
   };
 
   const menuItems = [
-    { icon: LayoutDashboard, label: "Dashboard", path: "/employee/dashboard" },
-    { icon: User, label: "Profile", path: "/employee/profile" },
-    { icon: Calendar, label: "Leave", path: "/employee/leave" },
-    { icon: IndianRupee, label: "Salary", path: "/employee/salary" },
-    { icon: Settings, label: "Settings", path: "/employee/settings/reset-password" },
+    { icon: LayoutDashboard, label: "Dashboard", path: "/employee/dashboard", group: "Overview", tone: "blue" },
+    { icon: Calendar, label: "Leave", path: "/employee/leave", group: "Self-service", tone: "green" },
+    { icon: IndianRupee, label: "Salary", path: "/employee/salary", group: "Self-service", tone: "amber" },
+    { icon: User, label: "Profile", path: "/employee/profile", group: "Account", tone: "teal" },
+    { icon: Settings, label: "Settings", path: "/employee/settings/reset-password", group: "Account", tone: "slate" },
+  ];
+
+  const quickActions = [
+    { icon: CalendarPlus, label: "Request Leave", path: "/employee/leave", state: { openRequestLeave: true }, tone: "green" },
+    { icon: FileText, label: "My Leaves", path: "/employee/leave", tone: "blue" },
+    { icon: IndianRupee, label: "Salary Slips", path: "/employee/salary", tone: "violet" },
   ];
 
   // api
@@ -122,252 +130,256 @@ const EmployeeLayout = () => {
     return notifications?.filter((n) => !n.read)?.length;
   }, [notifications]);
 
-  const currentPage =
-    menuItems.find((item) => location.pathname.startsWith(item.path))?.label ||
-    "Dashboard";
+  const currentItem = menuItems.find((item) =>
+    location.pathname.startsWith(item.path)
+  );
+  const currentPage = currentItem?.label || "Dashboard";
+  const currentGroup = currentItem?.group || "Overview";
 
   return (
-    <div className="min-h-screen bg-[#f4f6fb] text-slate-900">
-      {/* Sidebar */}
-      <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 shadow-xl transform transition-transform duration-300 ease-out ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } lg:translate-x-0`}
-      >
-        <div className="flex items-center justify-between h-16 px-5 border-b border-slate-200">
-          <div className="flex items-center gap-3">
-            {user?.logo ? (
-              <img
-                src={user.logo}
-                alt={user.name || "Company Logo"}
-                className="h-10 w-10 rounded-xl object-cover"
-              />
-            ) : (
-              <div className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center shadow-sm">
-                <Building2 className="h-5 w-5" />
+    <div className="lp-sshell">
+      {/* Sidebar — charcoal, grouped navigation */}
+      <aside className={`lp-sshell__side ${sidebarOpen ? "is-open" : ""}`}>
+        <div className="lp-sidebar">
+          <div className="lp-sidebar__brand justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              {user?.logo ? (
+                <img
+                  src={user?.logo}
+                  alt={user.name || "Company Logo"}
+                  className="h-[34px] w-[34px] flex-none rounded-md object-cover"
+                />
+              ) : (
+                <span className="lp-sidebar__logo">
+                  <Building2 className="h-4 w-4" />
+                </span>
+              )}
+              <div className="lp-sidebar__brandtext min-w-0">
+                <b>{user?.company_name || "LMS"}</b>
               </div>
-            )}
-            <div className="leading-tight">
-              <p className="text-sm font-semibold">
-                {user?.company_name || "LMS"}
-              </p>
-              <p className="text-xs text-slate-500">Employee Workspace</p>
             </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden h-8 w-8 text-lp-sidebar-muted hover:bg-lp-sidebar-hover hover:text-lp-sidebar-ink"
+            >
+              <X className="h-5 w-5" />
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden"
-          >
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
 
-        <div className="px-5 py-4 space-y-1">
-          <nav className=" space-y-1">
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname.startsWith(item.path);
+          <nav className="lp-sidebar__nav">
+            <ul>
+              {menuItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = location.pathname.startsWith(item.path);
+                return (
+                  <li key={item.path}>
+                    <button
+                      onClick={() => {
+                        navigate(item.path);
+                        setSidebarOpen(false);
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`lp-navitem w-full border-0 bg-transparent text-left ${
+                        isActive ? "is-active" : ""
+                      }`}
+                    >
+                      <span className={`lp-navitem__icon lp-tone--${item.tone || "blue"}`}>
+                        <Icon />
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
 
+          <div className="lp-quick">
+            <p className="lp-quick__title">Quick actions</p>
+            {quickActions.map((action) => {
+              const Icon = action.icon;
               return (
                 <button
-                  key={item.path}
+                  key={action.label}
+                  type="button"
                   onClick={() => {
-                    navigate(item.path);
+                    navigate(action.path, action.state ? { state: action.state } : undefined);
                     setSidebarOpen(false);
                   }}
-                  className={`group flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm font-semibold transition-all ${
-                    isActive
-                      ? "border-slate-800 bg-primary/10 text-slate-800 shadow-sm"
-                      : "border-transparent hover:border-slate-200 hover:bg-slate-50"
-                  }`}
+                  className={`lp-quick__item lp-quick__item--${action.tone}`}
                 >
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg ${
-                      isActive ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <span className="ml-auto h-2 w-2 rounded-full bg-slate-900" />
-                  )}
+                  <Icon className="h-4 w-4" />
+                  <span>{action.label}</span>
                 </button>
               );
             })}
-          </nav>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0 border-t border-slate-200 px-5 py-4 bg-white/90 backdrop-blur">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-semibold">
-              {user?.first_name?.[0]?.toUpperCase()}
-              {user?.last_name?.[0]?.toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">
-                {user?.first_name} {user?.last_name}
-              </p>
-              <p className="text-xs text-slate-500 truncate">{user?.email}</p>
-            </div>
           </div>
-          <Button
-            onClick={handleLogout}
-            variant="outline"
-            className="mt-3 w-full justify-center gap-2 border-slate-200 text-slate-700 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-          >
-            <LogOut className="w-4 h-4" />
-            Sign out
-          </Button>
-        </div>
-      </div>
 
-      {/* Main Content */}
-      <div className="lg:pl-72 flex min-h-screen flex-col">
-        {/* Header */}
-        <header className="sticky top-0 z-40 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/70 border-b border-slate-200">
-          <div className="flex h-16 items-center justify-between px-4 sm:px-6 gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-              <div className="min-w-0">
-                <h1 className="text-lg font-semibold leading-tight text-slate-900 truncate max-w-[150px] xs:max-w-[200px] sm:max-w-none">
-                  {currentPage}
-                </h1>
-              </div>
+          <div className="lp-sidebar__foot">
+            <div className="lp-sidebar__user">
+              <span className="lp-avatar lp-avatar--sm lp-avatar--h0">
+                {user?.first_name?.[0]?.toUpperCase()}
+                  {user?.last_name?.[0]?.toUpperCase()}
+              </span>
+              <span className="lp-sidebar__usertext">
+                <b className="truncate">
+                  {user?.first_name} {user?.last_name}
+                </b>
+                <small className="truncate">{user?.position || "Employee"}</small>
+              </span>
             </div>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="lp-sidebar__signout w-full justify-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              Sign out
+            </Button>
+          </div>
+        </div>
+      </aside>
 
-            <div className="flex items-center gap-4">
-              <Popover
-                open={notificationOpen}
-                onOpenChange={setNotificationOpen}
-              >
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative">
-                    <Bell className="h-5 w-5 text-slate-700" />
-                    {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 h-5 min-w-[1.25rem] rounded-full bg-primary px-1 text-[11px] font-semibold text-white leading-5 text-center">
-                        {unreadCount}
-                      </span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className="w-96 p-0 border border-slate-200 shadow-xl rounded-xl"
-                  align="end"
+      <div className="lp-sshell__main">
+        {/* Top bar — breadcrumb, date, role, notifications, user */}
+        <header className="lp-sshell__head">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSidebarOpen(true)}
+            className="lp-iconbtn rounded-full lg:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </Button>
+          <h1 className="lp-sshell__current">{currentPage}</h1>
+
+          <div className="lp-topbar__spacer" />
+
+          <Popover
+              open={notificationOpen}
+              onOpenChange={setNotificationOpen}
+            >
+              <PopoverTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="lp-iconbtn relative rounded-full text-lp-ink-muted"
                 >
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
-                    <div>
-                      <p className="text-sm font-semibold text-slate-900">
-                        Notifications
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        Stay current with account updates
-                      </p>
-                    </div>
-                    <Badge
-                      variant="secondary"
-                      className="bg-slate-100 text-slate-700"
-                    >
-                      {unreadCount} new
-                    </Badge>
+                  <Bell className="h-[18px] w-[18px]" />
+                  {unreadCount > 0 && (
+                    <span className="lp-iconbtn__badge">{unreadCount}</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent
+                className="w-96 max-w-[calc(100vw-24px)] p-0"
+                align="end"
+              >
+                <div className="flex items-start justify-between gap-4 px-4 pb-3 pt-4">
+                  <div>
+                    <p className="text-[15px] font-semibold leading-[22px] text-lp-ink">
+                      Notifications
+                    </p>
+                    <p className="text-[13px] leading-[18px] text-lp-ink-muted">
+                      Stay current with account updates
+                    </p>
                   </div>
-                  <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
-                    {notifications?.length ? (
-                      notifications.map((notification) => (
-                        <button
-                          key={notification.id}
-                          onClick={() => handleReadNotification(notification.id)}
-                          className={`w-full text-left px-4 py-3 flex gap-3 transition hover:bg-slate-50 ${
-                            !notification.read ? "bg-slate-50" : "bg-white"
+                  <Badge variant="default">{unreadCount} new</Badge>
+                </div>
+                <div className="max-h-80 overflow-y-auto border-y border-lp-border px-2 py-1">
+                  {notifications?.length ? (
+                    notifications.map((notification) => (
+                      <button
+                        key={notification.id}
+                        onClick={() => handleReadNotification(notification.id)}
+                        className="relative flex w-full items-start gap-3 rounded-md px-2 py-3 text-left transition-colors hover:bg-lp-hover"
+                      >
+                        <span
+                          className={`flex h-8 w-8 flex-none items-center justify-center rounded-full ${
+                            !notification.read
+                              ? "bg-lp-primary-soft text-lp-primary-ink"
+                              : "bg-lp-sunken text-lp-ink-muted"
                           }`}
                         >
-                          <div
-                            className={`h-10 w-10 rounded-lg flex items-center justify-center ${
-                              !notification.read
-                                ? "bg-primary/10 text-primary"
-                                : "bg-slate-100 text-slate-600"
+                          <Bell className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`text-sm text-lp-ink ${
+                              !notification.read ? "font-medium" : ""
                             }`}
                           >
-                            <Bell className="h-5 w-5" />
-                          </div>
-                          <div className="flex-1 space-y-1">
-                            <p className="text-sm font-semibold text-slate-900">
-                              {notification.title || "Notification"}
-                            </p>
-                            <p className="text-xs text-slate-600">
-                              {notification.message}
-                            </p>
-                            <p className="text-[11px] text-slate-400">
-                              {dayjs(notification?.createdAt).fromNow()}
-                            </p>
-                          </div>
-                          {!notification.read && (
-                            <span className="mt-2 h-2 w-2 rounded-full bg-primary" />
-                          )}
-                        </button>
-                      ))
-                    ) : (
-                      <div className="p-4 text-sm text-slate-500">
-                        No notifications yet.
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 px-4 py-3 border-t border-slate-100">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 border-slate-200"
-                      onClick={handleMarkAllAsRead}
-                      disabled={unreadCount === 0}
-                    >
-                      Mark all as read
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setNotificationOpen(false)}
-                    >
-                      Close
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-
-              <div className="hidden sm:flex items-center gap-3">
-                <div className="text-right">
-                  <p className="text-sm font-semibold text-slate-900">
-                    {user?.first_name && user?.last_name
-                      ? `${user.first_name} ${user.last_name}`
-                      : "Employee User"}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {user?.position || "Employee"}
-                  </p>
+                            {notification.title || "Notification"}
+                          </p>
+                          <p className="text-[13px] leading-[18px] text-lp-ink-subtle">
+                            {notification.message}
+                          </p>
+                          <p className="mt-0.5 text-xs text-lp-ink-subtle">
+                            {dayjs(notification?.createdAt).fromNow()}
+                          </p>
+                        </div>
+                        {!notification.read && (
+                          <span className="mt-2 h-2 w-2 flex-none rounded-full bg-lp-info" />
+                        )}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-4 py-4 text-center text-sm text-lp-ink-muted">
+                      No notifications yet.
+                    </div>
+                  )}
                 </div>
-              </div>
-            </div>
+                <div className="flex items-center gap-2 px-4 py-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={handleMarkAllAsRead}
+                    disabled={unreadCount === 0}
+                  >
+                    Mark all as read
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setNotificationOpen(false)}
+                  >
+                    Close
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+          <span className="lp-sshell__divider hidden sm:block" aria-hidden="true" />
+
+          <div className="lp-topbar__user hidden cursor-default sm:inline-flex">
+            <span className="lp-avatar lp-avatar--sm">
+              {user?.first_name?.[0]?.toUpperCase()}
+              {user?.last_name?.[0]?.toUpperCase()}
+            </span>
+            <span className="flex flex-col leading-[18px]">
+              <span className="lp-topbar__username">
+                {user?.first_name && user?.last_name
+                  ? `${user.first_name} ${user.last_name}`
+                  : "Employee User"}
+              </span>
+              <span className="hidden text-xs text-lp-ink-subtle lg:inline">
+                {user?.position || "Employee"}
+              </span>
+            </span>
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-8">
+        <main className="lp-sshell__content">
           <Outlet />
         </main>
       </div>
 
-      {/* Sidebar Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-40 lg:hidden"
+          className="lp-sshell__scrim lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}

@@ -80,28 +80,28 @@ function UpdateDocumentModel(props) {
 
   return (
     <>
-      <div className="p-4 bg-slate-50 ">
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+      <div className="w-full">
+        <div className="grid grid-cols-1 gap-4">
           <Input
-            className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+            className="w-full"
             placeholder="Document Name"
             name="type"
             value={newDocument.type}
             onChange={handleChange}
           />
-          {errors.type && <p className="text-red-500 text-sm">{errors.type}</p>}
+          {errors.type && <p className="mt-1.5 text-xs text-lp-danger">{errors.type}</p>}
         </div>
-        <div className="flex justify-end space-x-4 pt-4">
-          <Button type="button" className="rounded-xl shadow-sm border-slate-200 flex items-center border py-2 px-4 text-sm font-graphik font-medium text-slate-900 bg-[#FFFFFF] hover:bg-[#F0F0F0] cursor-pointer transition ease-in-out duration-300" onClick={() => OnClose()}>
+        <div className="-mx-4 -mb-3 mt-4 flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
+          <Button type="button" className="w-full border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover sm:w-auto" onClick={() => OnClose()}>
             Cancel
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={loader}
-            className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+            className="w-full sm:w-auto"
           >
             <Edit3 className="h-4 w-4" />
-            {loader ? "saving data..." : "Update Document"}
+            {loader ? "Saving..." : "Update document"}
           </Button>
         </div>
       </div>

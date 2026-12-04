@@ -6,7 +6,7 @@ const useCases = [
   {
     icon: Briefcase,
     title: 'For HR Directors',
-    color: 'from-blue-500 to-blue-600',
+    color: 'bg-lp-primary',
     benefits: [
       'Complete visibility into HR operations',
       'Automated compliance reporting',
@@ -17,7 +17,7 @@ const useCases = [
   {
     icon: TrendingUp,
     title: 'For Finance Teams',
-    color: 'from-green-500 to-green-600',
+    color: 'bg-lp-accent',
     benefits: [
       'Accurate payroll processing',
       'Audit-ready record keeping',
@@ -28,7 +28,7 @@ const useCases = [
   {
     icon: Users,
     title: 'For Line Managers',
-    color: 'from-purple-500 to-purple-600',
+    color: 'bg-lp-sidebar',
     benefits: [
       'One-click leave approvals',
       'Team leave calendar visibility',
@@ -39,7 +39,7 @@ const useCases = [
   {
     icon: Leaf,
     title: 'For Employees',
-    color: 'from-orange-500 to-orange-600',
+    color: 'bg-lp-primary',
     benefits: [
       'Instant leave request submission',
       'Mobile app access anytime',
@@ -67,7 +67,7 @@ const UseCaseCard = ({ useCase, isVisible, index }) => {
         </div>
 
         {/* Title */}
-        <h3 className={`text-2xl font-bold mb-6 ${isHovered ? 'text-white' : 'text-gray-900'}`}>
+        <h3 className={`text-2xl font-semibold mb-6 ${isHovered ? 'text-white' : 'text-lp-ink'}`}>
           {useCase.title}
         </h3>
 
@@ -75,10 +75,10 @@ const UseCaseCard = ({ useCase, isVisible, index }) => {
         <ul className="space-y-3">
           {useCase.benefits.map((benefit, idx) => (
             <li key={idx} className="flex items-start gap-3">
-              <svg className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isHovered ? 'text-white/90' : 'text-gray-400'}`} fill="currentColor" viewBox="0 0 20 20">
+              <svg className={`w-5 h-5 flex-shrink-0 mt-0.5 ${isHovered ? 'text-white/90' : 'text-lp-ink-subtle'}`} fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
               </svg>
-              <span className={`text-sm ${isHovered ? 'text-white/90' : 'text-gray-600'}`}>
+              <span className={`text-sm ${isHovered ? 'text-white/90' : 'text-lp-ink-muted'}`}>
                 {benefit}
               </span>
             </li>
@@ -97,16 +97,16 @@ const UseCasesSection = () => {
   }, []);
 
   return (
-    <SectionContainer className="bg-white">
+    <SectionContainer className="bg-lp-surface">
       {/* Header */}
       <div className="max-w-3xl mx-auto text-center mb-16">
-        <div className={`inline-block px-4 py-2 rounded-full bg-indigo-100 text-indigo-700 text-sm font-semibold mb-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className={`inline-block px-4 py-2 rounded-full bg-lp-info-soft text-lp-info text-sm font-semibold mb-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           🎯 Use Cases
         </div>
-        <h2 className={`text-4xl md:text-5xl font-bold text-gray-900 mb-6 transition-all duration-1000 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <h2 className={`text-4xl md:text-5xl font-semibold text-lp-ink mb-6 transition-all duration-1000 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           Perfect for every stakeholder
         </h2>
-        <p className={`text-xl text-gray-600 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <p className={`text-xl text-lp-ink-muted transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           Whether you're an HR leader, finance professional, manager, or employee, LMS delivers value across your entire organization.
         </p>
       </div>

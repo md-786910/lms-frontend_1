@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SectionHeader } from "@/components/kit";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import "react-quill/dist/quill.snow.css";
@@ -184,89 +185,88 @@ function Company({ value }) {
 
   return (
     <>
-      <Card className="border-0 shadow-md">
-        <CardHeader>
-          <CardTitle className="flex items-center space-x-2 text-2xl font-bold text-slate-700 font-graphik capitalize tracking-wider">
-            <span className="border-[#e2e8f0] bg-[#e2e8f0] text-[#047857] flex h-10 w-10 items-center justify-center rounded-md">
-              <Building2 className="h-5 w-5" />
-            </span>
-            <span>Company Information</span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="companyName" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Company Name</Label>
+      <Card className="overflow-hidden shadow-xs">
+        <SectionHeader
+          className="border-b border-lp-border"
+          tone="blue"
+          icon={Building2}
+          title="Company details"
+          subtitle="Your company name, contact info and logo, shown across the app."
+        />
+        <CardContent className="space-y-4 p-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="companyName" className="text-[13px] font-medium text-lp-ink">Company Name</Label>
               <Input
                 id="companyName"
                 name="company_name"
                 value={companyData?.company_name ?? ""}
                 onChange={handleChange}
-                className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="w-full"
               />
               {errors.company_name && (
-                <p className="text-red-500 text-sm">{errors.company_name}</p>
+                <p className="mt-1.5 text-xs text-lp-danger">{errors.company_name}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="companyEmail" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Email</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="companyEmail" className="text-[13px] font-medium text-lp-ink">Email</Label>
               <Input
                 id="companyEmail"
                 type="email"
                 name="email"
                 value={companyData?.email ?? ""}
                 onChange={handleChange}
-                className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="w-full"
                 disabled
               />
               {errors.email && (
-                <p className="text-red-500 text-sm">{errors.email}</p>
+                <p className="mt-1.5 text-xs text-lp-danger">{errors.email}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="companyPhone" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Phone</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="companyPhone" className="text-[13px] font-medium text-lp-ink">Phone</Label>
               <Input
                 id="companyPhone"
                 name="phone_number"
                 value={companyData?.phone_number ?? ""}
                 onChange={handleChange}
-                className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="w-full"
               />
               {errors.phone_number && (
-                <p className="text-red-500 text-sm">{errors.phone_number}</p>
+                <p className="mt-1.5 text-xs text-lp-danger">{errors.phone_number}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="companyWebsite" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Website</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="companyWebsite" className="text-[13px] font-medium text-lp-ink">Website</Label>
               <Input
                 id="companyWebsite"
                 name="company_website"
                 value={companyData?.company_website ?? ""}
                 onChange={handleChange}
-                className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="w-full"
               />
               {errors.company_website && (
-                <p className="text-red-500 text-sm">{errors.company_website}</p>
+                <p className="mt-1.5 text-xs text-lp-danger">{errors.company_website}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="taxId" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">CIN Number</Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="taxId" className="text-[13px] font-medium text-lp-ink">CIN Number</Label>
               <Input
                 id="taxId"
                 name="tax_no"
                 value={companyData?.tax_no ?? ""}
                 onChange={handleChange}
-                className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="w-full"
               />
               {errors.tax_no && (
-                <p className="text-red-500 text-sm">{errors.tax_no}</p>
+                <p className="mt-1.5 text-xs text-lp-danger">{errors.tax_no}</p>
               )}
             </div>
-            <div className="space-y-2">
-              <label htmlFor="companyLogo" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Logo</label>
-              <div className="flex item-center space-x-3">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="companyLogo" className="text-[13px] font-medium text-lp-ink">Logo</label>
+              <div className="flex items-center gap-3">
                 <input
-                  className="rounded-md border  border-input bg-background px-3 py-2 ring-offset-background file:border-0  w-full text-sm text-gray-600"
+                  className="h-10 w-full min-w-0 rounded-md border border-lp-border-strong bg-lp-surface px-3 py-1.5 text-sm text-lp-ink-muted shadow-xs file:mr-3 file:h-7 file:rounded-sm file:border-0 file:bg-lp-sunken file:px-3 file:text-[13px] file:font-medium file:text-lp-ink focus:outline-none focus:border-lp-focus focus:shadow-[0_0_0_3px_var(--lp-primary-soft)]"
                   id="companyLogo"
                   type="file"
                   accept="image/*"
@@ -276,38 +276,40 @@ function Company({ value }) {
                   <img
                     src={companyLogo}
                     alt="Company Logo"
-                    className="w-8 h-8 object-cover rounded"
+                    className="h-10 w-10 shrink-0 rounded-sm border border-lp-border object-cover"
                   />
                 )}
               </div>
               {logoUploading && (
-                <div className="text-red-800">Uploading...</div>
+                <div className="text-[13px] leading-[18px] text-lp-ink-subtle">Uploading...</div>
               )}
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="companyAddress" className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider">Address</Label>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="companyAddress" className="text-[13px] font-medium text-lp-ink">Address</Label>
             <Textarea
               id="companyAddress"
               name="address"
               value={companyData?.address ?? ""}
               onChange={handleChange}
-              className="h-11 border border-slate-200 focus:border-slate-900 transition-all font-graphik"
+              className="w-full"
               rows={3}
             />
             {errors.address && (
-              <p className="text-red-500 text-sm">{errors.address}</p>
+              <p className="mt-1.5 text-xs text-lp-danger">{errors.address}</p>
             )}
           </div>
+        </CardContent>
+        <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
           <Button
             onClick={() => handleSave()}
             disabled={loader}
-            className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-xl shadow-slate-900/20 font-graphik"
+            className="w-full sm:w-auto"
           >
-            <Save className="h-4 w-4 mr-2" />
-            {loader ? "saving data..." : "Save Company Details"}
+            <Save className="h-4 w-4" />
+            {loader ? "Saving..." : "Save company details"}
           </Button>
-        </CardContent>
+        </div>
       </Card>
     </>
   );

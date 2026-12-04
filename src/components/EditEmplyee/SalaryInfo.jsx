@@ -10,7 +10,8 @@ import {
 import { forwardRef, useImperativeHandle, useEffect } from "react";
 import { useFormValidation } from "@/hooks/useFormValidation";
 import { numberToWords } from "../../config/appConfig";
-import { Wallet, TrendingUp, TrendingDown, CreditCard } from "lucide-react";
+import { Wallet, TrendingUp, TrendingDown, CreditCard, IndianRupee } from "lucide-react";
+import { SectionHeader, StatTile } from "@/components/kit";
 
 const validationSchema = {
   base_salary: [
@@ -125,59 +126,73 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
 
   const renderError = (field) =>
     touched[field] && errors[field] ? (
-      <p className="text-red-500 text-sm mt-1">{errors[field]}</p>
+      <p className="text-xs text-lp-danger">{errors[field]}</p>
     ) : null;
 
   return (
-    <div className="space-y-8 font-graphik">
+    <div className="space-y-4 font-graphik">
       {/* === Salary Summary === */}
-      <div className="bg-slate-900 text-white rounded-xl p-6 shadow-xl border border-slate-800">
-        <div className="flex items-center gap-3 mb-6">
-          <Wallet className="h-6 w-6 text-emerald-400" />
-          <h3 className="text-xl font-bold uppercase tracking-wider">Salary Summary</h3>
+      <div className="bg-lp-surface text-lp-ink rounded-xl p-4 sm:p-4 border border-lp-border">
+        <SectionHeader
+          tone="amber"
+          icon={Wallet}
+          title="Salary summary"
+          subtitle="Updates automatically as you type"
+          className="!p-0 mb-4"
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatTile
+            tone="blue"
+            icon={TrendingUp}
+            label="Gross earnings"
+            value={<>₹{values.salary_with_allowance || 0}</>}
+          />
+          <StatTile
+            tone="red"
+            icon={TrendingDown}
+            label="Total deductions"
+            value={<span className="text-lp-danger">₹{values.total_deduction_allowance || 0}</span>}
+          />
+          <StatTile
+            tone="green"
+            icon={IndianRupee}
+            label="Net payable"
+            value={
+              <span className={`${values.payable_salary < 0 ? "text-lp-danger" : "text-lp-success"}`}>
+                ₹{values.payable_salary || 0}
+              </span>
+            }
+          />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-1">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Gross Earnings</p>
-            <p className="text-2xl font-extrabold text-white">₹{values.salary_with_allowance || 0}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Deductions</p>
-            <p className="text-2xl font-extrabold text-rose-400">₹{values.total_deduction_allowance || 0}</p>
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Net Payable</p>
-            <p className={`text-3xl font-black ${values.payable_salary < 0 ? "text-rose-500" : "text-emerald-400"}`}>
-              ₹{values.payable_salary || 0}
-            </p>
-          </div>
-        </div>
-        <div className="mt-6 pt-4 border-t border-slate-800">
-          <p className="text-sm text-slate-400 italic">
-            <span className="font-bold text-slate-300 not-italic uppercase text-xs mr-2 tracking-wider">Amount in words:</span>
+        <div className="mt-4 rounded-lg bg-lp-canvas px-4 py-3">
+          <p className="text-[13px] text-lp-ink-muted">
+            <span className="mr-2 text-xs font-semibold text-lp-ink">Amount in words:</span>
             {numberToWords(values?.payable_salary || 0)}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* === Earnings Section === */}
-        <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white space-y-6">
-          <div className="flex items-center gap-3 border-b border-slate-50 pb-4">
-            <TrendingUp className="h-5 w-5 text-emerald-500" />
-            <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Earnings</h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-4 sm:p-4 border border-lp-border rounded-xl bg-lp-surface space-y-4">
+          <SectionHeader
+            tone="green"
+            icon={TrendingUp}
+            title="Earnings"
+            subtitle="Base pay plus allowances"
+            className="!p-0"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
             {[
               ["base_salary", "Base Salary *"],
               ["bonus", "Bonus"],
               ["cca", "CCA"],
               ["hra", "HRA"],
             ].map(([field, label]) => (
-              <div key={field} className="space-y-2">
-                <Label htmlFor={field} className="text-sm font-bold text-slate-700 uppercase tracking-wider">{label}</Label>
+              <div key={field} className="flex flex-col gap-1.5">
+                <Label htmlFor={field} className="text-[13px] font-semibold leading-[18px] text-lp-ink">{label}</Label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-lp-ink-subtle">₹</span>
                   <Input
                     id={field}
                     name={field}
@@ -185,7 +200,7 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
                     value={values[field]}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    className="h-11 pl-7 border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                    className="pl-7 tabular-nums font-graphik"
                   />
                 </div>
                 {renderError(field)}
@@ -195,21 +210,24 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
         </div>
 
         {/* === Deductions Section === */}
-        <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white space-y-6">
-          <div className="flex items-center gap-3 border-b border-slate-50 pb-4">
-            <TrendingDown className="h-5 w-5 text-rose-500" />
-            <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Deductions</h3>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="is_epf_applicable" className="text-sm font-bold text-slate-700 uppercase tracking-wider">EPF Applicable?</Label>
+        <div className="p-4 sm:p-4 border border-lp-border rounded-xl bg-lp-surface space-y-4">
+          <SectionHeader
+            tone="red"
+            icon={TrendingDown}
+            title="Deductions"
+            subtitle="EPF and other amounts taken out"
+            className="!p-0"
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="is_epf_applicable" className="text-[13px] font-semibold leading-[18px] text-lp-ink">EPF Applicable?</Label>
               <Select
                 value={values.is_epf_applicable ? "true" : "false"}
                 onValueChange={(value) =>
                   setFieldValue("is_epf_applicable", value === "true")
                 }
               >
-                <SelectTrigger className="h-11 border-slate-200 focus:border-slate-900 transition-all font-graphik">
+                <SelectTrigger className="font-graphik">
                   <SelectValue placeholder="Select" />
                 </SelectTrigger>
                 <SelectContent className="font-graphik">
@@ -227,10 +245,10 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
                   ["epf_pension", "EPF Pension"],
                   ["epf_admin", "EPF Admin"],
                 ].map(([field, label]) => (
-                  <div key={field} className="space-y-2">
-                    <Label htmlFor={field} className="text-sm font-bold text-slate-700 uppercase tracking-wider">{label}</Label>
+                  <div key={field} className="flex flex-col gap-1.5">
+                    <Label htmlFor={field} className="text-[13px] font-semibold leading-[18px] text-lp-ink">{label}</Label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-lp-ink-subtle">₹</span>
                       <Input
                         id={field}
                         name={field}
@@ -238,7 +256,7 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
                         value={values[field]}
                         onChange={handleChange}
                         onBlur={handleBlur}
-                        className="h-11 pl-7 border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                        className="pl-7 tabular-nums font-graphik"
                       />
                     </div>
                     {renderError(field)}
@@ -251,20 +269,23 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
       </div>
 
       {/* === Payment Details === */}
-      <div className="p-6 border border-gray-100 rounded-xl shadow-sm bg-white space-y-6">
-        <div className="flex items-center gap-3 border-b border-slate-50 pb-4">
-          <CreditCard className="h-5 w-5 text-blue-500" />
-          <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Payment Details</h3>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="p-4 sm:p-4 border border-lp-border rounded-xl bg-lp-surface space-y-4">
+        <SectionHeader
+          tone="sky"
+          icon={CreditCard}
+          title="Payment details"
+          subtitle="Where the salary is paid"
+          className="!p-0"
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-4 gap-y-3">
           {[
             ["bank_account_number", "Bank Account #"],
             ["ifsc_code", "IFSC Code"],
             ["bank_name", "Bank Name"],
             ["upi_number", "UPI Number"],
           ].map(([field, label]) => (
-            <div key={field} className="space-y-2">
-              <Label htmlFor={field} className="text-sm font-bold text-slate-700 uppercase tracking-wider">{label}</Label>
+            <div key={field} className="flex flex-col gap-1.5">
+              <Label htmlFor={field} className="text-[13px] font-semibold leading-[18px] text-lp-ink">{label}</Label>
               <Input
                 id={field}
                 name={field}
@@ -272,7 +293,7 @@ const SalaryForm = forwardRef(({ salaryInfo, setSalaryInfo }, ref) => {
                 value={values[field]}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className="h-11 border-slate-200 focus:border-slate-900 transition-all font-graphik"
+                className="font-graphik"
               />
               {renderError(field)}
             </div>

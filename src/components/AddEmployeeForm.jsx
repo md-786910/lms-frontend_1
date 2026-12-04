@@ -20,7 +20,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useFormValidation } from "@/hooks/useFormValidation";
 import { employeeAPI } from "../api/employeeApi";
 import { generalAPI } from "../api/generalApi";
-import { User, Mail, CalendarIcon } from "lucide-react";
+import { User, Mail, CalendarIcon, Phone, HeartHandshake, Briefcase, Info } from "lucide-react";
+import { IconTile, Hint } from "@/components/kit";
 import { employeePayload } from "../utility/employeePayload";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -120,16 +121,25 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
 
   const renderError = (field) =>
     touched[field] && errors[field] ? (
-      <p className="text-red-500 text-sm">{errors[field]}</p>
+      <p className="text-xs leading-[18px] text-lp-danger">{errors[field]}</p>
     ) : null;
   return (
-    <Card className="w-full max-w-4xl mx-auto min-h-[50vh] max-h-[70vh] flex flex-col">
-      <CardContent className="flex-1 overflow-y-auto px-6 mt-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <Card className="mx-auto flex min-h-0 flex-1 w-full flex-col rounded-none border-0 bg-transparent shadow-none">
+      <CardContent className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-0">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Hint tone="violet" icon={Info}>
+            Fill in the basics below — we'll email the new employee an invitation to set up their account.
+          </Hint>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2">
+          <section className="min-w-0 space-y-2">
           {/* Basic Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-lp-ink">
+            <IconTile tone="violet" icon={User} size="sm" />
+            Basic info
+          </div>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 rounded-xl border border-lp-border bg-lp-canvas p-3 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1.5 [&_label]:text-[13px] [&_label]:font-medium [&_label]:text-lp-ink">
             <div>
-              <Label htmlFor="firstName">First Name <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="firstName">First name <span className="text-lp-danger">*</span></Label>
               <Input
                 id="firstName"
                 name="firstName"
@@ -140,7 +150,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("firstName")}
             </div>
             <div>
-              <Label htmlFor="lastName">Last Name </Label>
+              <Label htmlFor="lastName">Last name </Label>
               <Input
                 id="lastName"
                 name="lastName"
@@ -151,11 +161,17 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {/* {renderError("lastName")} */}
             </div>
           </div>
+          </section>
 
+          <section className="min-w-0 space-y-2">
           {/* Contact Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-lp-ink">
+            <IconTile tone="sky" icon={Phone} size="sm" />
+            Contact details
+          </div>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 rounded-xl border border-lp-border bg-lp-canvas p-3 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1.5 [&_label]:text-[13px] [&_label]:font-medium [&_label]:text-lp-ink">
             <div>
-              <Label htmlFor="email">Email Address <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="email">Email address <span className="text-lp-danger">*</span></Label>
               <Input
                 id="email"
                 name="email"
@@ -167,7 +183,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("email")}
             </div>
             <div>
-              <Label htmlFor="phone">Phone Number <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="phone">Phone number <span className="text-lp-danger">*</span></Label>
               <Input
                 id="phone"
                 name="phone"
@@ -178,11 +194,17 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("phone")}
             </div>
           </div>
+          </section>
 
+          <section className="min-w-0 space-y-2">
           {/* Personal Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-lp-ink">
+            <IconTile tone="pink" icon={HeartHandshake} size="sm" />
+            Personal details
+          </div>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 rounded-xl border border-lp-border bg-lp-canvas p-3 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1.5 [&_label]:text-[13px] [&_label]:font-medium [&_label]:text-lp-ink">
             <div>
-              <Label htmlFor="gender">Gender <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="gender">Gender <span className="text-lp-danger">*</span></Label>
               <Select
                 value={values.gender}
                 onValueChange={(val) =>
@@ -205,7 +227,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("gender")}
             </div>
             <div>
-              <Label htmlFor="maritalStatus">Marital Status <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="maritalStatus">Marital status <span className="text-lp-danger">*</span></Label>
               <Select
                 value={values.maritalStatus}
                 onValueChange={(val) =>
@@ -228,11 +250,17 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("maritalStatus")}
             </div>
           </div>
+          </section>
 
+          <section className="min-w-0 space-y-2">
           {/* Work Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-lp-ink">
+            <IconTile tone="blue" icon={Briefcase} size="sm" />
+            Role & team
+          </div>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 rounded-xl border border-lp-border bg-lp-canvas p-3 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1.5 [&_label]:text-[13px] [&_label]:font-medium [&_label]:text-lp-ink">
             <div>
-              <Label htmlFor="department">Department <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="department">Department <span className="text-lp-danger">*</span></Label>
               <Select
                 value={values.department}
                 onValueChange={(val) =>
@@ -257,7 +285,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("department")}
             </div>
             <div>
-              <Label htmlFor="designation">Designation <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+              <Label htmlFor="designation">Designation <span className="text-lp-danger">*</span></Label>
               <Select
                 value={values.designation}
                 onValueChange={(val) =>
@@ -284,21 +312,27 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("designation")}
             </div>
           </div>
+          </section>
 
+          <section className="min-w-0 space-y-2">
           {/* Dates + Optional ID */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2 flex flex-col">
-              <Label htmlFor="dateOfBirth">Date of Birth <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+          <div className="flex items-center gap-2 text-[13px] font-semibold text-lp-ink">
+            <IconTile tone="green" icon={CalendarIcon} size="sm" />
+            Important dates
+          </div>
+          <div className="grid grid-cols-1 gap-x-3 gap-y-3 rounded-xl border border-lp-border bg-lp-canvas p-3 sm:grid-cols-2 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-1.5 [&_label]:text-[13px] [&_label]:font-medium [&_label]:text-lp-ink">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="dateOfBirth">Date of birth <span className="text-lp-danger">*</span></Label>
               <Popover open={dateOfBirthOpen} onOpenChange={setDateOfBirthOpen}>
                 <PopoverTrigger asChild>
                   <Button
                     variant="outline"
                     className={cn(
-                      "h-10 w-full justify-start text-left font-normal",
-                      !values.dateOfBirth && "text-muted-foreground"
+                      "h-10 w-full justify-start border-lp-border-strong text-left font-normal",
+                      !values.dateOfBirth && "text-lp-ink-subtle"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <CalendarIcon className="h-4 w-4 text-lp-ink-subtle" />
                     {values.dateOfBirth ? (
                       format(new Date(values.dateOfBirth), "PPP")
                     ) : (
@@ -306,7 +340,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto rounded-lg border-lp-border p-0 shadow-md" align="start">
                   <Calendar
                     mode="single"
                     selected={
@@ -325,8 +359,8 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               </Popover>
               {renderError("dateOfBirth")}
             </div>
-            <div className="space-y-2 flex flex-col">
-              <Label htmlFor="dateOfJoining">Date of Joining <span className="text-rose-500 font-graphik font-medium text-sm">*</span></Label>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="dateOfJoining">Date of joining <span className="text-lp-danger">*</span></Label>
               <Popover
                 open={dateOfJoiningOpen}
                 onOpenChange={setDateOfJoiningOpen}
@@ -335,11 +369,11 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
                   <Button
                     variant="outline"
                     className={cn(
-                      "h-10 w-full justify-start text-left font-normal",
-                      !values.dateOfJoining && "text-muted-foreground"
+                      "h-10 w-full justify-start border-lp-border-strong text-left font-normal",
+                      !values.dateOfJoining && "text-lp-ink-subtle"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <CalendarIcon className="h-4 w-4 text-lp-ink-subtle" />
                     {values.dateOfJoining ? (
                       format(new Date(values.dateOfJoining), "PPP")
                     ) : (
@@ -347,7 +381,7 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
                     )}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
+                <PopoverContent className="w-auto rounded-lg border-lp-border p-0 shadow-md" align="start">
                   <Calendar
                     mode="single"
                     selected={
@@ -369,18 +403,20 @@ const AddEmployeeForm = ({ onClose, onSuccess }) => {
               {renderError("dateOfJoining")}
             </div>
           </div>
+          </section>
+          </div>
 
           {/* Buttons */}
-          <div className="flex justify-end space-x-4 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+          <div className="sticky bottom-0 z-10 -mx-5 mt-2 flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-surface px-5 py-3 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={onClose} className="h-10 bg-lp-surface">
               Cancel
             </Button>
             <Button
               type="submit"
-              className="border-slate-900 bg-slate-800 hover:bg-slate-900 text-white shadow-md shadow-slate-900/20 font-graphik"
+              className="h-10 shrink-0 px-4 font-semibold"
             >
-              <Mail className="h-4 w-4 mr-2" />
-              Create & Send Invitation
+              <Mail className="h-4 w-4" />
+              Create & send invitation
             </Button>
           </div>
         </form>

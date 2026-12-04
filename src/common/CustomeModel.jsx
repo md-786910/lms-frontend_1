@@ -21,16 +21,23 @@ function CustomeModel({
       }}
     >
       <DialogContent
-        className="max-w-4xl max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-[720px] gap-0 overflow-y-auto rounded-xl p-0"
         aria-describedby={undefined}
       >
-        <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            {icon} &nbsp;
-            {title}
+        <DialogHeader className="border-b border-lp-border bg-lp-canvas px-4 pt-4 pb-4">
+          <DialogTitle className="flex items-center gap-3 text-[15px] font-semibold leading-6 text-lp-ink">
+            <span className="lp-icontile lp-tone--slate [&_svg]:!h-[18px] [&_svg]:!w-[18px]" aria-hidden="true">
+              {icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block first-letter:uppercase">{title}</span>
+              <span className="mt-0.5 block text-[13px] font-normal leading-[18px] text-lp-ink-muted">
+                Make your changes below, then save to update it.
+              </span>
+            </span>
           </DialogTitle>
         </DialogHeader>
-        {children}
+        <div className="px-4 py-3">{children}</div>
       </DialogContent>
     </Dialog>
   );

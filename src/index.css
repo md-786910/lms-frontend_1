@@ -1,109 +1,102 @@
 @import "react-day-picker/dist/style.css";
-
-@font-face {
-  font-family: "Graphik";
-  src: url("/fonts/graphik-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+@import "./styles/leanport.css";
+@import "./styles/friendly.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* shadcn/ui variables mapped onto the LeanPort design tokens (src/styles/leanport.css) */
   :root {
-    --font-graphik: "Graphik", system-ui, -apple-system, BlinkMacSystemFont,
+    --font-graphik: "Inter", ui-sans-serif, system-ui, -apple-system,
       "Segoe UI", sans-serif;
-    --background: 220 22% 98%;
-    --foreground: 222 47% 10%;
-    --landing-sky: 201 239 255;
+    --background: 210 40% 98%;             /* canvas  #f8fafc */
+    --foreground: 222 47.4% 11.2%;        /* ink     #0f172a */
+    --landing-sky: 224 236 254;
     --landing-surface: 0 0% 100%;
-    --landing-accent: 34 40 63;
-    --landing-primary: #222875;
-    --landing-primary-light: rgb(61, 51, 254);
-    --landing-accent-color: #CBEFFF;
+    --landing-accent: 11 27 58;
+    --landing-primary: #0b1b3a;            /* sidebar navy */
+    --landing-primary-light: #2563eb;      /* primary */
+    --landing-accent-color: #e0f2fe;       /* accent-soft */
     --landing-surface-color: #FFFFFF;
-    --landing-muted-color: rgba(203, 239, 255, 0.8);
+    --landing-muted-color: rgba(224, 242, 254, 0.8);
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 10%;
+    --card: 0 0% 100%;                     /* surface */
+    --card-foreground: 222 47.4% 11.2%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 10%;
+    --popover-foreground: 222 47.4% 11.2%;
 
-    --primary: 226 52% 32%;
+    --primary: 221 83.2% 53.3%;           /* #2563eb */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 16% 92%;
-    --secondary-foreground: 222 47% 22%;
+    --secondary: 210 40% 96.1%;           /* surface-sunken #f1f5f9 */
+    --secondary-foreground: 222 47.4% 11.2%;
 
-    --danger: 356 65% 48%;
+    --danger: 0 73.9% 45.1%;              /* #c81e1e */
     --danger-foreground: 0 0% 100%;
 
-    --muted: 220 16% 92%;
-    --muted-foreground: 220 12% 44%;
+    --success: 142 73.3% 26.5%;           /* #127536 */
+    --success-foreground: 0 0% 100%;
+    --warning: 26 90.5% 37.1%;            /* #b45309 */
+    --warning-foreground: 0 0% 100%;
+    --info: 243 75.4% 58.6%;              /* #4f46e5 */
+    --info-foreground: 0 0% 100%;
 
-    --accent: 214 24% 94%;
-    --accent-foreground: 222 47% 18%;
+    --muted: 210 40% 96.1%;               /* surface-sunken */
+    --muted-foreground: 215 19.3% 34.5%;  /* ink-muted #475569 */
 
-    --destructive: 356 65% 48%;
-    --destructive-foreground: 0 0% 98%;
+    --accent: 213 33% 97%;                /* surface-hover #f5f7fa */
+    --accent-foreground: 222 47.4% 11.2%;
 
-    --border: 220 18% 88%;
-    --input: 220 18% 88%;
-    --ring: 226 52% 32%;
+    --destructive: 0 73.9% 45.1%;
+    --destructive-foreground: 0 0% 100%;
 
-    --radius: 0.75rem;
+    --border: 220 13% 91%;                /* #e5e7eb */
+    --input: 220 13% 91%;
+    --ring: 221 83.2% 53.3%;              /* focus */
 
-    --sidebar-background: 220 20% 97%;
-    --sidebar-foreground: 222 43% 16%;
-    --sidebar-primary: 226 52% 32%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 218 16% 93%;
-    --sidebar-accent-foreground: 222 43% 16%;
-    --sidebar-border: 220 18% 88%;
-    --sidebar-ring: 226 52% 32%;
+    --radius: 8px;                         /* radius-md (controls) */
+
+    --sidebar-background: 220 68.1% 13.5%;          /* #0b1b3a */
+    --sidebar-foreground: 219 70% 96.1%;            /* #eef3fc */
+    --sidebar-primary: 221 83.2% 53.3%;             /* active pill */
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 218 62.4% 19.8%;              /* #132a52 hover */
+    --sidebar-accent-foreground: 219 70% 96.1%;
+    --sidebar-border: 218 62.4% 19.8%;
+    --sidebar-ring: 214 100% 74.3%;                 /* #7cb4ff */
   }
 
   .dark {
-    --background: 224 46% 8%;
-    --foreground: 210 40% 98%;
-
-    --card: 224 46% 10%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 224 46% 10%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 226 52% 55%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 222 16% 20%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 222 16% 22%;
-    --muted-foreground: 215 20% 76%;
-
-    --accent: 220 14% 24%;
-    --accent-foreground: 210 40% 96%;
-
-    --destructive: 356 65% 55%;
+    --background: 220 48.8% 8.4%;
+    --foreground: 219 58.6% 94.3%;
+    --card: 221 46% 12.4%;
+    --card-foreground: 219 58.6% 94.3%;
+    --popover: 221 46% 12.4%;
+    --popover-foreground: 219 58.6% 94.3%;
+    --primary: 222 100% 67.8%;
+    --primary-foreground: 222 76.9% 10.2%;
+    --secondary: 222 45% 15.7%;
+    --secondary-foreground: 219 58.6% 94.3%;
+    --muted: 222 45% 15.7%;
+    --muted-foreground: 218 26% 71.4%;
+    --accent: 221 43.5% 18%;
+    --accent-foreground: 219 58.6% 94.3%;
+    --destructive: 0 90.6% 70.8%;
     --destructive-foreground: 0 0% 98%;
-
-    --border: 220 18% 25%;
-    --input: 220 18% 25%;
-    --ring: 226 52% 55%;
-
-    --sidebar-background: 224 46% 12%;
-    --sidebar-foreground: 210 40% 96%;
-    --sidebar-primary: 226 52% 55%;
+    --border: 221 36.3% 22.2%;
+    --input: 221 36.3% 22.2%;
+    --ring: 222 100% 67.8%;
+    --sidebar-background: 221 61.2% 13.1%;
+    --sidebar-foreground: 219 70% 96.1%;
+    --sidebar-primary: 221 83.2% 53.3%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 16% 20%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 220 18% 25%;
-    --sidebar-ring: 226 52% 55%;
+    --sidebar-accent: 222 54.2% 18.8%;
+    --sidebar-accent-foreground: 219 70% 96.1%;
+    --sidebar-border: 222 54.2% 18.8%;
+    --sidebar-ring: 214 100% 74.3%;
   }
 }
 
@@ -233,7 +226,7 @@
   }
 
   .section-gradient {
-    background: linear-gradient(135deg, rgba(34, 40, 117, 0.95), rgba(20, 28, 94, 0.9));
+    background: linear-gradient(135deg, rgba(11, 27, 58, 0.97), rgba(19, 42, 82, 0.94));
   }
 
   .section-lift {
@@ -241,18 +234,26 @@
   }
 
   .btn-glow {
-    background: linear-gradient(135deg, #CBEFFF, #FFFFFF);
-    color: #222875;
+    background: linear-gradient(135deg, #e0f2fe, #FFFFFF);
+    color: #0b1b3a;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
   }
 
   .btn-glow:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(203, 239, 255, 0.4);
+    box-shadow: 0 12px 30px rgba(224, 242, 254, 0.4);
   }
 
   * {
     @apply border-border;
+  }
+
+  /* Headings: Inter display tracking */
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
   }
 
   html {
@@ -265,8 +266,15 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-graphik);
-    letter-spacing: 0.01em;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.006em;
+    /* Inter: disambiguated digits/letters + open digits read better in HR tables */
+    font-feature-settings: "cv11", "ss01", "ss03";
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     overflow-x: hidden;
     scrollbar-width: none;
     scrollbar-color: transparent transparent;
@@ -303,8 +311,13 @@
     background-color: rgba(100, 116, 139, 0.65);
   }
 
+  :focus-visible {
+    outline: 2px solid var(--lp-focus);
+    outline-offset: 2px;
+  }
+
   ::selection {
-    background: hsla(226, 52%, 32%, 0.12);
+    background: var(--lp-primary-soft);
   }
 
   button,
@@ -421,9 +434,9 @@
   }
 }
 
-/* react confirm alert */
+/* react confirm alert — LeanPort modal (sm) */
 .react-confirm-alert-overlay {
-  background: rgba(12, 16, 28, 0.35);
+  background: var(--lp-overlay) !important;
   position: fixed;
   top: 0;
   left: 0;
@@ -432,69 +445,87 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  padding: 16px;
 }
 
 .react-confirm-alert-body {
-  background: white !important;
-  border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.16);
-  color: #0f172a;
-  padding: 32px 36px;
-  text-align: center;
+  width: 100% !important;
+  max-width: 400px;
+  background: var(--lp-surface) !important;
+  border: 1px solid var(--lp-border);
+  border-radius: var(--lp-radius-xl) !important;
+  box-shadow: var(--lp-shadow-lg) !important;
+  color: var(--lp-ink) !important;
+  font-family: var(--lp-font-sans) !important;
+  padding: 24px !important;
+  text-align: left !important;
 }
 
 .react-confirm-alert-body h1 {
-  font-size: 20px;
-  margin-bottom: 10px;
-  color: #0f172a;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--lp-ink);
 }
 
-.react-confirm-alert-body p {
-  font-size: 15px;
-  color: #475569;
-  margin-bottom: 8px;
+.react-confirm-alert-body p,
+.react-confirm-alert-body {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lp-ink-muted);
 }
 
 .react-confirm-alert-button-group {
-  justify-content: center;
-  gap: 0.75rem;
-  margin-top: 28px;
+  justify-content: flex-end !important;
+  gap: 8px;
+  margin-top: 24px !important;
   flex-wrap: wrap;
 }
 
 .react-confirm-alert-button-group button {
-  margin: 0;
-  min-width: 130px;
-  padding: 0.8rem 1.75rem;
-  border-radius: 0.75rem;
-  font-weight: 600;
-  font-size: 15px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15);
+  margin: 0 !important;
+  height: 40px;
+  min-width: 96px;
+  padding: 0 16px !important;
+  border-radius: var(--lp-radius-md) !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  box-shadow: var(--lp-shadow-xs);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
+/* "No" — secondary */
 .react-confirm-alert-button-group button:first-child {
-  background-color: #dc2626;
-  transition: background-color 0.2s ease;
-  color: white;
-  border: none;
+  background-color: var(--lp-surface) !important;
+  color: var(--lp-ink) !important;
+  border: 1px solid var(--lp-border) !important;
 }
 .react-confirm-alert-button-group button:first-child:hover {
-  background-color: #df2a2a;
+  background-color: var(--lp-surface-hover) !important;
+  border-color: var(--lp-border-strong) !important;
 }
+/* "Yes" — primary */
 .react-confirm-alert-button-group button:last-child {
-  background-color: #059669;
-  transition: background-color 0.2s ease;
-  color: white;
-  border: none;
+  background-color: var(--lp-primary) !important;
+  color: var(--lp-on-primary) !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, .25);
 }
 .react-confirm-alert-button-group button:last-child:hover {
-  background-color: #047857;
+  background-color: var(--lp-primary-hover) !important;
+}
+
+@media (max-width: 640px) {
+  .react-confirm-alert-overlay { align-items: flex-end; padding: 0; }
+  .react-confirm-alert-body { max-width: none; border-radius: var(--lp-radius-xl) var(--lp-radius-xl) 0 0 !important; }
+  .react-confirm-alert-button-group { flex-direction: column-reverse; }
+  .react-confirm-alert-button-group button { width: 100%; }
 }
 
 /* custom disabled */
 .disabled\:opacity-50:disabled {
-  opacity: 0.8 !important;
-  background-color: #f1f5f9;
+  opacity: 0.5 !important;
 }
 
 /* Date input styles - fix calendar icon alignment */
@@ -523,12 +554,12 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 }
 
 .Toastify__toast {
-  border-radius: 12px !important;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+  border-radius: var(--lp-radius-lg) !important;
+  box-shadow: var(--lp-shadow-md) !important;
   padding: 0 !important;
   min-height: auto !important;
-  background: white !important;
-  border: 1px solid #e2e8f0 !important;
+  background: var(--lp-surface) !important;
+  border: 1px solid var(--lp-border) !important;
 }
 
 .radix-select-trigger .select-arrow {
@@ -548,7 +579,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   position: absolute !important;
   top: 12px !important;
   right: 12px !important;
-  color: #475569 !important;
+  color: var(--lp-ink-subtle) !important;
   opacity: 0.75 !important;
 }
 
@@ -558,23 +589,23 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .Toastify__progress-bar {
   height: 3px !important;
-  background: #1f3b83 !important;
+  background: var(--lp-primary) !important;
 }
 
 .Toastify__toast--success .Toastify__progress-bar {
-  background: #15803d !important;
+  background: var(--lp-success) !important;
 }
 
 .Toastify__toast--error .Toastify__progress-bar {
-  background: #c53030 !important;
+  background: var(--lp-danger) !important;
 }
 
 .Toastify__toast--info .Toastify__progress-bar {
-  background: #1f3b83 !important;
+  background: var(--lp-info) !important;
 }
 
 .Toastify__toast--warning .Toastify__progress-bar {
-  background: #b45309 !important;
+  background: var(--lp-warning) !important;
 }
 
 /* Custom notification content styling */
@@ -587,38 +618,43 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 
 .custom-toast-icon {
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--lp-radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .custom-toast-icon.success {
-  background: #15803d;
+  background: var(--lp-success-soft);
+  color: var(--lp-success);
 }
 
 .custom-toast-icon.error {
-  background: #c53030;
+  background: var(--lp-danger-soft);
+  color: var(--lp-danger);
 }
 
 .custom-toast-icon.info {
-  background: #1f3b83;
+  background: var(--lp-info-soft);
+  color: var(--lp-info);
 }
 
 .custom-toast-icon.warning {
-  background: #b45309;
+  background: var(--lp-warning-soft);
+  color: var(--lp-warning);
 }
 
 .custom-toast-icon.leave {
-  background: #312e81;
+  background: var(--lp-primary-soft);
+  color: var(--lp-primary-ink);
 }
 
 .custom-toast-icon svg {
-  width: 20px;
-  height: 20px;
-  color: white;
+  width: 16px;
+  height: 16px;
+  color: currentColor;
 }
 
 .custom-toast-content {
@@ -629,20 +665,20 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
 .custom-toast-title {
   font-weight: 600;
   font-size: 14px;
-  color: #0f172a;
-  margin-bottom: 4px;
-  line-height: 1.4;
+  color: var(--lp-ink);
+  margin-bottom: 2px;
+  line-height: 20px;
 }
 
 .custom-toast-message {
   font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
+  color: var(--lp-ink-muted);
+  line-height: 18px;
 }
 
 .custom-toast-time {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 12px;
+  color: var(--lp-ink-subtle);
   margin-top: 6px;
 }
 

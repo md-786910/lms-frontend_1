@@ -57,20 +57,20 @@ const comparisonData = [
 
 const ComparisonRow = ({ item, index }) => {
   return (
-    <tr className={`border-b border-gray-200 hover:bg-blue-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
-      <td className="px-6 py-4 font-semibold text-gray-900 min-w-60">
+    <tr className={`border-b border-lp-border hover:bg-lp-hover transition-colors ${index % 2 === 0 ? 'bg-lp-surface' : 'bg-lp-canvas'}`}>
+      <td className="px-6 py-4 font-semibold text-lp-ink min-w-60">
         {item.feature}
       </td>
       <td className="px-6 py-4">
         <div className="flex items-start gap-3">
-          <X size={20} className="text-red-500 flex-shrink-0 mt-0.5" />
-          <span className="text-gray-600">{item.spreadsheet}</span>
+          <X size={20} className="text-lp-danger flex-shrink-0 mt-0.5" />
+          <span className="text-lp-ink-muted">{item.spreadsheet}</span>
         </div>
       </td>
       <td className="px-6 py-4">
         <div className="flex items-start gap-3">
-          <Check size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
-          <span className="text-gray-900 font-medium">{item.lms}</span>
+          <Check size={20} className="text-lp-success flex-shrink-0 mt-0.5" />
+          <span className="text-lp-ink font-medium">{item.lms}</span>
         </div>
       </td>
     </tr>
@@ -86,35 +86,35 @@ const ComparisonSection = () => {
   }, []);
 
   return (
-    <SectionContainer className="bg-gradient-to-b from-gray-50 to-white">
+    <SectionContainer className="bg-lp-canvas">
       {/* Header */}
       <div className="max-w-3xl mx-auto text-center mb-16">
-        <div className={`inline-block px-4 py-2 rounded-full bg-red-100 text-red-700 text-sm font-semibold mb-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className={`inline-block px-4 py-2 rounded-full bg-lp-danger-soft text-lp-danger text-sm font-semibold mb-4 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           📊 Smart Switch
         </div>
-        <h2 className={`text-4xl md:text-5xl font-bold text-gray-900 mb-6 transition-all duration-1000 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <h2 className={`text-4xl md:text-5xl font-semibold text-lp-ink mb-6 transition-all duration-1000 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           Why teams switch from spreadsheets
         </h2>
-        <p className={`text-xl text-gray-600 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <p className={`text-xl text-lp-ink-muted transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
           Spreadsheets are great for quick tasks, but they're not built for enterprise HR operations. Here's what changes when you switch.
         </p>
       </div>
 
       {/* Comparison Table */}
-      <div className={`overflow-x-auto rounded-2xl border border-gray-200 shadow-lg transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+      <div className={`overflow-x-auto rounded-2xl border border-lp-border shadow-sm transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <table className="w-full">
           <thead>
-            <tr className="bg-gradient-to-r from-gray-900 to-gray-800 text-white">
-              <th className="px-6 py-4 text-left font-bold text-lg">Feature</th>
-              <th className="px-6 py-4 text-left font-bold text-lg">
+            <tr className="bg-lp-sidebar text-white">
+              <th className="px-6 py-4 text-left font-semibold text-lg">Feature</th>
+              <th className="px-6 py-4 text-left font-semibold text-lg">
                 <div className="flex items-center gap-2">
                   <span>Spreadsheets</span>
                 </div>
               </th>
-              <th className="px-6 py-4 text-left font-bold text-lg">
+              <th className="px-6 py-4 text-left font-semibold text-lg">
                 <div className="flex items-center gap-2">
                   <span>LMS Platform</span>
-                  <span className="bg-blue-500 text-xs px-2 py-1 rounded">Better</span>
+                  <span className="bg-lp-primary text-xs px-2 py-1 rounded">Better</span>
                 </div>
               </th>
             </tr>
@@ -153,23 +153,23 @@ const ComparisonSection = () => {
         ].map((advantage, idx) => (
           <div
             key={idx}
-            className={`bg-white rounded-xl border border-gray-200 p-6 text-center hover:shadow-lg transition-all duration-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+            className={`bg-lp-surface rounded-xl border border-lp-border p-6 text-center hover:shadow-sm transition-all duration-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
             style={{ transitionDelay: `${100 * (idx + 1)}ms` }}
           >
             <div className="text-4xl mb-3">{advantage.icon}</div>
-            <h3 className="font-bold text-lg text-gray-900 mb-2">{advantage.title}</h3>
-            <p className="text-gray-600 text-sm">{advantage.description}</p>
+            <h3 className="font-semibold text-lg text-lp-ink mb-2">{advantage.title}</h3>
+            <p className="text-lp-ink-muted text-sm">{advantage.description}</p>
           </div>
         ))}
       </div>
 
       {/* CTA Section */}
-      <div className={`mt-20 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-12 text-white text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-        <h3 className="text-3xl font-bold mb-4">Ready to leave spreadsheets behind?</h3>
-        <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
+      <div className={`mt-20 bg-lp-primary rounded-2xl p-12 text-white text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <h3 className="text-3xl font-semibold mb-4">Ready to leave spreadsheets behind?</h3>
+        <p className="text-xl text-white/80 mb-8 max-w-2xl mx-auto">
           Join thousands of companies that have modernized their HR operations with our intelligent leave management system.
         </p>
-        <button className="bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-50 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform duration-300 inline-block">
+        <button className="bg-lp-surface text-lp-primary-ink px-8 py-4 rounded-full font-medium text-lg hover:bg-lp-hover transition-colors shadow-sm hover:shadow-sm transform duration-300 inline-block">
           Start Your Free Trial
         </button>
       </div>

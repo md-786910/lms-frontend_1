@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
 
 const alertVariants = cva(
-  "relative w-full rounded-lg border p-4 pr-10 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",
+  "relative w-full rounded-md border border-transparent px-4 py-3 pr-10 text-sm [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg]:text-lp-info",
   {
     variants: {
       variant: {
-        default: "bg-background text-foreground",
+        default: "bg-lp-info-soft text-lp-ink",
         destructive:
-          "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
+          "bg-lp-danger-soft text-lp-ink [&>svg]:text-lp-danger",
       },
     },
     defaultVariants: {
@@ -50,7 +50,7 @@ Alert.displayName = "Alert";
 const AlertTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h5
     ref={ref}
-    className={cn("font-medium leading-none tracking-tight", className)}
+    className={cn("font-semibold leading-5", className)}
     {...props}
   />
 ));
