@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useFormValidation } from '../hooks/useFormValidation';
-import { authAPI, userAPI } from '../api/authapi/authAPI';
+import { authAPI } from '../api/authapi/authAPI';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Lock } from 'lucide-react';
+import { ArrowLeft, Building2, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { IconTile } from '@/components/kit';
 
 const ResetPassword = () => {
@@ -17,6 +16,8 @@ const ResetPassword = () => {
 
   const [apiMessage, setApiMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     if (!token) {
@@ -32,7 +33,7 @@ const ResetPassword = () => {
     confirmPassword: [
       { type: 'required', message: 'Please confirm your password.' },
       { type: 'match', field: 'password', message: 'Passwords do not match.' },
-    ]
+    ],
   };
 
   const {
@@ -41,7 +42,7 @@ const ResetPassword = () => {
     isSubmitting,
     handleChange,
     handleBlur,
-    handleSubmit
+    handleSubmit,
   } = useFormValidation(
     { password: '', confirmPassword: '' },
     validationSchema
@@ -68,160 +69,180 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-lp-surface relative overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="hidden" />
-        <div className="hidden" />
-      </div>
+    <div className="lp-auth">
+      <aside className="lp-auth__art lp-tone--blue border-r border-lp-border text-lp-ink">
+        <div className="lp-auth__brand relative">
+          <span className="lp-sidebar__logo">
+            <Building2 className="h-4 w-4" />
+          </span>
+          <b className="font-semibold text-lp-ink">Leanport HR</b>
+        </div>
 
-      <div className="relative flex min-h-screen">
-        <Card className="min-h-screen w-full overflow-hidden border-0 bg-lp-surface shadow-none" style={{ borderRadius: 0 }}>
-          <CardContent className="h-full p-0">
-            <div className="grid min-h-screen grid-cols-1 gap-0 min-[901px]:grid-cols-[minmax(380px,5fr)_7fr]">
-              <div
-                className="lp-tone--blue relative hidden flex-col justify-center overflow-hidden border-r border-[color:var(--t-border)] p-10 text-lp-ink min-[901px]:flex"
-                style={{ background: 'linear-gradient(150deg, var(--t-soft) 0%, var(--lp-surface) 72%)' }}
-              >
-                <div className="lp-tone--violet pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 rounded-full border border-[color:var(--t-border)] bg-[color:var(--t-soft)]" />
-                <div className="lp-tone--blue pointer-events-none absolute -right-16 top-16 h-40 w-40 rounded-full bg-[color:var(--t-border)]" />
-                <div className="relative space-y-4">
-                  <div className="lp-tone--violet inline-flex items-center gap-2 rounded-full border border-[color:var(--t-border)] bg-lp-surface px-3 py-1 text-xs font-semibold text-[color:var(--t-ink)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--t-strong)]" />
-                    Secure reset
-                  </div>
-                  <div className="space-y-2">
-                    <p className="text-[13px] font-semibold text-[color:var(--t-ink)]">Password recovery</p>
-                    <h1 className="text-2xl leading-10 font-semibold tracking-[-0.02em] text-lp-ink">Almost there. <span className="text-[color:var(--t-strong)]">Pick a fresh, strong password.</span></h1>
-                    <p className="max-w-sm text-[15px] leading-6 text-lp-ink-muted">Finish this quick step to keep your employee account protected and continue where you left off.</p>
-                  </div>
-                  <div className="space-y-3 text-sm text-lp-ink">
-                    <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3 py-2.5 shadow-xs">
-                      <IconTile tone="violet" icon={Lock} size="sm" />
-                      <div>
-                        <p className="font-semibold">Enterprise-grade security</p>
-                        <p className="text-[13px] text-lp-ink-muted">Passwords are encrypted in transit and at rest.</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3 py-2.5 shadow-xs">
-                      <div className="lp-icontile lp-icontile--sm lp-tone--green">
-                        <span className="text-xs font-semibold">1m</span>
-                      </div>
-                      <div>
-                        <p className="font-semibold">Takes ~1 minute</p>
-                        <p className="text-[13px] text-lp-ink-muted">Update your credentials and get back to work seamlessly.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        <div className="relative space-y-5">
+          <div className="space-y-2">
+            <p className="text-[12px] font-semibold uppercase tracking-[.06em] text-lp-primary-ink">
+              Password recovery
+            </p>
+            <h1 className="lp-auth__headline text-lp-ink">
+              Almost there. <span className="text-lp-primary">Pick a fresh, strong password.</span>
+            </h1>
+            <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
+              Finish this quick step to keep your employee account protected and continue where you left off.
+            </p>
+          </div>
 
-              <div className="flex items-center justify-center bg-lp-surface px-4 py-8 sm:px-4">
-                <div className="w-full max-w-[400px] space-y-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-primary-ink">Step 2 of 3</p>
-                    <div>
-                      <h2 className="text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">Set a new password</h2>
-                      <p className="mt-1 text-sm text-lp-ink-muted">Choose a unique passphrase to secure your employee account.</p>
-                    </div>
-                  </div>
-                  <div className="hidden sm:flex items-center gap-2 text-xs text-lp-ink-subtle">
-                    <div className="h-10 w-10 rounded-full bg-lp-primary-soft flex items-center justify-center font-semibold text-lp-primary-ink">02</div>
-                    <div>
-                      <p className="text-lp-ink font-semibold">Reset & verify</p>
-                      <p>Next: login</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="h-1.5 w-full rounded-full bg-lp-sunken overflow-hidden">
-                    <div className="h-full w-4/5 rounded-full bg-lp-primary" />
-                  </div>
-                  <div className="flex justify-between text-xs text-lp-ink-subtle">
-                    <span>Request</span>
-                    <span className="font-semibold text-lp-primary-ink">Reset</span>
-                    <span>Login</span>
-                  </div>
-                </div>
-
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <Label htmlFor="password" className="font-medium text-lp-ink">New password</Label>
-                      <span className="text-xs text-lp-ink-subtle">Minimum 6 characters</span>
-                    </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
-                      <Input
-                        id="password"
-                        name="password"
-                        type="password"
-                        value={values.password}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className="h-10 pl-9"
-                        placeholder="Enter a new password"
-                      />
-                    </div>
-                    {errors.password && <p className="text-xs text-lp-danger">{errors.password}</p>}
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[13px]">
-                      <Label htmlFor="confirmPassword" className="font-medium text-lp-ink">Confirm password</Label>
-                      <span className="text-xs text-lp-ink-subtle">Must match exactly</span>
-                    </div>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type="password"
-                        value={values.confirmPassword}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className="h-10 pl-9"
-                        placeholder="Re-enter password"
-                      />
-                    </div>
-                    {errors.confirmPassword && <p className="text-xs text-lp-danger">{errors.confirmPassword}</p>}
-                  </div>
-
-                  {apiMessage && (
-                    <Alert className={isSuccess ? 'rounded-md border-lp-success bg-lp-success-soft' : 'rounded-md border-lp-danger bg-lp-danger-soft'}>
-                      <AlertDescription className={isSuccess ? 'text-[13px] font-medium text-lp-success' : 'text-[13px] font-medium text-lp-danger'}>
-                        {apiMessage}
-                      </AlertDescription>
-                    </Alert>
-                  )}
-
-                  <div className="space-y-3">
-                    <Button
-                      type="submit"
-                      className="h-10 w-full rounded-lg text-[15px] font-semibold shadow-sm"
-                      disabled={isSubmitting || !token}
-                    >
-                      {isSubmitting ? 'Resetting...' : 'Reset password'}
-                    </Button>
-                    <p className="text-xs text-lp-ink-subtle text-center">By continuing you confirm this device is trusted.</p>
-                  </div>
-                </form>
-
-                <div className="lp-tone--amber mt-4 rounded-xl border border-[color:var(--t-border)] bg-[color:var(--t-soft)] px-4 py-3">
-                  <p className="text-[13px] font-semibold text-[color:var(--t-ink)]">Password tips</p>
-                  <ul className="mt-2 list-inside list-disc space-y-1 text-[13px] text-lp-ink-muted">
-                    <li>Use a phrase with letters, numbers, and symbols.</li>
-                    <li>Avoid reusing work or personal passwords.</li>
-                    <li>Consider a password manager for secure storage.</li>
-                  </ul>
-                </div>
-                </div>
+          <div className="space-y-3 text-sm text-lp-ink max-w-sm">
+            <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3.5 py-2.5 shadow-xs">
+              <IconTile tone="blue" icon={ShieldCheck} size="sm" />
+              <div>
+                <p className="font-semibold">Enterprise-grade security</p>
+                <p className="text-[12.5px] text-lp-ink-muted">Passwords are encrypted in transit and at rest.</p>
               </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+            <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3.5 py-2.5 shadow-xs">
+              <IconTile tone="green" icon={Lock} size="sm" />
+              <div>
+                <p className="font-semibold">Quick recovery</p>
+                <p className="text-[12.5px] text-lp-ink-muted">Update your credentials and sign back in seamlessly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="relative text-[13px] text-lp-ink-subtle">Leanport HR · Enterprise Workforce Suite</p>
+      </aside>
+
+      <main className="lp-auth__main relative bg-lp-surface">
+        <div className="mb-6 flex w-full max-w-[400px] items-center justify-between min-[901px]:hidden">
+          <div className="flex items-center gap-2.5">
+            <span className="lp-sidebar__logo">
+              <Building2 className="h-4 w-4" />
+            </span>
+            <span className="text-[15px] font-semibold text-lp-ink">
+              Leanport <span className="text-lp-ink-subtle">HR</span>
+            </span>
+          </div>
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-lp-ink-muted hover:text-lp-ink">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to login
+          </Link>
+        </div>
+
+        <div className="lp-auth__card">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-primary-ink">
+              Step 2 of 3 · Password Reset
+            </p>
+            <h2 className="text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">
+              Set a new password
+            </h2>
+            <p className="text-sm text-lp-ink-muted">
+              Choose a unique passphrase to secure your account.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-lp-sunken">
+              <div className="h-full w-2/3 rounded-full bg-lp-primary transition-all" />
+            </div>
+            <div className="flex justify-between text-xs text-lp-ink-subtle">
+              <span>Request</span>
+              <span className="font-semibold text-lp-primary-ink">Reset</span>
+              <span>Login</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[13px]">
+                <Label htmlFor="password" className="font-medium text-lp-ink">New password</Label>
+                <span className="text-xs text-lp-ink-subtle">Min. 6 characters</span>
+              </div>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
+                <Input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={values.password}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className="h-10 pl-9 pr-10"
+                  placeholder="Enter a new password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-2.5 text-lp-ink-subtle hover:text-lp-ink"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className="text-xs text-lp-danger">{errors.password}</p>}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="confirmPassword" className="text-[13px] font-medium text-lp-ink">
+                Confirm password
+              </Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
+                <Input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={values.confirmPassword}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className="h-10 pl-9 pr-10"
+                  placeholder="Re-enter password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute right-3 top-2.5 text-lp-ink-subtle hover:text-lp-ink"
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.confirmPassword && <p className="text-xs text-lp-danger">{errors.confirmPassword}</p>}
+            </div>
+
+            {apiMessage && (
+              <Alert className={isSuccess ? 'rounded-md border-lp-success bg-lp-success-soft' : 'rounded-md border-lp-danger bg-lp-danger-soft'}>
+                <AlertDescription className={isSuccess ? 'text-[13px] font-medium text-lp-success' : 'text-[13px] font-medium text-lp-danger'}>
+                  {apiMessage}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <Button
+              type="submit"
+              className="h-10 w-full font-semibold"
+              disabled={isSubmitting || !token}
+            >
+              {isSubmitting ? 'Resetting...' : 'Reset password'}
+            </Button>
+          </form>
+
+          <div className="rounded-lg border border-lp-border bg-lp-canvas px-4 py-3">
+            <p className="text-[12.5px] font-semibold text-lp-ink">Password guidelines</p>
+            <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs text-lp-ink-muted">
+              <li>Use a mix of letters, numbers, and symbols.</li>
+              <li>Avoid reusing work or personal passwords.</li>
+            </ul>
+          </div>
+
+          <p className="lp-auth__foot text-center">
+            Remembered your password?{' '}
+            <Link to="/login" className="font-medium text-lp-primary-ink hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </main>
     </div>
   );
 };

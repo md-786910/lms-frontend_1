@@ -321,8 +321,8 @@ const EmployeeLeave = () => {
           {/* Leave Requests Card */}
           <Card className="min-w-0 overflow-hidden">
             <CardContent className="p-0">
-          {/* Filter Card */}
-          <Card className="flex flex-col gap-4 rounded-none border-0 border-b border-lp-border px-4 pt-4 pb-4 shadow-none sm:flex-row sm:items-end sm:justify-between">
+          {/* Filter Toolbar */}
+          <div className="flex flex-col gap-4 border-b border-lp-border px-4 py-4 sm:flex-row sm:items-end sm:justify-between">
             <SectionHeader
               tone="green"
               icon={Inbox}
@@ -330,7 +330,7 @@ const EmployeeLeave = () => {
               subtitle="Filter and track every request you've made."
               className="p-0 sm:pb-1"
             />
-            <CardContent className="grid w-full grid-cols-1 gap-2 p-0 sm:w-auto sm:min-w-[400px] sm:grid-cols-2">
+            <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:min-w-[400px] sm:grid-cols-2">
               {/* Status Filter */}
               <div className="flex min-w-0 flex-col gap-1.5">
                 <label className="text-[13px] font-medium text-lp-ink">
@@ -373,8 +373,8 @@ const EmployeeLeave = () => {
                   </SelectContent>
                 </Select>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
               {/* Requests List */}
               <div className="min-w-0">

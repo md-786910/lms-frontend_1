@@ -199,7 +199,7 @@ const ProofOfWorkModal = ({ onClose, onSuccess }) => {
             {errors.workingHours && <p className="text-xs text-lp-danger">{errors.workingHours}</p>}
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
             <Label className="text-[13px] font-medium leading-[18px] text-lp-ink">
               Evidence files <span className="text-lp-danger">*</span>
             </Label>

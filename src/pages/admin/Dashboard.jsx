@@ -52,6 +52,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
 import { companyAPI } from "../../api/companyApi";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -204,17 +212,29 @@ const AdminDashboard = () => {
   })();
 
   const leaveData = (dashboardData?.on_leave_today || []).map(
-    (leave, index) => ({
-      id: index,
-      employeeName: `${leave.employee.first_name} ${leave.employee.last_name}`,
-      employeeId: leave.employee?.employee_no ?? leave?.employee?.id,
-      date: new Date(),
-      type: leave.leave_type?.leave_type,
-      status: leave.status,
-      leaveOn: JSON.parse(leave?.leave_on)?.find(
-        (f) => f.date === format(new Date(), "yyyy-MM-dd")
-      ),
-    })
+    (leave, index) => {
+      let parsedLeaveOn = [];
+      try {
+        parsedLeaveOn = typeof leave?.leave_on === "string"
+          ? JSON.parse(leave.leave_on)
+          : Array.isArray(leave?.leave_on)
+            ? leave.leave_on
+            : [];
+      } catch {
+        parsedLeaveOn = [];
+      }
+      return {
+        id: index,
+        employeeName: `${leave.employee.first_name} ${leave.employee.last_name}`,
+        employeeId: leave.employee?.employee_no ?? leave?.employee?.id,
+        date: new Date(),
+        type: leave.leave_type?.leave_type,
+        status: leave.status,
+        leaveOn: parsedLeaveOn?.find(
+          (f) => f.date === format(new Date(), "yyyy-MM-dd")
+        ),
+      };
+    }
   );
   const recentActivities = (dashboardData?.activities || []).map(
     (activity) => ({
@@ -368,7 +388,7 @@ const AdminDashboard = () => {
             spaceBetween={20}
             loop={true}
             autoplay={{
-              delay: 1000,
+              delay: 4500,
               disableOnInteraction: false,
               pauseOnMouseEnter: true,
             }}
@@ -531,20 +551,21 @@ const AdminDashboard = () => {
               title={<>Leave trend ({trendYear})</>}
               subtitle="Leave taken vs. deductions, month by month"
               actions={
-              <div className="relative">
-                <select
-                  value={trendYear}
-                  onChange={(e) => setTrendYear(Number(e.target.value))}
-                  className="h-9 appearance-none rounded-md border border-lp-border bg-lp-surface pl-3 pr-8 text-[13px] text-lp-ink outline-none focus:border-lp-primary"
+                <Select
+                  value={String(trendYear)}
+                  onValueChange={(val) => setTrendYear(Number(val))}
                 >
-                  {trendYears.map((y) => (
-                    <option key={y} value={y}>
-                      Year {y}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-lp-ink-subtle" />
-              </div>
+                  <SelectTrigger className="h-9 w-[124px] text-[13px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {trendYears.map((y) => (
+                      <SelectItem key={y} value={String(y)}>
+                        Year {y}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               }
             />
             <CardContent className="flex-1 px-3 pb-3 pt-0">
@@ -734,18 +755,28 @@ const AdminDashboard = () => {
               title="Recent activity"
               subtitle="Latest updates across your organization"
             />
-            <CardContent className="flex max-h-[290px] flex-col overflow-y-auto px-3 py-2">
-              {recentActivities.map((activity, index) => (
-                <div key={index} className="flex items-start gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
-                  <IconTile tone="violet" icon={BellRing} size="sm" />
-                  <p className="min-w-0 flex-1 pt-1 text-[13px] leading-5 text-lp-ink">
-                    {activity.message}
-                  </p>
-                  <p className="shrink-0 pt-1 text-xs leading-5 text-lp-ink-subtle">
-                    {dayjs(activity.createdAt).fromNow()}
-                  </p>
-                </div>
-              ))}
+            <CardContent className="flex max-h-[290px] flex-1 flex-col overflow-y-auto px-3 py-2">
+              {recentActivities.length > 0 ? (
+                recentActivities.map((activity, index) => (
+                  <div key={index} className="flex items-start gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
+                    <IconTile tone="violet" icon={BellRing} size="sm" />
+                    <p className="min-w-0 flex-1 pt-1 text-[13px] leading-5 text-lp-ink">
+                      {activity.message}
+                    </p>
+                    <p className="shrink-0 pt-1 text-xs leading-5 text-lp-ink-subtle">
+                      {dayjs(activity.createdAt).fromNow()}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <FriendlyEmpty
+                  className="flex-1"
+                  tone="violet"
+                  icon={Activity}
+                  title="No recent activity"
+                  description="Organization updates and leave events will appear here."
+                />
+              )}
             </CardContent>
           </Card>
         </div>
@@ -1046,157 +1077,100 @@ const AdminDashboard = () => {
           {/* Slide-in panel */}
           <div className="relative w-full max-w-md h-full bg-lp-surface border-l border-lp-border shadow-lg transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
             {/* Header */}
-            <div className="flex justify-between items-center px-4 py-4 border-b border-lp-border">
-              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-lp-ink">
-                <CalendarIcon className="h-[18px] w-[18px] text-lp-primary-ink" />
-                Holiday List
-              </h2>
-              <button
+            <div className="flex justify-between items-center px-5 py-4 border-b border-lp-border bg-lp-surface">
+              <div className="flex items-center gap-2.5">
+                <IconTile tone="blue" icon={CalendarIcon} size="sm" />
+                <div>
+                  <h2 className="text-[15px] font-semibold text-lp-ink">Holiday List</h2>
+                  <p className="text-xs text-lp-ink-muted">Company fixed & floating holidays</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowHolidayModal(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
+                className="h-8 w-8 text-lp-ink-muted hover:text-lp-ink"
+                aria-label="Close holiday list"
               >
-                &times;
-              </button>
+                <X className="h-4 w-4" />
+              </Button>
             </div>
-            <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
-              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Fixed Holidays</h4>
-              {holidayList?.fixed_holidays?.map((holiday, index) => (
-                <div
-                  key={index}
-                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
-                >
-                  <h3 className="text-sm font-medium text-lp-ink">
-                    {index + 1}. {holiday.name}
-                  </h3>
-                  <p className="text-[13px] text-lp-ink-muted">
-                    {new Date(holiday.date).toLocaleDateString("en-GB", {
-                      weekday: "short",
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-              ))}
+            <div className="flex-1 space-y-5 overflow-y-auto bg-lp-canvas/40 px-5 py-4">
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">
+                  Fixed Holidays
+                </h4>
+                {holidayList?.fixed_holidays?.map((holiday, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-4 py-3 transition-colors hover:bg-lp-hover"
+                  >
+                    <h3 className="text-sm font-medium text-lp-ink">
+                      {index + 1}. {holiday.name}
+                    </h3>
+                    <span className="shrink-0 rounded-md bg-lp-sunken px-2.5 py-1 text-xs font-medium text-lp-ink-muted tabular-nums">
+                      {new Date(holiday.date).toLocaleDateString("en-GB", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-              <br />
-              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Floating Holidays</h4>
-              {holidayList?.restricted_holidays?.map((holiday, index) => (
-                <div
-                  key={index}
-                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
-                >
-                  <h3 className="text-sm font-medium text-lp-ink">
-                    {index + 1}. {holiday.name}
-                  </h3>
-                  <p className="text-[13px] text-lp-ink-muted">
-                    {new Date(holiday.date).toLocaleDateString("en-GB", {
-                      weekday: "short",
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-              ))}
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">
+                  Floating Holidays
+                </h4>
+                {holidayList?.restricted_holidays?.map((holiday, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-4 py-3 transition-colors hover:bg-lp-hover"
+                  >
+                    <h3 className="text-sm font-medium text-lp-ink">
+                      {index + 1}. {holiday.name}
+                    </h3>
+                    <span className="shrink-0 rounded-md bg-lp-sunken px-2.5 py-1 text-xs font-medium text-lp-ink-muted tabular-nums">
+                      {new Date(holiday.date).toLocaleDateString("en-GB", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       )}
-      {showDownloadConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-3">
-          <div
-            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-200"
-            onClick={() => setShowDownloadConfirm(false)}
-          />
-          <div className="relative w-full max-w-[420px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
-            <div className="flex items-center gap-3 border-b border-lp-border px-4 pt-4 pb-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lp-warning-soft text-lp-warning">
-                <AlertCircle className="h-[18px] w-[18px]" />
-              </span>
-              <h3 className="text-[15px] font-semibold text-lp-ink">
-                Confirm download
-              </h3>
-            </div>
-            <p className="px-4 py-3 text-sm leading-relaxed text-lp-ink-muted">
-              Are you sure you want to download the leave report for{" "}
-              {dayjs().subtract(1, "month").format("MMMM YYYY")}? This will
-              generate a fresh CSV of all leave records from the last completed
-              month.
-            </p>
-            <div className="flex justify-end gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4">
-              <Button
-                variant="outline"
-                onClick={() => setShowDownloadConfirm(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() => {
-                  setShowDownloadConfirm(false);
-                  handleDownload();
-                }}
-                disabled={downloading}
-              >
-                {downloading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Downloading...
-                  </>
-                ) : (
-                  "Confirm download"
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-      {showEmailConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-3">
-          <div
-            className="absolute inset-0 bg-[var(--lp-overlay)] transition-opacity duration-200"
-            onClick={() => setShowEmailConfirm(false)}
-          />
-          <div className="relative w-full max-w-[420px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
-            <div className="flex items-center gap-3 border-b border-lp-border px-4 pt-4 pb-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-lp-primary-soft text-lp-primary-ink">
-                <Mail className="h-[18px] w-[18px]" />
-              </span>
-              <h3 className="text-[15px] font-semibold text-lp-ink">
-                Confirm email
-              </h3>
-            </div>
-            <p className="px-4 py-3 text-sm leading-relaxed text-lp-ink-muted">
-              Are you sure you want to send the latest leave report via email?
-              This will trigger the notification workflow immediately.
-            </p>
-            <div className="flex justify-end gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4">
-              <Button
-                variant="outline"
-                onClick={() => setShowEmailConfirm(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                onClick={() => {
-                  setShowEmailConfirm(false);
-                  handleSendMail();
-                }}
-                disabled={sendingEmail}
-              >
-                {sendingEmail ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  "Confirm send"
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmationModal
+        open={showDownloadConfirm}
+        onClose={setShowDownloadConfirm}
+        onConfirm={handleDownload}
+        title="Confirm download"
+        message={`Are you sure you want to download the leave report for ${dayjs().subtract(1, "month").format("MMMM YYYY")}? This will generate a fresh CSV of all leave records from the last completed month.`}
+        confirmText="Confirm download"
+        variant="default"
+        tone="amber"
+        icon={AlertCircle}
+        loading={downloading}
+      />
+      <ConfirmationModal
+        open={showEmailConfirm}
+        onClose={setShowEmailConfirm}
+        onConfirm={handleSendMail}
+        title="Confirm email"
+        message="Are you sure you want to send the latest leave report via email? This will trigger the notification workflow immediately."
+        confirmText="Confirm send"
+        variant="default"
+        tone="blue"
+        icon={Mail}
+        loading={sendingEmail}
+      />
     </>
   );
 };

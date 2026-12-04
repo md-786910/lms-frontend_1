@@ -471,16 +471,15 @@ const LeaveRequestModal = ({
                   {leaveRequestViewMode?.status}
                 </span>
               )}
-              {!readOnly && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onClose}
-                  className="h-8 w-8 rounded-md text-lp-ink-subtle hover:bg-lp-hover hover:text-lp-ink"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                className="h-8 w-8 rounded-md text-lp-ink-subtle hover:bg-lp-hover hover:text-lp-ink"
+                aria-label="Close modal"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           </div>
         </CardContent>

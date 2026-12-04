@@ -8,6 +8,10 @@ import { LockKeyhole, UserRound } from "lucide-react";
 function BasicInfo() {
   const { basicInfo, loading } = useOutletContext();
 
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
   if (!basicInfo) {
     return <FriendlyEmpty tone="teal" icon={UserRound} title="No details yet" description="Your basic details will appear here once HR adds them." />;
   }

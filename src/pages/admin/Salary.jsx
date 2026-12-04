@@ -36,6 +36,7 @@ import {
   TrendingDown,
   BadgeCheck,
   Hash,
+  Loader2,
 } from "lucide-react";
 import {
   Tooltip,
@@ -46,6 +47,7 @@ import { salaryAPI } from "../../api/salaryApi";
 import dayjs from "dayjs";
 import debounce from "lodash/debounce";
 import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
+import { TableSkeleton } from "../../components/LoadingSpinner";
 import axiosInstance from "../../api/axiosInstance";
 
 const getStatusColor = (status) => {
@@ -195,26 +197,25 @@ const Salary = () => {
               </Tooltip>
 
               <Button
-                className="h-10 border border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:bg-lp-hover hover:border-lp-border-strong"
+                variant="outline"
+                className="h-10"
                 onClick={handleExportReport}
               >
                 <Download className="h-4 w-4 text-lp-ink-subtle" />
                 Export report
               </Button>
 
-              <div>
-                <Button
-                  className="h-10 w-full sm:w-auto"
-                  onClick={async () => {
-                    const resp = await salaryAPI.importCurrentSalaryManually();
-                    if (resp.status == 200) {
-                      callSalaryHistory();
-                    }
-                  }}
-                >
-                  Import employee
-                </Button>
-              </div>
+              <Button
+                className="h-10 w-full sm:w-auto"
+                onClick={async () => {
+                  const resp = await salaryAPI.importCurrentSalaryManually();
+                  if (resp.status == 200) {
+                    callSalaryHistory();
+                  }
+                }}
+              >
+                Import employee
+              </Button>
           </>
         }
       />
@@ -225,28 +226,28 @@ const Salary = () => {
           tone="amber"
           icon={IndianRupee}
           label="Total payroll"
-          value={<>₹{dashboard?.total_netpay?.toLocaleString()}</>}
+          value={<>₹{(dashboard?.total_netpay ?? 0).toLocaleString()}</>}
           note="Net pay for everyone this month"
         />
         <StatTile
           tone="green"
           icon={TrendingUp}
           label="Paid amount"
-          value={<>₹{dashboard?.paid_amount?.toLocaleString()}</>}
+          value={<>₹{(dashboard?.paid_amount ?? 0).toLocaleString()}</>}
           note="Already paid out"
         />
         <StatTile
           tone="orange"
           icon={Calendar}
           label="Pending amount"
-          value={<>₹{dashboard?.pending_amount?.toLocaleString()}</>}
+          value={<>₹{(dashboard?.pending_amount ?? 0).toLocaleString()}</>}
           note="Still waiting to be paid"
         />
         <StatTile
           tone="blue"
           icon={Users}
           label="Employees"
-          value={dashboard?.employee_count}
+          value={dashboard?.employee_count ?? 0}
           note="People on payroll"
         />
       </div>
@@ -311,34 +312,25 @@ const Salary = () => {
             <table className="w-full min-w-[900px] border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="lp-friendly-th first:pl-4">
-                    Employee
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Position
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Base salary
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Bonus
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Deductions
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Net salary
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Status
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Actions
-                  </th>
+                  <th className="lp-friendly-th">Employee</th>
+                  <th className="lp-friendly-th">Position</th>
+                  <th className="lp-friendly-th">Base salary</th>
+                  <th className="lp-friendly-th">Bonus</th>
+                  <th className="lp-friendly-th">Deductions</th>
+                  <th className="lp-friendly-th">Net salary</th>
+                  <th className="lp-friendly-th">Status</th>
+                  <th className="lp-friendly-th">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {salaryDatas?.map((salary) => {
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="p-0">
+                      <TableSkeleton rows={5} columns={8} />
+                    </td>
+                  </tr>
+                ) : (
+                  salaryDatas?.map((salary) => {
                   const {
                     employee: {
                       first_name = "",
@@ -455,7 +447,8 @@ const Salary = () => {
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
             {salaryDatas?.length === 0 && (
@@ -471,45 +464,30 @@ const Salary = () => {
       </section>
 
       {/* View Employee Salary Modal */}
-      {showViewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--lp-overlay)] p-4 font-graphik">
-          {/* Modal */}
-          <div className="relative w-full max-w-[520px] max-h-[calc(100vh-2rem)] overflow-y-auto rounded-xl border border-lp-border bg-lp-surface shadow-lg animate-in fade-in zoom-in duration-200">
-            <Card className="rounded-none border-0 bg-transparent shadow-none text-lp-ink">
-              <CardContent className="border-b border-lp-border px-4 pt-4 pb-4">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-3">
-                        <IconTile tone="amber" icon={AlarmClockMinus} />
-                        <div className="min-w-0 space-y-0.5">
-                          <h2 className="text-[15px] font-semibold text-lp-ink">
-                            {selectedEmployee?.employee?.first_name} {selectedEmployee?.employee?.last_name}
-                          </h2>
-                          <p className="text-sm text-lp-ink-muted">
-                            {selectedEmployee?.employee?.designation?.title || "Employee Details"}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  <div className="flex shrink-0 justify-end">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setShowViewModal(false)}
-                      className="h-8 w-8 rounded-sm bg-transparent text-lp-ink-muted hover:bg-lp-hover hover:text-lp-ink"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
+      <Dialog open={showViewModal} onOpenChange={setShowViewModal}>
+        <DialogContent className="max-w-[540px] max-h-[90vh] overflow-y-auto rounded-xl border border-lp-border p-0 gap-0 shadow-lg">
+          <div className="border-b border-lp-border bg-lp-surface px-5 py-4">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-3 text-[15px] font-semibold text-lp-ink">
+                <IconTile tone="amber" icon={AlarmClockMinus} />
+                <div className="min-w-0">
+                  <span className="block truncate">
+                    {selectedEmployee?.employee?.first_name} {selectedEmployee?.employee?.last_name}
+                  </span>
+                  <span className="block text-[13px] font-normal text-lp-ink-muted">
+                    {selectedEmployee?.employee?.designation?.title || "Employee Details"}
+                  </span>
                 </div>
-              </CardContent>
-            </Card>
+              </DialogTitle>
+            </DialogHeader>
+          </div>
 
-            {selectedEmployee && (
-              <div className="px-4 py-3 flex flex-col gap-4">
+          {selectedEmployee && (
+            <>
+              <div className="bg-lp-canvas/50 px-5 py-4 flex flex-col gap-4">
                 {/* Employee Quick Info */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-lp-canvas border border-lp-border">
+                  <div className="flex items-center gap-3 px-3.5 py-3 rounded-lg bg-lp-surface border border-lp-border">
                     <IconTile tone="violet" icon={Hash} size="sm" />
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-lp-ink-subtle">Employee ID</p>
@@ -518,7 +496,7 @@ const Salary = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 px-3 py-3 rounded-lg bg-lp-canvas border border-lp-border">
+                  <div className="flex items-center gap-3 px-3.5 py-3 rounded-lg bg-lp-surface border border-lp-border">
                     <IconTile tone="sky" icon={BadgeCheck} size="sm" />
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-lp-ink-subtle">Status</p>
@@ -531,29 +509,29 @@ const Salary = () => {
                 </div>
 
                 {/* Salary Breakdown */}
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-lp-ink">Earnings & deductions</h3>
-                  <div className="divide-y divide-lp-border rounded-lg border border-lp-border">
-                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-semibold uppercase tracking-[.06em] text-lp-ink-subtle">Earnings & deductions</h3>
+                  <div className="divide-y divide-lp-border rounded-lg border border-lp-border bg-lp-surface">
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                       <div className="flex items-center gap-3">
                         <IconTile tone="blue" icon={IndianRupee} size="sm" />
                         <p className="text-sm font-medium text-lp-ink">Base</p>
                       </div>
-                      <p className="text-sm font-semibold text-lp-ink tabular-nums">₹{selectedEmployee.base_salary.toLocaleString()}</p>
+                      <p className="text-sm font-semibold text-lp-ink tabular-nums">₹{(selectedEmployee.base_salary ?? 0).toLocaleString()}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                       <div className="flex items-center gap-3">
                         <IconTile tone="green" icon={TrendingUp} size="sm" />
                         <p className="text-sm font-medium text-lp-ink">Bonus</p>
                       </div>
-                      <p className="text-sm font-semibold text-lp-success tabular-nums">₹{selectedEmployee.bonus.toLocaleString()}</p>
+                      <p className="text-sm font-semibold text-lp-success tabular-nums">₹{(selectedEmployee.bonus ?? 0).toLocaleString()}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                    <div className="flex items-center justify-between gap-3 px-3.5 py-3">
                       <div className="flex items-center gap-3">
                         <IconTile tone="red" icon={TrendingDown} size="sm" />
                         <p className="text-sm font-medium text-lp-ink">Deduction</p>
                       </div>
-                      <p className="text-sm font-semibold text-lp-danger tabular-nums">₹{selectedEmployee.deduction.toLocaleString()}</p>
+                      <p className="text-sm font-semibold text-lp-danger tabular-nums">₹{(selectedEmployee.deduction ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
@@ -563,49 +541,51 @@ const Salary = () => {
                   tone="green"
                   icon={Wallet}
                   label="Net monthly salary"
-                  value={<>₹{selectedEmployee.net_salary.toLocaleString()}</>}
+                  value={<>₹{(selectedEmployee.net_salary ?? 0).toLocaleString()}</>}
                   note="What lands in the employee's account"
                 />
-                <IndianRupee className="hidden" />
-
-                {/* Actions */}
-                <div className="-mx-4 -mb-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-4 py-4 border-t border-lp-border bg-lp-canvas">
-                  <Button
-                    variant="outline"
-                    className="w-full sm:w-auto"
-                    onClick={() => setShowViewModal(false)}
-                  >
-                    Close
-                  </Button>
-                  <Button
-                    className="w-full sm:w-auto"
-                    disabled={loading}
-                    onClick={async () => {
-                      try {
-                        setLoading(true);
-                        const resp = await salaryAPI.generateSalary({
-                          employee_id: selectedEmployee?.employee?.id,
-                        });
-                        if (resp.status === 200) {
-                          toast({ title: "Success", description: "Payslip generated successfully." });
-                          callSalaryHistory();
-                          getDashboard();
-                        }
-                      } catch (error) {
-                        console.error(error);
-                      } finally {
-                        setLoading(false);
-                      }
-                    }}
-                  >
-                    {loading ? "Generating..." : "Generate payslip"}
-                  </Button>
-                </div>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+
+              {/* Actions */}
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 px-5 py-3.5 border-t border-lp-border bg-lp-surface">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-9 w-full sm:w-auto"
+                  onClick={() => setShowViewModal(false)}
+                >
+                  Close
+                </Button>
+                <Button
+                  size="sm"
+                  className="h-9 w-full sm:w-auto gap-1.5"
+                  disabled={loading}
+                  onClick={async () => {
+                    try {
+                      setLoading(true);
+                      const resp = await salaryAPI.generateSalary({
+                        employee_id: selectedEmployee?.employee?.id,
+                      });
+                      if (resp.status === 200) {
+                        toast({ title: "Success", description: "Payslip generated successfully." });
+                        callSalaryHistory();
+                        getDashboard();
+                      }
+                    } catch (error) {
+                      console.error(error);
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {loading ? "Generating..." : "Generate payslip"}
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Edit Employee Salary Modal */}
       {/* <Dialog open={showEditModal} onOpenChange={setShowEditModal}>

@@ -364,14 +364,14 @@ const TimeLogs = () => {
             <Table className="min-w-[900px] text-[13px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="lp-friendly-th first:pl-4">Date</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Clock in</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Clock out</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Break time</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Working hours</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Location</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Status</TableHead>
-                  <TableHead className="lp-friendly-th first:pl-4">Notes</TableHead>
+                  <TableHead className="lp-friendly-th">Date</TableHead>
+                  <TableHead className="lp-friendly-th">Clock in</TableHead>
+                  <TableHead className="lp-friendly-th">Clock out</TableHead>
+                  <TableHead className="lp-friendly-th">Break time</TableHead>
+                  <TableHead className="lp-friendly-th">Working hours</TableHead>
+                  <TableHead className="lp-friendly-th">Location</TableHead>
+                  <TableHead className="lp-friendly-th">Status</TableHead>
+                  <TableHead className="lp-friendly-th">Notes</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

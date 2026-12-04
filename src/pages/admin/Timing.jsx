@@ -247,42 +247,34 @@ const Timing = () => {
             <table className="w-full min-w-[1040px] border-collapse text-[13px]">
               <thead>
                 <tr>
-                  <th className="lp-friendly-th first:pl-4">
-                    Employee
-                  </th>
-                  <th className="lp-friendly-th first:pl-4">
-                    Department
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Check in
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Check out
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Work hours
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Break time
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Overtime
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Status
-                  </th>
-                  <th className="lp-friendly-th first:pl-4 text-center">
-                    Location
-                  </th>
+                  <th className="lp-friendly-th">Employee</th>
+                  <th className="lp-friendly-th">Department</th>
+                  <th className="lp-friendly-th text-center">Check in</th>
+                  <th className="lp-friendly-th text-center">Check out</th>
+                  <th className="lp-friendly-th text-center">Work hours</th>
+                  <th className="lp-friendly-th text-center">Break time</th>
+                  <th className="lp-friendly-th text-center">Overtime</th>
+                  <th className="lp-friendly-th text-center">Status</th>
+                  <th className="lp-friendly-th text-center">Location</th>
                 </tr>
               </thead>
               <tbody>
-                {timeRecords.map((record) => (
+                {timeRecords
+                  .filter((record) => {
+                    if (!searchTerm.trim()) return true;
+                    const q = searchTerm.toLowerCase();
+                    return (
+                      record.name.toLowerCase().includes(q) ||
+                      record.employeeId.toLowerCase().includes(q) ||
+                      record.department.toLowerCase().includes(q)
+                    );
+                  })
+                  .map((record) => (
                   <tr
                     key={record.employeeId}
                     className="border-b border-lp-border last:border-0 hover:bg-lp-canvas transition-colors"
                   >
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-lp-ink">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-ink">
                       <div className="flex items-center gap-3">
                         <span className="lp-tone--sky flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--t-soft)] ring-2 ring-[var(--t-border)]">
                           {getStatusIcon(record.status)}
@@ -297,31 +289,31 @@ const Timing = () => {
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-lp-ink-muted">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-lp-ink-muted">
                       {record.department}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center text-lp-ink tabular-nums">
                       {record.checkIn}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center text-lp-ink tabular-nums">
                       {record.checkOut}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center font-medium text-lp-ink tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center font-medium text-lp-ink tabular-nums">
                       {record.workHours}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.breakTime}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.overtime}
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center">
                       <Badge className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${getStatusColor(record.status)}`}>
                         <span className="h-1.5 w-1.5 rounded-full bg-current" />
                         {record.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-2.5 align-middle first:pl-4 whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
+                    <td className="px-4 py-2.5 align-middle whitespace-nowrap text-center text-lp-ink-muted tabular-nums">
                       {record.location}
                     </td>
                   </tr>
@@ -342,17 +334,22 @@ const Timing = () => {
         />
         <CardContent className="px-4 pb-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
-              (day, index) => (
+            {[
+              { day: "Mon", count: 42 },
+              { day: "Tue", count: 44 },
+              { day: "Wed", count: 41 },
+              { day: "Thu", count: 43 },
+              { day: "Fri", count: 39 },
+              { day: "Sat", count: 8 },
+              { day: "Sun", count: 5 },
+            ].map(({ day, count }) => (
                 <div
                   key={day}
                   className="lp-tone--sky text-center p-4 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)]"
                 >
                   <p className="text-xs font-semibold text-[var(--t-ink)]">{day}</p>
                   <p className="mt-2 text-xl font-semibold tracking-[-0.015em] tabular-nums text-lp-ink">
-                    {index < 5
-                      ? Math.floor(Math.random() * 10) + 35
-                      : Math.floor(Math.random() * 5) + 5}
+                    {count}
                   </p>
                   <p className="text-xs text-lp-ink-subtle">Present</p>
                 </div>

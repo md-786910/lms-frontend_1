@@ -199,7 +199,7 @@ function Documents({ value }) {
       {selectedDocument && (
         <CustomeModel
           open={!!selectedDocument}
-          title="Update Department"
+          title="Update Document"
           OnClose={(props) => {
             setSelectedDocument(props);
           }}

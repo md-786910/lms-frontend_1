@@ -383,7 +383,14 @@ const Salary = () => {
               </td>
 
               <td className="text-center px-4 py-2.5 pr-4 align-middle">
-                <Button size="sm" variant="ghost">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={!record?.salary_slip}
+                  onClick={() => handleDownloadSalary(record?.month_in_digit)}
+                  title={record?.salary_slip ? "Download payslip" : "Payslip not available"}
+                  aria-label="Download payslip"
+                >
                   <Download className="h-4 w-4" />
                 </Button>
               </td>

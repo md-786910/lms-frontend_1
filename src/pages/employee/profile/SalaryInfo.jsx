@@ -26,6 +26,10 @@ function SalaryInfo() {
     fetchSalaryInfo();
   }, []);
 
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
   if (!salaryInfo) {
     return <FriendlyEmpty tone="amber" icon={Wallet} title="No salary details yet" description="Your pay breakdown will appear here once HR sets it up." />;
   }

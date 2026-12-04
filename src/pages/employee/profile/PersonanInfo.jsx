@@ -26,6 +26,10 @@ function PersonalInfo() {
     fetchPersonalInfo();
   }, []);
 
+  if (loading) {
+    return <LoadingSpinner />;
+  }
+
   if (!personalInfo) {
     return <FriendlyEmpty tone="pink" icon={HeartPulse} title="No personal details yet" description="Emergency contact and health details will appear here once added." />;
   }

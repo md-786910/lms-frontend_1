@@ -870,14 +870,17 @@ const Employees = ({
 
       {/* Dialogs & Modals */}
       <Dialog open={showAddForm} onOpenChange={setShowAddForm}>
-        <DialogContent className="w-[calc(100vw-32px)] max-w-[960px] flex max-h-[94vh] flex-col gap-0 overflow-hidden p-0">
+        <DialogContent className="w-[calc(100vw-32px)] max-w-[960px] flex max-h-[94vh] flex-col gap-0 overflow-hidden rounded-xl p-0">
           <div className="shrink-0 border-b border-lp-border bg-lp-surface px-5 py-4 pr-12">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-3 text-[15px] font-semibold text-lp-ink">
-                <span className="border-transparent bg-lp-primary-soft text-lp-primary-ink flex h-10 w-10 items-center justify-center rounded-full">
-                  <User className="h-5 w-5" />
-                </span>
-                <span>Add New Employee</span>
+                <IconTile tone="violet" icon={User} />
+                <div>
+                  <span className="block">Add New Employee</span>
+                  <span className="block text-[13px] font-normal text-lp-ink-muted">
+                    Create an employee profile and send an onboarding invitation.
+                  </span>
+                </div>
               </DialogTitle>
             </DialogHeader>
           </div>
@@ -886,29 +889,41 @@ const Employees = ({
           </div>
         </DialogContent>
       </Dialog>
-      <ConfirmationModal open={showConfirmDelete} onClose={() => setShowConfirmDelete(false)} onConfirm={() => handleDeleteEmployee()} employee={employeeToDelete} />
-      {showResendConfirm && resendTarget && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--lp-overlay)] p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[400px] overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
-            <div className="flex items-center gap-3 px-4 pt-4">
-              <Mail className="h-5 w-5 shrink-0 text-lp-primary-ink" />
-              <h3 className="text-[15px] font-semibold text-lp-ink">Resend Invite</h3>
-            </div>
-            <div className="space-y-4 px-4 pt-2 pb-4">
-              <p className="text-sm text-lp-ink-muted">
-                Send a new onboarding invitation to <span className="break-all font-medium text-lp-ink">{resendTarget.email}</span>?
-              </p>
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                <Button variant="outline" className="w-full sm:w-auto" onClick={() => { setShowResendConfirm(false); setResendTarget(null); }}>CANCEL</Button>
-                <Button className="w-full sm:w-auto" onClick={handleResendInvite} disabled={resendingInvite}>
-                  {resendingInvite ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  CONFIRM SEND
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmationModal
+        open={showConfirmDelete}
+        onClose={() => setShowConfirmDelete(false)}
+        onConfirm={() => handleDeleteEmployee()}
+        title="Suspend employee?"
+        message={
+          employeeToDelete
+            ? `Are you sure you want to suspend ${employeeToDelete.first_name} ${employeeToDelete.last_name}? They will lose portal access until reactivated.`
+            : "Are you sure you want to suspend this employee?"
+        }
+        confirmText="Suspend"
+        variant="destructive"
+        tone="red"
+      />
+      <ConfirmationModal
+        open={Boolean(showResendConfirm && resendTarget)}
+        onClose={(open) => {
+          if (!open) {
+            setShowResendConfirm(false);
+            setResendTarget(null);
+          }
+        }}
+        onConfirm={handleResendInvite}
+        title="Resend onboarding invite"
+        message={
+          resendTarget
+            ? `Send a new onboarding invitation to ${resendTarget.email}?`
+            : ""
+        }
+        confirmText="Send invite"
+        variant="default"
+        tone="blue"
+        icon={Mail}
+        loading={resendingInvite}
+      />
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { SectionHeader, FriendlyEmpty, IconTile } from "@/components/kit";
 import { Download, FileText } from "lucide-react";
 
 function Document() {
-  const [documents, setDocuments] = useState(null);
+  const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -14,7 +14,7 @@ function Document() {
       try {
         const resp = await empProfileApi.getDocument();
         if (resp?.status === 200) {
-          setDocuments(resp.data?.data || {});
+          setDocuments(Array.isArray(resp.data?.data) ? resp.data.data : []);
         }
       } catch (error) {
         console.error("Error fetching documents:", error);
@@ -30,7 +30,7 @@ function Document() {
     return <LoadingSpinner />;
   }
 
-  if (!documents.length) {
+  if (!documents?.length) {
     return <FriendlyEmpty tone="orange" icon={FileText} title="No documents yet" description="Documents HR uploads for you will show up here." />;
   }
 

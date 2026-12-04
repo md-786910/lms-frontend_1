@@ -515,10 +515,15 @@ const EmployeeHistory = () => {
             </div>
           </div>
           <div className="mt-4 border-t border-lp-border pt-4">
-            <div onClick={() => navigate("/admin/employees")} className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-lp-border bg-lp-surface px-4 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:border-lp-border-strong hover:bg-lp-hover">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => navigate("/admin/employees")}
+              className="h-10 w-full gap-2"
+            >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to employees</span>
-            </div>
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -748,7 +753,7 @@ const EmployeeHistory = () => {
                 Make your changes in any tab, then click Save changes.
               </Hint>
               <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button onClick={() => setHit(Math.random())} disabled={saveLoading} className="h-10 border border-lp-border bg-lp-surface text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover">Reset changes</Button>
+              <Button type="button" variant="outline" onClick={() => setHit(Math.random())} disabled={saveLoading} className="h-10">Reset changes</Button>
               <Button onClick={handleSave} disabled={saveLoading} className="h-10 min-w-[140px]">
                 {saveLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Save changes

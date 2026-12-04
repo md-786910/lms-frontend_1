@@ -77,8 +77,7 @@ function Address() {
       <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-lp-border bg-lp-canvas px-3 py-2.5">
         <label className="block text-xs font-medium text-lp-ink-subtle">Country</label>
         <div className="group flex min-h-5 w-full items-center justify-between gap-2 break-words text-sm font-medium capitalize text-lp-ink">
-          {/* {addressInfo.country || "N/A"} */}
-          India
+          {addressInfo.country || "India"}
           <LockKeyhole className="h-3.5 w-3.5 shrink-0 text-lp-ink-subtle opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
       </div>

@@ -201,6 +201,7 @@ const User = () => {
         <div className="mt-4 flex justify-end border-t border-lp-border bg-lp-canvas px-4 py-4">
         <Button
           className="h-10 w-full sm:w-auto"
+          disabled={loader}
           onClick={() => handleSubmit()}
         >
           <Plus className="h-4 w-4" />
@@ -245,7 +246,8 @@ const User = () => {
                   placeholder="password"
                   type={`${viewPassword ? "text" : "password"}`}
                   name="password"
-                  value={dept.password_without_hash}
+                  readOnly
+                  value={dept.password_without_hash || ""}
                 />
                 <Button
                   variant="ghost"

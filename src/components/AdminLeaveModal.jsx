@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import {
   CalendarIcon,
@@ -27,7 +28,6 @@ import {
   CheckCircle2,
   AlertCircle,
   CalendarDays,
-  Badge,
   Loader2,
   X,
   FileText,
@@ -859,7 +859,7 @@ const AdminLeaveModal = ({ onClose, onSuccess }) => {
             type="submit"
             onClick={handleSubmit}
             className="h-10 w-full px-4 font-semibold sm:w-auto"
-            // disabled={isSubmitting || !selectedEmployee || dayCount === 0}
+            disabled={isSubmitting}
           >
             {isSubmitting ? (
               <>

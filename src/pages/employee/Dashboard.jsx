@@ -438,7 +438,8 @@ const EmployeeDashboard = () => {
                   </Button>
                   <Button
                     size="lg"
-                    className="h-10 rounded-md border border-lp-border bg-lp-surface px-4 text-[13px] font-medium text-lp-ink shadow-xs hover:border-lp-border-strong hover:bg-lp-hover"
+                    variant="outline"
+                    className="h-10 rounded-md px-4 text-[13px] font-medium"
                     onClick={() => setShowProofOfWorkModal(true)}
                   >
                     Apply for proof of work
@@ -636,7 +637,11 @@ const EmployeeDashboard = () => {
                 <SectionHeader
                   tone="green"
                   icon={CalendarRange}
-                  title={cycle === "first" ? "First cycle – Jan–Jun 2026" : "Second cycle – Jul–Dec 2026"}
+                  title={
+                    cycle === "first"
+                      ? `First cycle – Jan–Jun ${new Date().getFullYear()}`
+                      : `Second cycle – Jul–Dec ${new Date().getFullYear()}`
+                  }
                   subtitle="Your leave for this half of the year"
                   actions={
                     isCurrent && (
@@ -1029,24 +1034,30 @@ const EmployeeDashboard = () => {
               subtitle="Latest updates on your account"
             />
             <CardContent className="space-y-0 px-3 py-2">
-              {recentActivities.map((activity, index) => (
-                <div key={index} className="flex gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
-                  <div className="relative shrink-0">
-                    <IconTile tone="violet" icon={BellRing} size="sm" />
-                    {index !== recentActivities.length - 1 && (
-                      <div className="hidden" />
-                    )}
+              {recentActivities.length > 0 ? (
+                recentActivities.map((activity, index) => (
+                  <div key={index} className="flex gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-lp-canvas">
+                    <div className="relative shrink-0">
+                      <IconTile tone="violet" icon={BellRing} size="sm" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-[13px] leading-5 text-lp-ink">
+                        {activity.message}
+                      </p>
+                      <p className="text-xs text-lp-ink-subtle">
+                        {dayjs(activity.createdAt).fromNow()}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="text-[13px] leading-5 text-lp-ink">
-                      {activity.message}
-                    </p>
-                    <p className="text-xs text-lp-ink-subtle">
-                      {dayjs(activity.createdAt).fromNow()}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <FriendlyEmpty
+                  tone="violet"
+                  icon={Activity}
+                  title="No recent activity"
+                  description="Your leave updates and notifications will appear here."
+                />
+              )}
             </CardContent>
           </Card>
           </aside>
@@ -1059,59 +1070,68 @@ const EmployeeDashboard = () => {
             onClick={() => setShowHolidayModal(false)}
           />
           <div className="relative w-full max-w-md h-full bg-lp-surface border-l border-lp-border shadow-lg transform translate-x-0 transition-transform duration-300 ease-in-out flex flex-col">
-            <div className="flex justify-between items-center px-4 py-4 border-b border-lp-border bg-lp-surface">
-              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-lp-ink">
-                <CalendarIcon className="h-[18px] w-[18px] text-lp-primary-ink" />
-                Holiday List
-              </h2>
-              <button
+            <div className="flex justify-between items-center px-5 py-4 border-b border-lp-border bg-lp-surface">
+              <div className="flex items-center gap-2.5">
+                <IconTile tone="blue" icon={CalendarIcon} size="sm" />
+                <div>
+                  <h2 className="text-[15px] font-semibold text-lp-ink">Holiday List</h2>
+                  <p className="text-xs text-lp-ink-muted">Company fixed & restricted holidays</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => setShowHolidayModal(false)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
+                className="h-8 w-8 text-lp-ink-muted hover:text-lp-ink"
+                aria-label="Close holiday list"
               >
-                &times;
-              </button>
+                <X className="h-4 w-4" />
+              </Button>
             </div>
-            <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
-              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Fixed Holidays</h4>
-              {holidayList?.fixed_holidays?.map((holiday, index) => (
-                <div
-                  key={index}
-                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
-                >
-                  <h3 className="text-sm font-medium text-lp-ink">
-                    {index + 1}. {holiday.name}
-                  </h3>
-                  <p className="text-[13px] leading-[18px] text-lp-ink-subtle tabular-nums">
-                    {new Date(holiday.date).toLocaleDateString("en-GB", {
-                      weekday: "short",
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-              ))}
+            <div className="flex-1 space-y-5 overflow-y-auto bg-lp-canvas/40 px-5 py-4">
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Fixed Holidays</h4>
+                {holidayList?.fixed_holidays?.map((holiday, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-4 py-3 transition-colors hover:bg-lp-hover"
+                  >
+                    <h3 className="text-sm font-medium text-lp-ink">
+                      {index + 1}. {holiday.name}
+                    </h3>
+                    <span className="shrink-0 rounded-md bg-lp-sunken px-2.5 py-1 text-xs font-medium text-lp-ink-muted tabular-nums">
+                      {new Date(holiday.date).toLocaleDateString("en-GB", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-              <br />
-              <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Restricted Holidays</h4>
-              {holidayList?.restricted_holidays?.map((holiday, index) => (
-                <div
-                  key={index}
-                  className="px-4 py-3 bg-lp-surface hover:bg-lp-hover border border-lp-border rounded-md transition-colors"
-                >
-                  <h3 className="text-sm font-medium text-lp-ink">
-                    {index + 1}. {holiday.name}
-                  </h3>
-                  <p className="text-[13px] leading-[18px] text-lp-ink-subtle tabular-nums">
-                    {new Date(holiday.date).toLocaleDateString("en-GB", {
-                      weekday: "short",
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
-                </div>
-              ))}
+              <div className="space-y-2">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-ink-subtle">Restricted Holidays</h4>
+                {holidayList?.restricted_holidays?.map((holiday, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-lp-border bg-lp-surface px-4 py-3 transition-colors hover:bg-lp-hover"
+                  >
+                    <h3 className="text-sm font-medium text-lp-ink">
+                      {index + 1}. {holiday.name}
+                    </h3>
+                    <span className="shrink-0 rounded-md bg-lp-sunken px-2.5 py-1 text-xs font-medium text-lp-ink-muted tabular-nums">
+                      {new Date(holiday.date).toLocaleDateString("en-GB", {
+                        weekday: "short",
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

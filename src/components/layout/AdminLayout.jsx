@@ -184,6 +184,7 @@ const AdminLayout = () => {
               )}
               <div className="lp-sidebar__brandtext min-w-0">
                 <b>{companyData?.company_name || "Admin Console"}</b>
+                <small className="text-[11px] font-medium text-lp-ink-subtle">Admin Portal</small>
               </div>
             </div>
             <Button
@@ -197,31 +198,40 @@ const AdminLayout = () => {
           </div>
 
           <nav className="lp-sidebar__nav">
-            <ul>
-              {filteredMenu.map((item) => {
-                const Icon = item.icon;
-                const isActive = location.pathname.startsWith(item.path);
-                return (
-                  <li key={item.path}>
-                    <button
-                      onClick={() => {
-                        navigate(item.path);
-                        setSidebarOpen(false);
-                      }}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`lp-navitem w-full border-0 bg-transparent text-left ${
-                        isActive ? "is-active" : ""
-                      }`}
-                    >
-                      <span className={`lp-navitem__icon lp-tone--${item.tone || "blue"}`}>
-                        <Icon />
-                      </span>
-                      <span>{item.label}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            {["Overview", "People", "Operations", "Configuration"].map((group) => {
+              const items = filteredMenu.filter((item) => item.group === group);
+              if (!items.length) return null;
+              return (
+                <div key={group}>
+                  <p className="lp-sidebar__group">{group}</p>
+                  <ul>
+                    {items.map((item) => {
+                      const Icon = item.icon;
+                      const isActive = location.pathname.startsWith(item.path);
+                      return (
+                        <li key={item.path}>
+                          <button
+                            onClick={() => {
+                              navigate(item.path);
+                              setSidebarOpen(false);
+                            }}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`lp-navitem w-full border-0 bg-transparent text-left ${
+                              isActive ? "is-active" : ""
+                            }`}
+                          >
+                            <span className={`lp-navitem__icon lp-tone--${item.tone || "blue"}`}>
+                              <Icon />
+                            </span>
+                            <span>{item.label}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
           </nav>
 
           <div className="lp-quick">

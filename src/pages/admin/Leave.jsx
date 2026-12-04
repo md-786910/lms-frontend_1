@@ -60,6 +60,7 @@ import AdminLeaveModal from "../../components/AdminLeaveModal";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { useToast } from "@/hooks/use-toast";
 import { PageHero, StatTile, SectionHeader, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
+import { TableSkeleton } from "../../components/LoadingSpinner";
 
 const LEAVE_STATUS = {
   approved: "Approved",
@@ -124,6 +125,7 @@ const Leave = () => {
   const [leaveDash, setLeaveDash] = useState(null);
   const [leaveRequest, setLeaveRequest] = useState([]);
   const [leavePolicy, setLeavePolicy] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -131,6 +133,7 @@ const Leave = () => {
 
   const fetchLeaveData = async (query = "", overrides) => {
     const activeFilter = overrides ?? statusFilter;
+    setLoading(true);
     try {
       const [dashboardResult, requestsResult, policyResult] =
         await Promise.allSettled([
@@ -154,6 +157,8 @@ const Leave = () => {
       }
     } catch (error) {
       console.log({ error });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -381,7 +386,14 @@ const Leave = () => {
                 </tr>
               </thead>
               <tbody>
-                {paginatedRequests?.map((request) => (
+                {loading ? (
+                  <tr>
+                    <td colSpan={7} className="p-0">
+                      <TableSkeleton rows={5} columns={6} />
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedRequests?.map((request) => (
                   <tr
                     key={request.id}
                     className="border-b border-lp-border transition-colors last:border-0 hover:bg-lp-canvas"
@@ -469,7 +481,8 @@ const Leave = () => {
                       )}
                     </td>
                   </tr>
-                ))}
+                ))
+                )}
               </tbody>
             </table>
             {filteredLeaveRequest?.length === 0 && (
@@ -625,35 +638,44 @@ const Leave = () => {
         onOpenChange={(open) => setShowLeavePolicyModal(open)}
       >
         <DialogContent className="max-w-[720px] max-h-[90vh] overflow-y-auto rounded-xl border border-lp-border shadow-lg p-0 gap-0">
-          <div className="px-4 pt-4">
+          <div className="border-b border-lp-border bg-lp-surface px-5 py-4">
             <DialogHeader>
-              <DialogTitle className="text-[15px] font-semibold text-lp-ink">Company Leave Policy</DialogTitle>
-              <p className="text-sm text-lp-ink-muted">Current annual leave allocations for all types</p>
+              <DialogTitle className="flex items-center gap-3 text-[15px] font-semibold text-lp-ink">
+                <IconTile tone="teal" icon={FileText} />
+                <div>
+                  <span className="block">Company Leave Policy</span>
+                  <span className="block text-[13px] font-normal text-lp-ink-muted">
+                    Current annual leave allocations for all types
+                  </span>
+                </div>
+              </DialogTitle>
             </DialogHeader>
           </div>
-          <div className="px-4 py-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="bg-lp-canvas/50 px-5 py-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {leavePolicy &&
                 leavePolicy?.length > 0 &&
                 leavePolicy?.map((section, idx) => (
-                  <Card key={idx} className="shadow-none">
-                    <CardHeader className="px-4 pt-4 pb-3">
-                      <CardTitle className="text-[15px] leading-[22px] font-semibold text-lp-ink">{section?.type}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="px-4 pb-3 space-y-4">
-                      <div className="flex flex-col gap-1.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-[.06em] text-lp-ink-subtle">Annual Allowance</span>
-                        <div className="rounded-md bg-lp-canvas px-4 py-2.5 text-xl leading-7 font-semibold tabular-nums text-lp-ink">
-                          {section?.annual_days} <span className="text-sm font-medium text-lp-ink-muted">Days</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <div
+                    key={idx}
+                    className="rounded-lg border border-lp-border bg-lp-surface p-4 shadow-xs"
+                  >
+                    <p className="text-[14px] font-semibold text-lp-ink">
+                      {section?.type}
+                    </p>
+                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-[.06em] text-lp-ink-subtle">
+                      Annual Allowance
+                    </p>
+                    <p className="mt-1 text-xl font-semibold tabular-nums text-lp-ink">
+                      {section?.annual_days}{" "}
+                      <span className="text-sm font-medium text-lp-ink-muted">Days</span>
+                    </p>
+                  </div>
                 ))}
             </div>
           </div>
-          <div className="flex justify-end gap-2 px-4 py-4 border-t border-lp-border">
-            <Button onClick={() => setShowLeavePolicyModal(false)} className="px-4">
+          <div className="flex justify-end gap-2 border-t border-lp-border bg-lp-surface px-5 py-3.5">
+            <Button variant="outline" size="sm" className="h-9 px-4" onClick={() => setShowLeavePolicyModal(false)}>
               Close
             </Button>
           </div>

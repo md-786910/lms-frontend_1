@@ -96,22 +96,21 @@ function Prefix({ value }) {
           subtitle="The letters each department's employee numbers start with."
         />
         <CardContent className="space-y-3 p-4">
-          {prefixList?.map((pref) => (
-            <>
+          {prefixList?.map((pref, index) => (
               <div
-                key={pref?.id}
+                key={pref?.id ?? index}
                 className="grid grid-cols-1 gap-4 rounded-lg border border-lp-border bg-lp-surface p-4 sm:grid-cols-2"
               >
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="empPrefix" className="text-[13px] font-medium text-lp-ink">Department</Label>
-                  <Input id="empPrefix" className="w-full" value={pref?.name} />
+                  <Label htmlFor={`empPrefix-${pref?.id ?? index}`} className="text-[13px] font-medium text-lp-ink">Department</Label>
+                  <Input id={`empPrefix-${pref?.id ?? index}`} className="w-full bg-lp-canvas" readOnly value={pref?.name || ""} />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="salaryPrefix" className="text-[13px] font-medium text-lp-ink">Prefix</Label>
+                  <Label htmlFor={`salaryPrefix-${pref?.id ?? index}`} className="text-[13px] font-medium text-lp-ink">Prefix</Label>
                   <Input
                     className="w-full"
-                    id="salaryPrefix"
-                    value={pref?.prefix}
+                    id={`salaryPrefix-${pref?.id ?? index}`}
+                    value={pref?.prefix || ""}
                     name="prefix"
                     onChange={(e) =>
                       handlePrefixChange(pref?.id, e.target.value)
@@ -124,7 +123,6 @@ function Prefix({ value }) {
                   )}
                 </div>
               </div>
-            </>
           ))}
         </CardContent>
         <div className="flex flex-col-reverse gap-2 border-t border-lp-border bg-lp-canvas px-4 py-4 sm:flex-row sm:justify-end">
