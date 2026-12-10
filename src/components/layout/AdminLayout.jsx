@@ -75,9 +75,9 @@ const AdminLayout = () => {
     { icon: LayoutDashboard, label: "Dashboard", path: "/admin/dashboard", group: "Overview", tone: "blue" },
     { icon: Users, label: "Employees", path: "/admin/employees", group: "People", tone: "violet" },
     { icon: User, label: "User Management", path: "/admin/user", group: "People", tone: "pink" },
-    { icon: Calendar, label: "Leave", path: "/admin/leave", group: "Operations", tone: "green" },
-    { icon: IndianRupee, label: "Salary", path: "/admin/salary", group: "Operations", tone: "amber" },
-    { icon: Settings, label: "Settings", path: "/admin/settings", group: "Configuration", tone: "slate" },
+    { icon: Calendar, label: "Leave", path: "/admin/leave", group: "Leave & pay", tone: "green" },
+    { icon: IndianRupee, label: "Salary", path: "/admin/salary", group: "Leave & pay", tone: "amber" },
+    { icon: Settings, label: "Settings", path: "/admin/settings", group: "Setup", tone: "slate" },
   ];
 
   const quickActions = [
@@ -201,7 +201,7 @@ const AdminLayout = () => {
           </div>
 
           <nav className="lp-sidebar__nav">
-            {["Overview", "People", "Operations", "Configuration"].map((group) => {
+            {["Overview", "People", "Leave & pay", "Setup"].map((group) => {
               const items = filteredMenu.filter((item) => item.group === group);
               if (!items.length) return null;
               return (

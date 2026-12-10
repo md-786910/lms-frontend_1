@@ -132,7 +132,7 @@ export const SectionHeading = ({
 /* Page hero — inner pages: overline, serif H1, lead, optional CTAs    */
 /* ------------------------------------------------------------------ */
 export const PageHero = ({ eyebrow, title, description, actions = true, children }) => (
-  <section className="mk-section mk-section--flush" aria-labelledby="page-title">
+  <section className="mk-section mk-section--flush mk-hero-bg" aria-labelledby="page-title">
     <div className="mk-container">
       <div className="mk-measure">
         {eyebrow && <p className="mk-overline">{eyebrow}</p>}
@@ -157,6 +157,7 @@ export const PageHero = ({ eyebrow, title, description, actions = true, children
 );
 
 export { default as ScreenshotFrame } from "./ScreenshotFrame";
+export { default as ProductShowcase } from "./ProductShowcase";
 export { default as PricingPaths } from "./PricingPaths";
 export { default as FaqList } from "./FaqList";
 export { default as ClosingCta } from "./ClosingCta";

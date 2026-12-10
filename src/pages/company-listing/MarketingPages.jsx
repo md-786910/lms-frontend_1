@@ -1,6 +1,20 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Mail } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Bell,
+  CalendarCheck,
+  Check,
+  CircleDollarSign,
+  FolderLock,
+  Lock,
+  Mail,
+  Settings2,
+  ShieldCheck,
+  UserCheck,
+  Users,
+} from "lucide-react";
 import {
   ClosingCta,
   FaqList,
@@ -13,11 +27,10 @@ import {
 
 const SUPPORT_EMAIL = "support@leanporthr.com";
 
-/* Shared list of facts written as a hairline definition grid. */
 const FactGrid = ({ items, columns = "sm:grid-cols-2" }) => (
-  <dl className={`grid gap-6 ${columns}`}>
+  <dl className={`grid gap-5 ${columns}`}>
     {items.map(([term, text]) => (
-      <div key={term} className="border-t border-[color:var(--mk-line)] pt-4">
+      <div key={term} className="mk-card">
         <dt className="mk-h4 !text-[16px]">{term}</dt>
         <dd className="mk-small mt-1">{text}</dd>
       </div>
@@ -36,166 +49,233 @@ const CheckList = ({ items, className = "" }) => (
   </ul>
 );
 
-/* ================================ Product ================================= */
+/* ================================ Features ================================ */
 
 const featureGroups = [
   {
     id: "leave",
     label: "Time off",
+    icon: CalendarCheck,
     title: "Leave management",
     description:
-      "Company leave types, employee balances, requests and cancellation, approval or rejection with a reason, and leave added by admins.",
-    items: ["Overlapping approved leave is blocked", "Balances update after approval", "Email and in-app notifications"],
+      "Company leave types, employee balances, self-service requests and cancellations, approval or rejection with a reason, and admin-entered leave.",
+    items: [
+      "Overlapping approved leave is automatically blocked",
+      "Balances update immediately after approval",
+      "Real-time in-app and email notifications for every decision",
+    ],
     mockup: "leave",
   },
   {
     id: "directory",
     label: "People",
+    icon: Users,
     title: "Employee administration",
     description:
-      "Add employees, send and resend invites, generate employee numbers, keep profile sections up to date, and suspend or reactivate access.",
+      "Add employees, send and resend email invites, auto-generate employee numbers, maintain structured profiles, and suspend or reactivate access.",
     items: [
-      "Basic, address, personal, document, salary and leave sections",
-      "Departments and designations",
-      "Filter active and suspended employees",
+      "6 structured sections: Basic, Address, Personal, Documents, Salary, Leave",
+      "Organized by company departments and designations",
+      "Instant filtering between active and suspended employees",
     ],
     mockup: "employees",
   },
   {
     id: "payroll",
     label: "Pay records",
-    title: "Salary records and slips",
+    icon: CircleDollarSign,
+    title: "Salary records and PDF slips",
     description:
-      "Maintain salary profiles, add the current month to salary history, review paid and pending totals, and generate PDF salary slips.",
-    items: ["Admin salary dashboard", "Salary history for each employee", "Employees download slips for paid records"],
+      "Maintain salary profiles, import the current month into salary history, review paid and pending totals, and generate PDF salary slips.",
+    items: [
+      "Admin salary dashboard with paid vs. pending summary",
+      "Complete monthly salary history for every employee",
+      "Employees download PDF slips for paid months anytime",
+    ],
     mockup: "payroll",
   },
   {
     id: "documents",
     label: "Files",
+    icon: FolderLock,
     title: "Employee documents",
-    description: "Upload, list, open and delete employee documents, organised by the document categories your company sets.",
-    items: ["Uploads up to 10 MB", "Category-based organisation", "Documents attached to the right employee"],
+    description:
+      "Upload, list, preview, and delete employee documents securely, organized by the document categories your company configures.",
+    items: ["Uploads up to 10 MB per file", "Category-based organization", "Files scoped to the right employee"],
   },
   {
     id: "analytics",
     label: "Reports",
+    icon: BarChart3,
     title: "Dashboards and reports",
-    description: "Admin and employee dashboards show leave, salary, activity and notification figures for day-to-day work.",
-    items: ["Monthly leave report by email", "CSV report download", "Yearly leave summary filters"],
+    description:
+      "Admin and employee dashboards surface leave, salary, activity, and notification metrics for everyday HR operations.",
+    items: ["Monthly leave report delivered by email", "One-click CSV report download", "Yearly leave summary with filters"],
   },
   {
     id: "notifications",
     label: "Notifications",
-    title: "Notifications",
-    description: "People hear about the decisions that affect them, in the app as it happens and by email.",
-    items: ["Real-time in-app notifications", "Stored notification history", "Email for invites, leave decisions and resets"],
+    icon: Bell,
+    title: "Notifications & activity",
+    description:
+      "Teams stay informed about approvals, invites, and updates in real time inside the app and through automated emails.",
+    items: [
+      "Real-time in-app notifications via Socket.IO",
+      "Searchable stored notification history",
+      "Automated emails for invites, leave decisions, and password resets",
+    ],
   },
   {
     id: "settings",
     label: "Settings",
+    icon: Settings2,
     title: "Company settings",
-    description: "Configure your company profile, employee ID prefixes, currencies, departments, designations, leave types and document categories.",
-    items: ["Defaults created when you sign up", "Settings in use are protected from deletion", "Everything scoped to your company"],
+    description:
+      "Configure your company profile, employee ID prefixes, currencies, departments, designations, leave types, and document categories.",
+    items: [
+      "Sensible defaults created automatically on signup",
+      "Settings in active use are protected from accidental deletion",
+      "Every configuration is scoped to your company",
+    ],
   },
 ];
 
 const roles = [
-  ["Admin", "Company profile, employees, leave review, salary records and slips, settings, reports and notifications."],
-  ["Light admin", "The admin workspace for day-to-day HR work; managing admin users stays with full admins."],
-  ["Employee", "Leave balances and requests, salary history and slips, documents, profile details, notifications and password settings."],
+  ["Admin", "Full access to company profile, employees, leave review, salary records and PDF slips, settings, reports, and user management."],
+  ["Light admin", "Full day-to-day HR workspace access for employees, leave, and payroll; admin user management stays with full admins."],
+  ["Employee", "Self-service portal for leave balances and requests, salary history and PDF slips, documents, profile details, and notifications."],
 ];
 
 export const CompanyFeatures = () => {
   usePageMeta({
     title: "Features",
     description:
-      "Leave, employee records, salary slips, documents, dashboards, notifications and company settings in one HR workspace.",
+      "Leave, employee records, salary slips, documents, dashboards, notifications and company settings in one modern HR workspace.",
   });
-  const [primary, ...rest] = featureGroups.filter((f) => f.mockup);
-  const smaller = featureGroups.filter((f) => !f.mockup);
+  const [activeFilter, setActiveFilter] = useState("all");
+
+  const primary = featureGroups.filter((f) => f.mockup && (activeFilter === "all" || activeFilter === f.id));
+  const smaller = featureGroups.filter((f) => !f.mockup && (activeFilter === "all" || activeFilter === f.id));
 
   return (
     <>
       <PageHero
-        eyebrow="Product"
+        eyebrow="Product features"
         title="Everything your HR team runs every week."
-        description="Leanport HR covers company setup, employee records, leave, salary records, documents, dashboards, notifications and settings, with a self-service portal for employees."
+        description="Leanport HR covers company setup, employee records, leave workflows, salary records, documents, dashboards, notifications, and settings — paired with employee self-service."
       >
-        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="mt-8 flex flex-wrap gap-2" role="region" aria-label="Filter features by module">
+          <button
+            type="button"
+            onClick={() => setActiveFilter("all")}
+            className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+              activeFilter === "all"
+                ? "bg-[color:var(--mk-primary)] text-white"
+                : "border border-[color:var(--mk-line)] bg-white text-[color:var(--mk-muted)] hover:text-[color:var(--mk-ink)]"
+            }`}
+          >
+            All modules
+          </button>
           {featureGroups.map((f) => (
-            <a key={f.id} href={`#${f.id}`} className="mk-link text-[14px]">
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setActiveFilter(f.id)}
+              className={`rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
+                activeFilter === f.id
+                  ? "bg-[color:var(--mk-primary)] text-white"
+                  : "border border-[color:var(--mk-line)] bg-white text-[color:var(--mk-muted)] hover:text-[color:var(--mk-ink)]"
+              }`}
+            >
               {f.label}
-            </a>
+            </button>
           ))}
-        </nav>
+        </div>
       </PageHero>
 
-      <section className="mk-section mk-section--surface" aria-labelledby="core-title">
-        <div className="mk-container">
-          <SectionHeading id="core-title" eyebrow="Core modules" title="The three jobs most teams start with." />
-          <div className="mt-12 flex flex-col gap-14 lg:gap-20">
-            {[primary, ...rest].map((f, i) => (
-              <article
-                key={f.id}
-                id={f.id}
-                className="mk-anchor grid items-center gap-8 lg:grid-cols-[5fr_7fr] lg:gap-14"
-                aria-labelledby={`${f.id}-title`}
-              >
-                <div className={i % 2 === 1 ? "lg:order-2" : ""}>
-                  <p className="mk-overline">{f.label}</p>
-                  <h3 id={`${f.id}-title`} className="mk-h3 mt-3">
-                    {f.title}
-                  </h3>
-                  <p className="mk-body mt-3">{f.description}</p>
-                  <CheckList items={f.items} className="mt-5" />
-                </div>
-                <ScreenshotFrame view={f.mockup} className={i % 2 === 1 ? "lg:order-1" : ""} />
-              </article>
-            ))}
+      {primary.length > 0 && (
+        <section className="mk-section mk-section--surface" aria-labelledby="core-title">
+          <div className="mk-container">
+            <SectionHeading id="core-title" eyebrow="Core modules" title="The workflows teams use every day." />
+            <div className="mt-12 flex flex-col gap-12 lg:gap-16">
+              {primary.map((f, i) => {
+                const Icon = f.icon;
+                return (
+                  <article
+                    key={f.id}
+                    id={f.id}
+                    className="mk-anchor grid items-center gap-8 rounded-2xl border border-[color:var(--mk-line)] bg-[color:var(--mk-paper)] p-6 sm:p-8 lg:grid-cols-[5fr_7fr] lg:gap-12"
+                    aria-labelledby={`${f.id}-title`}
+                  >
+                    <div className={i % 2 === 1 ? "lg:order-2" : ""}>
+                      <span className="mk-iconbox">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <p className="mk-overline mt-4">{f.label}</p>
+                      <h3 id={`${f.id}-title`} className="mk-h3 mt-2">
+                        {f.title}
+                      </h3>
+                      <p className="mk-body mt-3">{f.description}</p>
+                      <CheckList items={f.items} className="mt-5" />
+                    </div>
+                    <ScreenshotFrame view={f.mockup} className={i % 2 === 1 ? "lg:order-1" : ""} />
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className="mk-section" aria-labelledby="more-title">
-        <div className="mk-container">
-          <SectionHeading id="more-title" eyebrow="Also included" title="The pieces that keep it running." />
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {smaller.map((f) => (
-              <article key={f.id} id={f.id} className="mk-anchor mk-card" aria-labelledby={`${f.id}-title`}>
-                <h3 id={`${f.id}-title`} className="mk-h4">
-                  {f.title}
-                </h3>
-                <p className="mk-small">{f.description}</p>
-                <CheckList items={f.items} className="mt-2" />
-              </article>
-            ))}
+      {smaller.length > 0 && (
+        <section className="mk-section mk-section--tinted" aria-labelledby="more-title">
+          <div className="mk-container">
+            <SectionHeading id="more-title" eyebrow="Supporting tools" title="Built-in files, reports, alerts, and settings." />
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {smaller.map((f) => {
+                const Icon = f.icon;
+                return (
+                  <article key={f.id} id={f.id} className="mk-anchor mk-card" aria-labelledby={`${f.id}-title`}>
+                    <span className="mk-iconbox">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 id={`${f.id}-title`} className="mk-h4 mt-1">
+                      {f.title}
+                    </h3>
+                    <p className="mk-small">{f.description}</p>
+                    <CheckList items={f.items} className="mt-2" />
+                  </article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="mk-section mk-section--surface" aria-labelledby="roles-title">
-        <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
+        <div className="mk-container">
           <SectionHeading
             id="roles-title"
-            eyebrow="Roles"
+            eyebrow="Role-based portals"
             title="Everyone sees what their role needs."
-            description="Each person signs in to the workspace that matches their role."
+            description="Each person signs in to the workspace that matches their responsibility."
             compact
           />
-          <FactGrid items={roles} columns="sm:grid-cols-3" />
+          <div className="mt-8">
+            <FactGrid items={roles} columns="sm:grid-cols-3" />
+          </div>
         </div>
       </section>
 
-      <section className="mk-section" aria-labelledby="notyet-title">
+      <section className="mk-section mk-section--tinted" aria-labelledby="notyet-title">
         <div className="mk-container">
           <div className="mk-callout mk-narrow !mx-0">
             <h2 id="notyet-title" className="mk-h4">
-              Not included yet
+              Current scope note
             </h2>
             <p className="mk-small mt-2">
-              The Time logs screen doesn't save entries yet, so attendance isn't recorded. Payroll tax filing, hiring and
-              performance reviews aren't part of Leanport HR today.
+              The Time logs screen in the employee portal is currently preview-only and does not save attendance entries yet.
+              Payroll tax filing, recruiting, and performance reviews are not part of Leanport HR today.
             </p>
           </div>
         </div>
@@ -209,28 +289,28 @@ export const CompanyFeatures = () => {
 /* ================================ Pricing ================================= */
 
 const includedEverywhere = [
-  "Company setup with defaults",
-  "Admin, light admin and employee roles",
-  "Leave requests, approvals and balances",
-  "Employee profiles and documents",
-  "Salary records and PDF slips",
+  "3-step company setup with defaults",
+  "Admin, light admin, and employee roles",
+  "Leave requests, approvals, and balances",
+  "Employee profiles and document vault",
+  "Salary records and PDF salary slips",
   "Real-time and email notifications",
-  "Dashboards, CSV and monthly leave reports",
-  "Company settings",
+  "Dashboards, CSV, and monthly leave reports",
+  "Configurable company settings",
 ];
 
 const pricingFaqs = [
   [
-    "Why isn't there a price on this page?",
-    "Pricing depends on your company and how you want to roll out. Talk to us and we'll share current pricing.",
+    "Why isn't there a fixed price listed here?",
+    "Pricing depends on your company size and rollout preferences. Talk to us and we'll share current pricing tailored to your team.",
   ],
   [
     "Are any modules held back?",
-    "No. Both ways to start include the same modules: leave, employees, documents, salary records, notifications, reports and settings.",
+    "No. Both ways to start include every module: leave, employees, documents, salary records, notifications, reports, and settings.",
   ],
   [
-    "Can we set up before talking to anyone?",
-    "Yes. Company signup is self-serve and takes three steps.",
+    "Can we set up our workspace before talking to anyone?",
+    "Yes. Company signup is self-serve and takes three short steps.",
   ],
 ];
 
@@ -243,8 +323,8 @@ export const CompanyPricing = () => {
     <>
       <PageHero
         eyebrow="Pricing"
-        title="Start on your own, or with us."
-        description="Every workspace includes the same modules. Pricing is shared on request while we finalise our public plans."
+        title="Start on your own, or with a guided rollout."
+        description="Every workspace includes all core modules. Pricing is shared on request while we finalize our public plans."
         actions={false}
       />
       <section className="mk-section mk-section--surface" aria-label="Ways to start">
@@ -253,17 +333,21 @@ export const CompanyPricing = () => {
         </div>
       </section>
 
-      <section className="mk-section" aria-labelledby="included-title">
+      <section className="mk-section mk-section--tinted" aria-labelledby="included-title">
         <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
-          <SectionHeading id="included-title" eyebrow="Included" title="In every workspace." compact />
-          <CheckList items={includedEverywhere} className="sm:grid sm:grid-cols-2 sm:gap-x-8" />
+          <SectionHeading id="included-title" eyebrow="Included" title="Included in every workspace." compact />
+          <div className="mk-card">
+            <CheckList items={includedEverywhere} className="sm:grid sm:grid-cols-2 sm:gap-x-8" />
+          </div>
         </div>
       </section>
 
       <section className="mk-section mk-section--surface" aria-labelledby="pricing-faq-title">
         <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
           <SectionHeading id="pricing-faq-title" eyebrow="FAQ" title="Pricing questions" compact />
-          <FaqList items={pricingFaqs} idPrefix="pricing-faq" />
+          <div className="rounded-2xl border border-[color:var(--mk-line)] bg-[color:var(--mk-paper)] px-6 py-2">
+            <FaqList items={pricingFaqs} idPrefix="pricing-faq" />
+          </div>
         </div>
       </section>
 
@@ -277,37 +361,41 @@ export const CompanyPricing = () => {
 const securityGroups = [
   {
     id: "data",
+    icon: Lock,
     title: "Your data stays in your workspace",
     facts: [
-      ["Separate per company", "Users, employees, leave, salary, documents, settings and notifications are all scoped to your company."],
-      ["Files stay with their owner", "Uploaded documents and salary slips are attached to the right employee in your company."],
+      ["Separate per company", "Users, employees, leave, salary, documents, settings, and notifications are all scoped to your company."],
+      ["Files stay with their owner", "Uploaded documents and generated PDF salary slips are attached to the right employee in your company."],
     ],
   },
   {
     id: "access",
+    icon: UserCheck,
     title: "Access follows roles",
     facts: [
-      ["Role-based workspaces", "Admins, light admins and employees each sign in to a separate, protected area."],
-      ["Checked on every request", "Requests to Leanport HR are checked for a signed-in user and their role, not only hidden in the interface."],
+      ["Role-based workspaces", "Admins, light admins, and employees each sign in to a separate, protected portal."],
+      ["Checked on every request", "Backend endpoints enforce authentication and role authorization on every API call."],
       ["Suspend access instantly", "When an admin suspends an employee, that employee can no longer sign in."],
     ],
   },
   {
     id: "accounts",
+    icon: ShieldCheck,
     title: "Accounts and passwords",
     facts: [
-      ["Hashed passwords", "Passwords are hashed before they are saved; they are never stored in plain text."],
+      ["Hashed passwords", "Passwords are hashed with bcrypt before saving; they are never stored in plain text."],
       ["Employees set their own password", "Invites ask employees to verify their email and create their own password."],
-      ["Password reset by email", "Forgotten passwords are reset through a link sent by email."],
-      ["Sessions end on sign-out", "Signing out ends the session on the server as well as in the browser."],
+      ["Password reset by email", "Forgotten passwords are reset through a time-limited token link sent by email."],
+      ["Sessions end on sign-out", "Signing out removes the session on the server as well as in the browser."],
     ],
   },
   {
     id: "records",
+    icon: Bell,
     title: "A record of what happened",
     facts: [
-      ["Activity history", "Leave and employee events are kept as activity records."],
-      ["Notifications people can find later", "Notifications are stored, so decisions can be found after the moment has passed."],
+      ["Activity history", "Leave and employee events are recorded as activity logs."],
+      ["Stored notifications", "Notifications are persisted in the database so decisions can be reviewed later."],
     ],
   },
 ];
@@ -323,33 +411,45 @@ export const CompanySecurity = () => {
       <PageHero
         eyebrow="Security"
         title="Your people data stays yours."
-        description="What Leanport HR does today to keep each company's records separate and access limited to the right people."
+        description="How Leanport HR isolates each company's workspace, enforces role permissions, and protects user accounts."
         actions={false}
       >
-        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+        <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2">
           {securityGroups.map((g) => (
-            <a key={g.id} href={`#${g.id}`} className="mk-link text-[14px]">
+            <a
+              key={g.id}
+              href={`#${g.id}`}
+              className="rounded-full border border-[color:var(--mk-line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[color:var(--mk-muted)] transition-colors hover:border-[color:var(--mk-primary)] hover:text-[color:var(--mk-primary)]"
+            >
               {g.title}
             </a>
           ))}
         </nav>
       </PageHero>
 
-      {securityGroups.map((g, i) => (
-        <section
-          key={g.id}
-          id={g.id}
-          className={`mk-section mk-anchor ${i % 2 === 0 ? "mk-section--surface" : ""}`}
-          aria-labelledby={`${g.id}-title`}
-        >
-          <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
-            <SectionHeading id={`${g.id}-title`} title={g.title} compact />
-            <FactGrid items={g.facts} />
-          </div>
-        </section>
-      ))}
+      {securityGroups.map((g, i) => {
+        const Icon = g.icon;
+        return (
+          <section
+            key={g.id}
+            id={g.id}
+            className={`mk-section mk-anchor ${i % 2 === 0 ? "mk-section--surface" : "mk-section--tinted"}`}
+            aria-labelledby={`${g.id}-title`}
+          >
+            <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
+              <div>
+                <span className="mk-iconbox mb-3">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <SectionHeading id={`${g.id}-title`} title={g.title} compact />
+              </div>
+              <FactGrid items={g.facts} />
+            </div>
+          </section>
+        );
+      })}
 
-      <section className="mk-section" aria-labelledby="security-questions-title">
+      <section className="mk-section mk-section--surface" aria-labelledby="security-questions-title">
         <div className="mk-container">
           <div className="mk-callout mk-narrow !mx-0">
             <h2 id="security-questions-title" className="mk-h4">
@@ -378,9 +478,9 @@ export const CompanySecurity = () => {
 /* ================================= About ================================== */
 
 const principles = [
-  ["Accurate by default", "Leave, balances, salary records, profiles and documents are treated as connected records, not separate files."],
-  ["Clear roles", "Admins, light admins and employees work in areas that match their responsibility."],
-  ["Honest scope", "We say what Leanport HR does today and what it doesn't, so you can decide with the facts."],
+  ["Accurate by default", "Leave, balances, salary records, profiles, and documents work as connected records, not separate files."],
+  ["Clear roles", "Admins, light admins, and employees work in portals that match their responsibility."],
+  ["Honest scope", "We communicate clearly what Leanport HR supports today so you can evaluate with confidence."],
 ];
 
 export const CompanyAbout = () => {
@@ -393,7 +493,7 @@ export const CompanyAbout = () => {
       <PageHero
         eyebrow="About"
         title="A focused HR workspace for growing teams."
-        description="Leanport HR brings leave, salary records, employee documents and self-service into one place, so HR teams can stop running people operations from spreadsheets and email."
+        description="Leanport HR brings leave, salary records, employee documents, and self-service into one intuitive platform so HR teams can move beyond spreadsheets and email threads."
         actions={false}
       />
 
@@ -407,18 +507,19 @@ export const CompanyAbout = () => {
           />
           <div className="mk-measure flex flex-col gap-4">
             <p className="mk-body">
-              Leave in one sheet, salary in another, documents in a shared folder and approvals in email: each piece works
-              until someone needs the full picture.
+              Leave in one spreadsheet, salary in another, documents in a shared folder, and approvals buried in email:
+              each piece works until someone needs the full picture.
             </p>
             <p className="mk-body">
-              Leanport HR keeps those records together for each company, with a workspace for HR and a self-service portal
-              where employees apply for leave, check balances, see salary history and download their slips.
+              Leanport HR keeps those records connected for each company, with a dedicated workspace for HR and a
+              self-service portal where employees apply for leave, check balances, view salary history, and download their
+              PDF slips.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="mk-section" aria-labelledby="principles-title">
+      <section className="mk-section mk-section--tinted" aria-labelledby="principles-title">
         <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
           <SectionHeading id="principles-title" eyebrow="How we build" title="Three principles." compact />
           <FactGrid items={principles} columns="sm:grid-cols-3" />
@@ -442,7 +543,6 @@ const topics = [
 
 const emptyContact = { name: "", email: "", company: "", topic: "", message: "" };
 
-/* Builds a mailto link from the visible fields; nothing is sent to a server. */
 const buildMailto = ({ name, email, company, topic, message }) => {
   const subject = `Leanport HR: ${topic || "setup discussion"}`;
   const details = [
@@ -467,28 +567,28 @@ export const CompanyContact = () => {
       <PageHero
         eyebrow="Contact"
         title="Talk to us."
-        description="Questions about setup, pricing or your account? Email the team and we'll reply there."
+        description="Questions about setup, pricing, or your account? Reach out to our team and we'll get right back to you."
         actions={false}
       />
 
       <section className="mk-section mk-section--surface" aria-label="Contact options">
         <div className="mk-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
           <div className="flex flex-col gap-6">
-            <div>
-              <h2 className="mk-h4">Email</h2>
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="mk-link mt-2 inline-flex items-center gap-2 text-[16px]">
+            <div className="mk-card">
+              <h2 className="mk-h4">Direct email</h2>
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="mk-link mt-1 inline-flex items-center gap-2 text-[15px]">
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 {SUPPORT_EMAIL}
               </a>
-              <p className="mk-small mt-2">For setup questions, account access, leave, salary slips and the employee portal.</p>
+              <p className="mk-small mt-1">For setup questions, account access, leave, salary slips, and the employee portal.</p>
             </div>
-            <div className="border-t border-[color:var(--mk-line)] pt-6">
+            <div className="mk-callout">
               <h2 className="mk-h4">Already a customer?</h2>
               <p className="mk-small mt-2">
                 <Link to="/login" className="mk-link">
                   Sign in
                 </Link>{" "}
-                or{" "}
+                to your workspace or{" "}
                 <Link to="/forgot-password" className="mk-link">
                   reset your password
                 </Link>
@@ -506,9 +606,9 @@ export const CompanyContact = () => {
             }}
           >
             <h2 id="contact-form-title" className="mk-h3">
-              Write your message
+              Send a message
             </h2>
-            <p className="mk-help">This opens your email app with the message filled in, ready to send to {SUPPORT_EMAIL}.</p>
+            <p className="mk-help">This opens your email app pre-filled with your message to {SUPPORT_EMAIL}.</p>
             <div className="mt-2 grid gap-5 sm:grid-cols-2">
               <div className="mk-formfield">
                 <label htmlFor="contact-name" className="mk-label">
@@ -585,15 +685,15 @@ const faqGroups = [
     items: [
       [
         "What does Leanport HR manage?",
-        "Company setup, employees, leave, salary records and salary slips, documents, notifications, dashboards, reports and company settings.",
+        "Company setup, employees, leave, salary records and salary slips, documents, notifications, dashboards, reports, and company settings.",
       ],
       [
         "Does it track attendance or time?",
-        "Not yet. There is a Time logs screen in the employee portal, but it doesn't save entries, so attendance isn't recorded today.",
+        "Not yet. There is a Time logs screen in the employee portal, but it does not save entries today.",
       ],
       [
         "Is there a mobile app?",
-        "There's no separate app. Leanport HR is a web app that works in the browser on phones, tablets and computers.",
+        "Leanport HR is a responsive web app that works directly in the browser on phones, tablets, and computers.",
       ],
     ],
   },
@@ -603,13 +703,13 @@ const faqGroups = [
     items: [
       [
         "Which roles are supported?",
-        "Admin, light admin and employee. Admins and light admins use the admin workspace; employees use their own portal.",
+        "Admin, light admin, and employee. Admins and light admins use the admin workspace; employees use their self-service portal.",
       ],
       [
         "How do employees get access?",
         "An admin adds the employee, Leanport HR emails an invite, and the employee verifies their email and creates a password.",
       ],
-      ["Can suspended employees sign in?", "No. A suspended employee can't sign in until an admin reactivates them."],
+      ["Can suspended employees sign in?", "No. A suspended employee cannot sign in until an admin reactivates them."],
     ],
   },
   {
@@ -618,7 +718,7 @@ const faqGroups = [
     items: [
       [
         "How are leave balances updated?",
-        "Balances start from your company's leave types and update when a request is approved. Admins can also adjust balances.",
+        "Balances start from your company's leave types and update automatically when a request is approved. Admins can also adjust balances manually.",
       ],
       [
         "Can we generate salary slips?",
@@ -626,7 +726,7 @@ const faqGroups = [
       ],
       [
         "Are reports available?",
-        "Yes. Admin dashboards include leave figures, a monthly leave report by email, CSV download and a yearly leave summary.",
+        "Yes. Admin dashboards include leave figures, a monthly leave report by email, CSV download, and a yearly leave summary.",
       ],
     ],
   },
@@ -642,12 +742,16 @@ export const CompanyFAQ = () => {
       <PageHero
         eyebrow="FAQ"
         title="Questions, answered plainly."
-        description="What Leanport HR supports today, and what it doesn't."
+        description="Everything you need to know about onboarding, roles, leave workflows, salary slips, and reporting."
         actions={false}
       >
-        <nav aria-label="Question groups" className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
+        <nav aria-label="Question groups" className="mt-8 flex flex-wrap gap-2">
           {faqGroups.map((g) => (
-            <a key={g.id} href={`#${g.id}`} className="mk-link text-[14px]">
+            <a
+              key={g.id}
+              href={`#${g.id}`}
+              className="rounded-full border border-[color:var(--mk-line)] bg-white px-3.5 py-1.5 text-[13px] font-semibold text-[color:var(--mk-muted)] transition-colors hover:border-[color:var(--mk-primary)] hover:text-[color:var(--mk-primary)]"
+            >
               {g.category}
             </a>
           ))}
@@ -655,17 +759,19 @@ export const CompanyFAQ = () => {
       </PageHero>
 
       <section className="mk-section mk-section--surface" aria-label="Questions">
-        <div className="mk-container flex flex-col gap-14">
+        <div className="mk-container flex flex-col gap-12">
           {faqGroups.map((g) => (
             <div key={g.id} id={g.id} className="mk-anchor grid gap-6 lg:grid-cols-[4fr_8fr] lg:gap-14">
               <h2 className="mk-h3">{g.category}</h2>
-              <FaqList items={g.items} idPrefix={g.id} />
+              <div className="rounded-2xl border border-[color:var(--mk-line)] bg-[color:var(--mk-paper)] px-6 py-2">
+                <FaqList items={g.items} idPrefix={g.id} />
+              </div>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mk-section" aria-labelledby="more-questions-title">
+      <section className="mk-section mk-section--tinted" aria-labelledby="more-questions-title">
         <div className="mk-container">
           <div className="mk-callout mk-narrow !mx-0">
             <h2 id="more-questions-title" className="mk-h4">
@@ -689,7 +795,6 @@ export const CompanyFAQ = () => {
 };
 
 /* ================================= Legal ================================== */
-/* Plain-language website copy. Pending legal review before formal publication. */
 
 const legalSections = {
   privacy: {

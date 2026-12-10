@@ -1,18 +1,61 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  CalendarCheck,
+  ChevronDown,
+  CircleDollarSign,
+  FolderLock,
+  Menu,
+  Settings2,
+  Users,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { BrandMark } from "../marketing";
 
 const productMenu = [
-  { name: "Time off", description: "Requests, approvals and automatic balances.", href: "/company/features#leave" },
-  { name: "Pay records", description: "Salary history and PDF salary slips.", href: "/company/features#payroll" },
-  { name: "People & files", description: "Employee profiles and documents.", href: "/company/features#directory" },
-  { name: "Settings", description: "Departments, leave types, currencies and prefixes.", href: "/company/features#settings" },
+  {
+    name: "Leave management",
+    description: "Requests, approvals with reasons, and automatic balances.",
+    href: "/company/features#leave",
+    icon: CalendarCheck,
+  },
+  {
+    name: "Salary & PDF slips",
+    description: "Monthly payroll register, paid tracking, and slip downloads.",
+    href: "/company/features#payroll",
+    icon: CircleDollarSign,
+  },
+  {
+    name: "People & profiles",
+    description: "Directory, email invites, IDs, and suspend/reactivate.",
+    href: "/company/features#directory",
+    icon: Users,
+  },
+  {
+    name: "Document vault",
+    description: "Categorized employee file uploads up to 10 MB.",
+    href: "/company/features#documents",
+    icon: FolderLock,
+  },
+  {
+    name: "Dashboards & reports",
+    description: "Live metrics, yearly leave filters, and CSV exports.",
+    href: "/company/features#analytics",
+    icon: BarChart3,
+  },
+  {
+    name: "Company settings",
+    description: "Departments, leave types, currencies, and ID prefixes.",
+    href: "/company/features#settings",
+    icon: Settings2,
+  },
 ];
 
 const navigation = [
-  { name: "Product", submenu: productMenu, href: "/company/features" },
+  { name: "Features", submenu: productMenu, href: "/company/features" },
   { name: "Pricing", href: "/company/pricing" },
   { name: "Security", href: "/company/security" },
   { name: "FAQ", href: "/company/faq" },
@@ -44,14 +87,12 @@ const CompanyHeader = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menus on route change
   useEffect(() => {
     setMenuOpen(false);
     setProductOpen(false);
     setMobileProductOpen(false);
   }, [location.pathname, location.hash]);
 
-  // Escape / outside click closes the product dropdown
   useEffect(() => {
     if (!productOpen) return undefined;
     const onKey = (e) => e.key === "Escape" && setProductOpen(false);
@@ -66,7 +107,6 @@ const CompanyHeader = () => {
     };
   }, [productOpen]);
 
-  // Lock page scroll while the mobile menu is open; Escape closes it
   useEffect(() => {
     if (!menuOpen) return undefined;
     const prev = document.body.style.overflow;
@@ -112,10 +152,7 @@ const CompanyHeader = () => {
                     className={`mk-navlink ${location.pathname === item.href ? "is-active" : ""}`}
                     aria-expanded={productOpen}
                     aria-controls="product-menu"
-                    onClick={(e) =>
-                      // Keyboard (detail 0) toggles; a mouse click after hover keeps it open.
-                      e.detail === 0 ? setProductOpen((o) => !o) : openProduct()
-                    }
+                    onClick={(e) => (e.detail === 0 ? setProductOpen((o) => !o) : openProduct())}
                   >
                     {item.name}
                     <ChevronDown
@@ -126,29 +163,37 @@ const CompanyHeader = () => {
 
                   <div
                     id="product-menu"
-                    className={`absolute left-0 top-full w-[560px] pt-2 transition-opacity duration-150 ${
+                    className={`absolute left-0 top-full w-[620px] pt-2 transition-opacity duration-150 ${
                       productOpen ? "visible opacity-100" : "invisible opacity-0"
                     }`}
                   >
                     <div className="mk-menu">
-                      <ul className="grid grid-cols-2 gap-1 p-2">
-                        {item.submenu.map((sub) => (
-                          <li key={sub.name}>
-                            <Link to={sub.href} tabIndex={productOpen ? 0 : -1} className="mk-menu__item mk-focus">
-                              <span className="mk-menu__title">{sub.name}</span>
-                              <span className="mk-menu__desc">{sub.description}</span>
-                            </Link>
-                          </li>
-                        ))}
+                      <ul className="grid grid-cols-2 gap-1.5 p-2.5">
+                        {item.submenu.map((sub) => {
+                          const Icon = sub.icon;
+                          return (
+                            <li key={sub.name}>
+                              <Link to={sub.href} tabIndex={productOpen ? 0 : -1} className="mk-menu__item mk-focus">
+                                <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-[color:var(--mk-primary-soft)] text-[color:var(--mk-primary)]">
+                                  <Icon className="h-4 w-4" aria-hidden="true" />
+                                </span>
+                                <span>
+                                  <span className="mk-menu__title">{sub.name}</span>
+                                  <span className="mk-menu__desc">{sub.description}</span>
+                                </span>
+                              </Link>
+                            </li>
+                          );
+                        })}
                       </ul>
                       <div className="mk-menu__foot">
-                        <span className="mk-caption">New to Leanport HR? Set up in three steps.</span>
+                        <span className="mk-caption">Ready in 3 steps with pre-built HR defaults.</span>
                         <Link
                           to="/company/features"
                           tabIndex={productOpen ? 0 : -1}
                           className="mk-link inline-flex items-center gap-1 text-[13px]"
                         >
-                          All features <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          Explore all features <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </div>
                     </div>
@@ -169,7 +214,7 @@ const CompanyHeader = () => {
           </ul>
 
           {/* Desktop actions */}
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2.5 lg:flex">
             {dashboardPath ? (
               <Link to={dashboardPath} className="mk-btn mk-btn--primary mk-btn--sm">
                 Go to dashboard
@@ -182,6 +227,7 @@ const CompanyHeader = () => {
                 </Link>
                 <Link to="/company/get-started" className="mk-btn mk-btn--primary mk-btn--sm">
                   Get started
+                  <ArrowRight className="mk-arrow h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </>
             )}
@@ -190,7 +236,7 @@ const CompanyHeader = () => {
           {/* Mobile: sign in + menu toggle */}
           <div className="flex items-center gap-1 lg:hidden">
             {!dashboardPath && (
-              <Link to="/login" className="mk-navlink h-11">
+              <Link to="/login" className="mk-navlink">
                 Sign in
               </Link>
             )}
@@ -210,7 +256,7 @@ const CompanyHeader = () => {
         {/* Mobile menu */}
         <div
           id="mobile-menu"
-          className={`fixed inset-x-0 top-14 z-50 flex h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] flex-col bg-[color:var(--mk-surface)] lg:hidden ${
+          className={`fixed inset-x-0 top-16 z-50 flex h-[calc(100vh-4rem)] h-[calc(100dvh-4rem)] flex-col bg-[color:var(--mk-surface)] lg:hidden ${
             menuOpen ? "" : "hidden"
           }`}
         >
@@ -241,8 +287,8 @@ const CompanyHeader = () => {
                           </li>
                         ))}
                         <li>
-                          <Link to="/company/features" className="mk-mobilenav__link text-[15px]">
-                            All features
+                          <Link to="/company/features" className="mk-mobilenav__link text-[15px] text-[color:var(--mk-primary)]">
+                            Explore all features
                           </Link>
                         </li>
                       </ul>

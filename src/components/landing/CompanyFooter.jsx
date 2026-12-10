@@ -5,22 +5,27 @@ const footerLinks = [
   {
     title: "Product",
     links: [
-      { name: "Features", href: "/company/features" },
+      { name: "Leave management", href: "/company/features#leave" },
+      { name: "Salary & PDF slips", href: "/company/features#payroll" },
+      { name: "People & documents", href: "/company/features#directory" },
+      { name: "Dashboards & reports", href: "/company/features#analytics" },
+      { name: "Company settings", href: "/company/features#settings" },
+    ],
+  },
+  {
+    title: "Platform",
+    links: [
+      { name: "All features", href: "/company/features" },
       { name: "Pricing", href: "/company/pricing" },
       { name: "Security", href: "/company/security" },
-      { name: "Get started", href: "/company/get-started" },
+      { name: "Create workspace", href: "/company/get-started" },
     ],
   },
   {
-    title: "Company",
+    title: "Company & Help",
     links: [
       { name: "About", href: "/company/about" },
-      { name: "Contact", href: "/company/contact" },
-    ],
-  },
-  {
-    title: "Help",
-    links: [
+      { name: "Contact us", href: "/company/contact" },
       { name: "FAQ", href: "/company/faq" },
       { name: "Sign in", href: "/login" },
       { name: "Forgot password", href: "/forgot-password" },
@@ -48,14 +53,14 @@ const CompanyFooter = () => {
       <h2 id="footer-heading" className="sr-only">
         Footer
       </h2>
-      <div className="mk-container pb-8 pt-12 lg:pt-16">
+      <div className="mk-container pb-10 pt-14 lg:pt-16">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
             <BrandMark />
-            <p className="mk-small mt-3 max-w-[320px]">
-              Leave, salary records, employee documents and self-service in one HR workspace.
+            <p className="mk-small mt-4 max-w-[300px]">
+              One modern HR workspace for leave approvals, payroll records, employee documents, and self-service.
             </p>
-            <a href="mailto:support@leanporthr.com" className="mk-footer__link mt-3">
+            <a href="mailto:support@leanporthr.com" className="mk-footer__link mt-3 font-medium text-[color:var(--mk-primary)]">
               support@leanporthr.com
             </a>
           </div>
@@ -63,7 +68,7 @@ const CompanyFooter = () => {
           {footerLinks.map((section) => (
             <nav key={section.title} aria-label={section.title}>
               <h3 className="mk-footer__heading">{section.title}</h3>
-              <ul className="flex flex-col">
+              <ul className="flex flex-col gap-0.5">
                 {section.links.map((link) => (
                   <li key={link.name}>
                     <Link to={link.href} className="mk-footer__link">
@@ -83,8 +88,9 @@ const CompanyFooter = () => {
           ))}
         </div>
 
-        <div className="mt-10 border-t border-[color:var(--mk-line)] pt-6">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[color:var(--mk-line)] pt-6 sm:flex-row sm:items-center">
           <p className="mk-caption">&copy; {currentYear} Leanport HR. All rights reserved.</p>
+          <p className="mk-caption">Built for HR teams &amp; employee self-service.</p>
         </div>
       </div>
     </footer>

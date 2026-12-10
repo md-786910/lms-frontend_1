@@ -78,10 +78,10 @@ const EmployeeLayout = () => {
 
   const menuItems = [
     { icon: LayoutDashboard, label: "Dashboard", path: "/employee/dashboard", group: "Overview", tone: "blue" },
-    { icon: Calendar, label: "Leave", path: "/employee/leave", group: "Self-service", tone: "green" },
-    { icon: IndianRupee, label: "Salary", path: "/employee/salary", group: "Self-service", tone: "amber" },
-    { icon: User, label: "Profile", path: "/employee/profile", group: "Account", tone: "teal" },
-    { icon: Settings, label: "Settings", path: "/employee/settings/reset-password", group: "Account", tone: "slate" },
+    { icon: Calendar, label: "Leave", path: "/employee/leave", group: "Leave & pay", tone: "green" },
+    { icon: IndianRupee, label: "Salary", path: "/employee/salary", group: "Leave & pay", tone: "amber" },
+    { icon: User, label: "Profile", path: "/employee/profile", group: "My account", tone: "teal" },
+    { icon: Settings, label: "Settings", path: "/employee/settings/reset-password", group: "My account", tone: "slate" },
   ];
 
   const quickActions = [
@@ -171,7 +171,7 @@ const EmployeeLayout = () => {
           </div>
 
           <nav className="lp-sidebar__nav">
-            {["Overview", "Self-service", "Account"].map((group) => {
+            {["Overview", "Leave & pay", "My account"].map((group) => {
               const items = menuItems.filter((item) => item.group === group);
               if (!items.length) return null;
               return (
