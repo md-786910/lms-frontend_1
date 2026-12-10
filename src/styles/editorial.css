@@ -1,0 +1,174 @@
+/*
+ * LeanPort HR — "Editorial clarity" for the product (admin + employee portals).
+ *
+ * Brings the public website's look (src/styles/marketing.css) into the app:
+ * warm paper canvas, white surfaces separated by hairlines instead of shadows,
+ * serif page titles, uppercase overlines, one brand blue for actions and the
+ * active nav item. Only status colours (green / amber / orange / red) keep a
+ * tint. CSS only: imported last in src/index.css, no component changes.
+ * Light theme only: the .dark tokens are left untouched.
+ */
+
+/* ── 1. Tokens: website palette mapped onto the app tokens ── */
+:root:not(.dark) {
+  --lp-canvas: #fafaf7;            /* mk-paper */
+  --lp-surface: #ffffff;
+  --lp-surface-sunken: #f3f2ed;    /* mk-sunken */
+  --lp-surface-hover: #f6f5f0;
+  --lp-border: #e2e0d8;            /* mk-line (hairline) */
+  --lp-border-strong: #cbd5e1;
+  --lp-ink: #0f172a;
+  --lp-ink-muted: #475569;
+  --lp-ink-subtle: #64748b;
+  --lp-info: #2563eb;              /* fold indigo into brand blue */
+  --lp-info-soft: #eff6ff;
+  --lp-accent: #2563eb;
+  --lp-accent-soft: #eff6ff;
+  --lp-accent-ink: #1e3a8a;
+  --lp-on-accent: #ffffff;
+  --lp-highlight: #fde68a;         /* mk-highlight */
+
+  /* hairlines instead of shadows on resting surfaces; overlays keep depth */
+  --lp-shadow-xs: none;
+  --lp-shadow-sm: none;
+  --lp-shadow-md: 0 12px 24px -8px rgba(15, 23, 42, .16), 0 2px 4px rgba(15, 23, 42, .06);
+  --lp-shadow-lg: 0 24px 48px -16px rgba(15, 23, 42, .18), 0 2px 6px rgba(15, 23, 42, .06);
+
+  --lp-font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* shadcn HSL variables */
+  --background: 60 23% 97.5%;      /* #fafaf7 */
+  --secondary: 50 18% 94%;         /* #f3f2ed */
+  --muted: 50 18% 94%;
+  --accent: 50 22% 95.5%;          /* #f6f5f0 */
+  --border: 48 14% 86%;            /* #e2e0d8 */
+  --input: 214 32% 84%;            /* field borders a step stronger than hairlines */
+}
+
+/* Decorative tones collapse to one brand blue; status tones keep their colour. */
+:root:not(.dark) :is(.lp-tone--blue, .lp-tone--violet, .lp-tone--teal, .lp-tone--sky, .lp-tone--pink) {
+  --t-soft: #eff6ff; --t-border: #dbeafe; --t-strong: #2563eb; --t-ink: #1d4ed8;
+}
+:root:not(.dark) .lp-tone--slate { --t-soft: #f3f2ed; --t-border: #e2e0d8; --t-strong: #334155; --t-ink: #334155; }
+
+/* ── 2. Shell: white sidebar + top bar on paper, hairline dividers ── */
+:root:not(.dark) .lp-sshell__side { --lp-sidebar: #ffffff; --lp-sidebar-hover: #f6f5f0; --lp-sidebar-muted: #334155; border-right: 1px solid var(--lp-border); }
+:root:not(.dark) .lp-sshell .lp-sidebar { background: #ffffff; }
+.lp-sshell .lp-sidebar__brand { border-bottom-color: var(--lp-border); }
+.lp-sshell .lp-sidebar__logo { background: var(--lp-primary); color: #fff; border-radius: 6px; }
+.lp-sidebar__group { font-size: 11px; letter-spacing: .08em; color: var(--lp-ink-subtle); }
+
+.lp-sshell .lp-navitem { color: #334155; font-weight: 500; }
+.lp-sshell .lp-navitem:hover { background: var(--lp-surface-hover); color: var(--lp-ink); }
+/* plain line icons, no coloured chips */
+.lp-sshell .lp-navitem__icon,
+.lp-sshell .lp-navitem.is-active .lp-navitem__icon { width: 20px; height: 20px; background: transparent; color: currentColor; border: 0; }
+.lp-sshell .lp-navitem__icon svg { width: 16px; height: 16px; }
+/* active item: soft blue, blue text, like the website mockup */
+.lp-sshell .lp-navitem.is-active { background: var(--lp-primary-soft); color: var(--lp-primary-hover); font-weight: 600; box-shadow: none; }
+.lp-sshell .lp-navitem.is-active svg { color: var(--lp-primary); }
+.lp-sshell .lp-navitem.is-active::before { content: none; }
+.lp-sshell .lp-navitem__count { background: var(--lp-surface-sunken); color: var(--lp-ink-muted); }
+.lp-sshell .lp-navitem.is-active .lp-navitem__count { background: #fff; color: var(--lp-primary-hover); }
+.lp-sshell .lp-sidebar__user { background: var(--lp-canvas); border: 1px solid var(--lp-border); }
+.lp-sshell .lp-sidebar__foot .lp-avatar { background: var(--lp-primary-soft); color: var(--lp-primary-hover); }
+
+.lp-sshell__head { background: #ffffff; border-bottom: 1px solid var(--lp-border); box-shadow: none; }
+.lp-sshell__head .lp-sshell__current { color: var(--lp-ink); }
+.lp-sshell__head .lp-iconbtn,
+.lp-sshell__head .lp-topbar__user { border-color: var(--lp-border); box-shadow: none; }
+
+/* ── 3. Page header: editorial — overline, serif title, lead; no card ── */
+.lp-pagehero,
+:root:not(.dark) .lp-pagehero { padding: 4px 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.lp-pagehero::before, .lp-pagehero::after { content: none; }
+.lp-pagehero__icon { display: none; }
+.lp-pagehero__eyebrow { margin-bottom: 6px; font-size: 11px; line-height: 16px; letter-spacing: .08em; color: var(--lp-ink-muted); }
+.lp-pagehero__title {
+  font-family: var(--lp-font-display, "Source Serif 4", Georgia, serif);
+  font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -.01em; color: var(--lp-ink);
+}
+.lp-pagehero__sub { margin-top: 6px; font-size: 14px; line-height: 22px; color: var(--lp-ink-muted); max-width: 68ch; }
+@media (max-width: 640px) {
+  .lp-pagehero { padding: 0; }
+  .lp-pagehero__title { font-size: 24px; line-height: 30px; }
+}
+
+/* ── 4. Stat tiles: white card, hairline, label + small blue icon on top ── */
+.lp-stattile {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label icon" "value value" "note note";
+  row-gap: 6px;
+  padding: 16px;
+  background: var(--lp-surface);
+  border: 1px solid var(--lp-border);
+  border-radius: var(--lp-radius-lg);
+  box-shadow: none;
+}
+.lp-stattile::before, .lp-stattile::after { content: none; }
+.lp-stattile:hover { box-shadow: none; }
+.lp-stattile.is-clickable:hover { border-color: var(--lp-border-strong); box-shadow: none; transform: none; }
+.lp-stattile__label { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--lp-ink-muted); white-space: normal; }
+.lp-stattile__icon { align-self: start; width: 20px; height: 20px; border: 0; border-radius: 0; background: transparent; color: var(--t-strong); box-shadow: none; }
+.lp-stattile__icon svg { width: 18px; height: 18px; }
+.lp-stattile__value { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
+.lp-stattile__note { font-size: 12px; line-height: 16px; color: var(--lp-ink-muted); }
+.lp-stattile.lp-tone--green .lp-stattile__note { color: var(--lp-success); }
+
+/* ── 5. Cards & panels: hairline frames, no shadow ── */
+.lp-card, .lp-card-root, .lp-table-wrap { border-color: var(--lp-border); box-shadow: none; }
+.lp-sectionhead { border-bottom: 1px solid var(--lp-border); }
+.lp-sectionhead__title { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.lp-sectionhead__sub { color: var(--lp-ink-subtle); }
+
+/* Icon tiles: quiet outline squares; decorative tones read as ink */
+.lp-icontile { background: var(--lp-surface); border: 1px solid var(--lp-border); color: var(--t-strong); }
+:root:not(.dark) :is(.lp-icontile, .lp-friendlyempty__icon):is(.lp-tone--blue, .lp-tone--violet, .lp-tone--teal, .lp-tone--sky, .lp-tone--pink, .lp-tone--slate) { color: #334155; }
+.lp-friendlyempty__icon { background: var(--lp-surface-sunken); border: 0; }
+
+/* Hints: website callout — sunken paper, no border (status tones keep tint) */
+.lp-hint { border-radius: var(--lp-radius-md); }
+:root:not(.dark) .lp-hint:is(.lp-tone--blue, .lp-tone--violet, .lp-tone--teal, .lp-tone--sky, .lp-tone--pink, .lp-tone--slate) {
+  background: var(--lp-surface-sunken); border-color: transparent;
+}
+:root:not(.dark) .lp-hint:is(.lp-tone--blue, .lp-tone--violet, .lp-tone--teal, .lp-tone--sky, .lp-tone--pink, .lp-tone--slate) > svg { color: var(--lp-ink-muted); }
+
+/* ── 6. Tables: paper header row, overline labels, hairlines ── */
+.lp-table th,
+.lp-friendly-th { background: var(--lp-canvas); color: var(--lp-ink-subtle); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--lp-border); }
+.lp-table td { border-bottom-color: var(--lp-border); }
+.lp-table tbody tr:hover td { background: var(--lp-surface-hover); }
+
+/* ── 7. Tabs, badges, modals ── */
+.lp-tabs--segmented { background: var(--lp-surface-sunken); }
+.lp-tabs--segmented .lp-tab.is-active { box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+.lp-tabs--underline .lp-tab.is-active { color: var(--lp-ink); }
+.lp-badge { border-radius: var(--lp-radius-sm); font-weight: 600; }
+.lp-modal__panel { border-color: var(--lp-border); }
+.lp-modal__title { font-family: var(--lp-font-display, "Source Serif 4", Georgia, serif); font-size: 22px; line-height: 28px; }
+.lp-modal__foot { background: var(--lp-canvas); }
+
+/* Primary buttons keep the website's tiny lift so they read as the main action */
+.lp-btn--lp-primary { box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+
+/* ── 8. Approve / reject: quieter outline style ── */
+.lp-actbtn.lp-actbtn--approve { background: var(--lp-surface); border-color: #b7e2c4; }
+.lp-actbtn.lp-actbtn--reject { background: var(--lp-surface); border-color: #f5c4c4; }
+
+/* ── 9. "How this is worked out" explainer (kit HowItWorks) ──
+   Website callout + annotation dots: sunken paper, yellow numbered steps. */
+.lp-how { border: 1px solid var(--lp-border); border-radius: var(--lp-radius-lg); background: var(--lp-canvas); }
+.lp-how__summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; cursor: pointer; list-style: none; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--lp-ink); border-radius: var(--lp-radius-lg); }
+.lp-how__summary::-webkit-details-marker { display: none; }
+.lp-how__summary:hover { background: var(--lp-surface-hover); }
+.lp-how__summary:focus-visible { outline: 2px solid var(--lp-focus); outline-offset: 2px; }
+.lp-how__q { display: inline-flex; flex: none; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid var(--lp-border-strong); background: var(--lp-surface); color: var(--lp-ink-muted); font-size: 12px; font-weight: 600; }
+.lp-how__chev { flex: none; width: 16px; height: 16px; color: var(--lp-ink-subtle); transition: transform .15s; }
+.lp-how[open] .lp-how__chev { transform: rotate(180deg); }
+.lp-how[open] .lp-how__summary { border-bottom: 1px solid var(--lp-border); border-radius: var(--lp-radius-lg) var(--lp-radius-lg) 0 0; }
+.lp-how__steps { list-style: none; margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.lp-how__steps li { display: flex; gap: 10px; font-size: 13px; line-height: 20px; color: var(--lp-ink-muted); }
+.lp-how__steps li strong { color: var(--lp-ink); font-weight: 600; }
+.lp-how__steps b { flex: none; width: 20px; height: 20px; border-radius: 9999px; background: var(--lp-highlight, #fde68a); color: var(--lp-ink); font-size: 12px; line-height: 20px; text-align: center; font-weight: 600; }
+.lp-how__foot { margin: 0; padding: 0 12px 12px 42px; font-size: 12px; line-height: 18px; color: var(--lp-ink-subtle); }
+.dark .lp-how__steps b { background: #fde68a; color: #0f172a; }

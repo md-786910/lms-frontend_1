@@ -113,7 +113,7 @@ const Login = () => {
       }
     >
       <div>
-        <h1 className="m-0 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-lp-ink">Sign in</h1>
+        <h1 className="mk-auth__heading">Sign in</h1>
         <p className="mt-2 text-[15px] text-lp-ink-muted">Enter your work email and password to continue.</p>
       </div>
 

@@ -1,40 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import {
-  ArrowRight,
-  BarChart3,
-  Bell,
-  CalendarCheck,
-  ChevronDown,
-  CircleDollarSign,
-  Clock,
-  FolderCheck,
-  Menu,
-  Settings2,
-  Users,
-  X,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { BrandMark } from "../marketing";
 
 const productMenu = [
-  { name: "Leave management", description: "Requests, approvals and automatic balances.", href: "/company/features#leave", icon: CalendarCheck },
-  { name: "Employee records", description: "Profiles, history, suspend and reactivate.", href: "/company/features#directory", icon: Users },
-  { name: "Salary & payroll", description: "Monthly salaries and PDF salary slips.", href: "/company/features#payroll", icon: CircleDollarSign },
-  { name: "Documents", description: "Categorised uploads for every employee.", href: "/company/features#documents", icon: FolderCheck },
-  { name: "Notifications", description: "Real-time and stored alerts for every role.", href: "/company/features", icon: Bell },
-  { name: "Time logs", description: "Clock in, clock out and monthly summaries.", href: "/company/features", icon: Clock },
-  { name: "Reports & dashboards", description: "Metrics, CSV downloads and email reports.", href: "/company/features#analytics", icon: BarChart3 },
-  { name: "Company settings", description: "Departments, designations, leave types and more.", href: "/company/features#settings", icon: Settings2 },
+  { name: "Time off", description: "Requests, approvals and automatic balances.", href: "/company/features#leave" },
+  { name: "Pay records", description: "Salary history and PDF salary slips.", href: "/company/features#payroll" },
+  { name: "People & files", description: "Employee profiles and documents.", href: "/company/features#directory" },
+  { name: "Settings", description: "Departments, leave types, currencies and prefixes.", href: "/company/features#settings" },
 ];
 
 const navigation = [
   { name: "Product", submenu: productMenu, href: "/company/features" },
-  { name: "Services", href: "/company/services" },
   { name: "Pricing", href: "/company/pricing" },
-  { name: "Why us", href: "/company/why-us" },
+  { name: "Security", href: "/company/security" },
+  { name: "FAQ", href: "/company/faq" },
   { name: "About", href: "/company/about" },
-  { name: "Contact", href: "/company/contact" },
 ];
 
 const CompanyHeader = () => {
@@ -111,11 +93,11 @@ const CompanyHeader = () => {
         Skip to content
       </a>
       <header className={`mk-header ${scrolled || menuOpen ? "is-scrolled" : ""}`}>
-        <nav className="mk-container flex h-16 items-center justify-between gap-4" aria-label="Main">
+        <nav className="mk-container mk-header__bar flex items-center justify-between gap-6" aria-label="Main">
           <BrandMark />
 
           {/* Desktop navigation */}
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden flex-1 items-center gap-1 lg:flex">
             {navigation.map((item) =>
               item.submenu ? (
                 <li
@@ -144,38 +126,27 @@ const CompanyHeader = () => {
 
                   <div
                     id="product-menu"
-                    className={`absolute left-1/2 top-full w-[640px] -translate-x-1/2 pt-3 transition-all duration-150 ${
-                      productOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0"
+                    className={`absolute left-0 top-full w-[560px] pt-2 transition-opacity duration-150 ${
+                      productOpen ? "visible opacity-100" : "invisible opacity-0"
                     }`}
                   >
-                    <div className="overflow-hidden rounded-xl border border-lp-border bg-lp-surface shadow-lg">
-                      <ul className="grid grid-cols-2 gap-1 p-3">
+                    <div className="mk-menu">
+                      <ul className="grid grid-cols-2 gap-1 p-2">
                         {item.submenu.map((sub) => (
                           <li key={sub.name}>
-                            <Link
-                              to={sub.href}
-                              tabIndex={productOpen ? 0 : -1}
-                              className="mk-focus group flex items-start gap-3 rounded-lg p-3 transition-colors hover:bg-lp-hover"
-                            >
-                              <span className="mk-icon !h-9 !w-9 group-hover:bg-lp-primary group-hover:text-white">
-                                <sub.icon className="!h-4 !w-4" aria-hidden="true" />
-                              </span>
-                              <span>
-                                <span className="block text-[14px] font-semibold text-lp-ink">{sub.name}</span>
-                                <span className="mt-0.5 block text-[13px] leading-[18px] text-lp-ink-muted">
-                                  {sub.description}
-                                </span>
-                              </span>
+                            <Link to={sub.href} tabIndex={productOpen ? 0 : -1} className="mk-menu__item mk-focus">
+                              <span className="mk-menu__title">{sub.name}</span>
+                              <span className="mk-menu__desc">{sub.description}</span>
                             </Link>
                           </li>
                         ))}
                       </ul>
-                      <div className="flex items-center justify-between border-t border-lp-border bg-lp-canvas px-6 py-3">
-                        <span className="text-[13px] text-lp-ink-muted">New to Leanport HR? Set up in three steps.</span>
+                      <div className="mk-menu__foot">
+                        <span className="mk-caption">New to Leanport HR? Set up in three steps.</span>
                         <Link
                           to="/company/features"
                           tabIndex={productOpen ? 0 : -1}
-                          className="mk-focus inline-flex items-center gap-1 rounded text-[13px] font-semibold text-lp-primary-ink hover:underline"
+                          className="mk-link inline-flex items-center gap-1 text-[13px]"
                         >
                           All features <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
@@ -206,34 +177,40 @@ const CompanyHeader = () => {
               </Link>
             ) : (
               <>
-                <Link to="/login" className="mk-btn mk-btn--ghost mk-btn--sm">
+                <Link to="/login" className="mk-navlink">
                   Sign in
                 </Link>
                 <Link to="/company/get-started" className="mk-btn mk-btn--primary mk-btn--sm">
                   Get started
-                  <ArrowRight className="mk-arrow h-4 w-4" aria-hidden="true" />
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile toggle */}
-          <button
-            type="button"
-            className="mk-focus inline-flex h-10 w-10 items-center justify-center rounded-md border border-lp-border bg-lp-surface text-lp-ink shadow-xs transition-colors hover:bg-lp-hover lg:hidden"
-            onClick={() => setMenuOpen((o) => !o)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile: sign in + menu toggle */}
+          <div className="flex items-center gap-1 lg:hidden">
+            {!dashboardPath && (
+              <Link to="/login" className="mk-navlink h-11">
+                Sign in
+              </Link>
+            )}
+            <button
+              type="button"
+              className="mk-iconbtn"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </div>
         </nav>
 
         {/* Mobile menu */}
         <div
           id="mobile-menu"
-          className={`fixed inset-x-0 top-16 z-50 flex h-[calc(100vh-4rem)] h-[calc(100dvh-4rem)] flex-col bg-lp-surface lg:hidden ${
+          className={`fixed inset-x-0 top-14 z-50 flex h-[calc(100vh-3.5rem)] h-[calc(100dvh-3.5rem)] flex-col bg-[color:var(--mk-surface)] lg:hidden ${
             menuOpen ? "" : "hidden"
           }`}
         >
@@ -246,29 +223,28 @@ const CompanyHeader = () => {
                       type="button"
                       onClick={() => setMobileProductOpen((o) => !o)}
                       aria-expanded={mobileProductOpen}
-                      className="mk-focus flex w-full items-center justify-between rounded-md px-3 py-3 text-[16px] font-medium text-lp-ink hover:bg-lp-hover"
+                      className="mk-mobilenav__link"
                     >
                       {item.name}
                       <ChevronDown
-                        className={`h-5 w-5 text-lp-ink-subtle transition-transform ${mobileProductOpen ? "rotate-180" : ""}`}
+                        className={`h-5 w-5 transition-transform ${mobileProductOpen ? "rotate-180" : ""}`}
                         aria-hidden="true"
                       />
                     </button>
                     {mobileProductOpen && (
-                      <ul className="mb-2 mt-1 grid gap-1 sm:grid-cols-2">
+                      <ul className="mb-2 ml-3 mt-1 flex flex-col gap-1 border-l border-[color:var(--mk-line)] pl-2">
                         {item.submenu.map((sub) => (
                           <li key={sub.name}>
-                            <Link
-                              to={sub.href}
-                              className="mk-focus flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-lp-hover"
-                            >
-                              <span className="mk-icon !h-8 !w-8">
-                                <sub.icon className="!h-4 !w-4" aria-hidden="true" />
-                              </span>
-                              <span className="text-[14px] font-medium text-lp-ink">{sub.name}</span>
+                            <Link to={sub.href} className="mk-mobilenav__link text-[15px]">
+                              {sub.name}
                             </Link>
                           </li>
                         ))}
+                        <li>
+                          <Link to="/company/features" className="mk-mobilenav__link text-[15px]">
+                            All features
+                          </Link>
+                        </li>
                       </ul>
                     )}
                   </li>
@@ -277,9 +253,7 @@ const CompanyHeader = () => {
                     <Link
                       to={item.href}
                       aria-current={isActive(item.href) ? "page" : undefined}
-                      className={`mk-focus block rounded-md px-3 py-3 text-[16px] font-medium hover:bg-lp-hover ${
-                        isActive(item.href) ? "text-lp-primary-ink" : "text-lp-ink"
-                      }`}
+                      className="mk-mobilenav__link"
                     >
                       {item.name}
                     </Link>
@@ -287,13 +261,17 @@ const CompanyHeader = () => {
                 )
               )}
               <li>
-                <Link to="/company/faq" className="mk-focus block rounded-md px-3 py-3 text-[16px] font-medium text-lp-ink hover:bg-lp-hover">
-                  FAQ
+                <Link
+                  to="/company/contact"
+                  aria-current={isActive("/company/contact") ? "page" : undefined}
+                  className="mk-mobilenav__link"
+                >
+                  Contact
                 </Link>
               </li>
             </ul>
           </div>
-          <div className="border-t border-lp-border bg-lp-surface">
+          <div className="border-t border-[color:var(--mk-line)] bg-[color:var(--mk-surface)]">
             <div className="mk-container grid gap-2 py-4 sm:grid-cols-2">
               {dashboardPath ? (
                 <Link to={dashboardPath} className="mk-btn mk-btn--primary sm:col-span-2">
@@ -301,11 +279,11 @@ const CompanyHeader = () => {
                 </Link>
               ) : (
                 <>
+                  <Link to="/company/get-started" className="mk-btn mk-btn--primary">
+                    Create your workspace
+                  </Link>
                   <Link to="/login" className="mk-btn mk-btn--secondary">
                     Sign in
-                  </Link>
-                  <Link to="/company/get-started" className="mk-btn mk-btn--primary">
-                    Get started
                   </Link>
                 </>
               )}

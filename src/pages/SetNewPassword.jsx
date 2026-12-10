@@ -4,10 +4,11 @@ import { useFormValidation } from '../hooks/useFormValidation';
 import { userAPI } from '../api/authapi/authAPI';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Building2, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import AuthShell from '@/components/marketing/AuthShell';
 import { jwtDecode } from 'jwt-decode';
 
 const SetNewPassword = () => {
@@ -79,41 +80,22 @@ const SetNewPassword = () => {
   };
 
   return (
-    <div className="lp-auth">
-      <aside className="lp-auth__art lp-tone--blue border-r border-lp-border text-lp-ink">
-        <div className="lp-auth__brand relative">
-          <span className="lp-sidebar__logo">
-            <Building2 className="h-4 w-4" />
-          </span>
-          <b className="font-semibold text-lp-ink">Leanport HR</b>
-        </div>
-        <div className="relative">
-          <h1 className="lp-auth__headline text-lp-ink">
-            Welcome aboard. <span className="text-lp-primary">Let's activate your account.</span>
-          </h1>
-          <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
-            Choose a strong password to finish setting up your employee account.
-          </p>
-        </div>
-        <p className="relative text-[13px] text-lp-ink-subtle">Leanport HR · Enterprise Workforce Suite</p>
-      </aside>
-
-      <main className="lp-auth__main relative bg-lp-surface">
-        <div className="mb-4 flex w-full max-w-[400px] items-center gap-3 min-[901px]:hidden">
-          <span className="lp-sidebar__logo">
-            <Building2 className="h-4 w-4" />
-          </span>
-          <span className="text-[15px] font-semibold text-lp-ink">
-            Leanport <span className="text-lp-ink-subtle">HR</span>
-          </span>
-        </div>
-
-        <div className="w-full max-w-[400px]">
+    <AuthShell
+      title="Welcome aboard. Let's activate your account."
+      subtitle="Choose a password to finish setting up your employee account."
+      topAction={
+        <Link to="/login" className="mk-link inline-flex items-center gap-1.5">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to login
+        </Link>
+      }
+    >
+        <div className="w-full">
           <Card className="border-0 bg-lp-surface shadow-none">
             <CardHeader className="gap-1 px-0 pt-0 pb-4">
-              <CardTitle className="text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">
+              <h1 className="mk-auth__heading">
                 Set new password
-              </CardTitle>
+              </h1>
               <CardDescription className="text-sm text-lp-ink-muted">
                 Enter a strong password below to activate your account
               </CardDescription>
@@ -129,10 +111,11 @@ const SetNewPassword = () => {
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
                   <div className="space-y-1.5">
-                    <Label className="text-[13px] font-medium text-lp-ink">Email</Label>
+                    <Label htmlFor="activation-email" className="text-[13px] font-medium text-lp-ink">Email</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-3 h-4 w-4 text-lp-ink-subtle" />
                       <Input
+                        id="activation-email"
                         value={email}
                         disabled
                         className="h-10 pl-9"
@@ -213,7 +196,7 @@ const SetNewPassword = () => {
                   </Button>
                 </form>
               )}
-              <p className="lp-auth__foot text-center">
+              <p className="mk-small mt-6 text-center">
                 Already activated?{' '}
                 <Link to="/login" className="font-medium text-lp-primary-ink hover:underline">
                   Sign in
@@ -222,8 +205,7 @@ const SetNewPassword = () => {
             </CardContent>
           </Card>
         </div>
-      </main>
-    </div>
+    </AuthShell>
   );
 };
 

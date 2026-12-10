@@ -108,14 +108,55 @@ export const BrandMark = ({ to = "/company", inverted = false, className = "" })
 );
 
 /* ------------------------------------------------------------------ */
-/* Section heading                                                     */
+/* Section heading — overline, serif H2, optional lead                 */
 /* ------------------------------------------------------------------ */
-export const SectionHeading = ({ eyebrow, title, description, align = "center", className = "" }) => (
-  <div
-    className={`${align === "center" ? "mx-auto text-center" : ""} max-w-[720px] ${className}`}
-  >
-    {eyebrow && <p className="mk-eyebrow">{eyebrow}</p>}
-    <h2 className="mk-h2 mt-3">{title}</h2>
+export const SectionHeading = ({
+  eyebrow,
+  title,
+  description,
+  align = "left",
+  compact = false,
+  id,
+  className = "",
+}) => (
+  <div className={`mk-measure ${align === "center" ? "mx-auto text-center" : ""} ${className}`}>
+    {eyebrow && <p className="mk-overline">{eyebrow}</p>}
+    <h2 id={id} className={`mk-h2 ${compact ? "mk-h2--compact" : ""} ${eyebrow ? "mt-3" : ""}`}>
+      {title}
+    </h2>
     {description && <p className="mk-lead mt-4">{description}</p>}
   </div>
 );
+
+/* ------------------------------------------------------------------ */
+/* Page hero — inner pages: overline, serif H1, lead, optional CTAs    */
+/* ------------------------------------------------------------------ */
+export const PageHero = ({ eyebrow, title, description, actions = true, children }) => (
+  <section className="mk-section mk-section--flush" aria-labelledby="page-title">
+    <div className="mk-container">
+      <div className="mk-measure">
+        {eyebrow && <p className="mk-overline">{eyebrow}</p>}
+        <h1 id="page-title" className={`mk-h1 ${eyebrow ? "mt-3" : ""}`}>
+          {title}
+        </h1>
+        {description && <p className="mk-lead mt-4">{description}</p>}
+        {actions && (
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link to="/company/get-started" className="mk-btn mk-btn--primary mk-btn--lg">
+              Create your workspace
+            </Link>
+            <Link to="/company/contact" className="mk-btn mk-btn--secondary mk-btn--lg">
+              Talk to us
+            </Link>
+          </div>
+        )}
+        {children}
+      </div>
+    </div>
+  </section>
+);
+
+export { default as ScreenshotFrame } from "./ScreenshotFrame";
+export { default as PricingPaths } from "./PricingPaths";
+export { default as FaqList } from "./FaqList";
+export { default as ClosingCta } from "./ClosingCta";

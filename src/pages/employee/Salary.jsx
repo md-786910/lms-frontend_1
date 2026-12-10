@@ -24,7 +24,7 @@ import dayjs from "dayjs";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { toast } from "sonner";
 import axiosInstance from "../../api/axiosInstance";
-import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty, HowItWorks } from "@/components/kit";
 
 const getStatusColor = (status) => {
   switch (status) {
@@ -213,6 +213,27 @@ const Salary = () => {
               You keep <span className="font-semibold tabular-nums text-lp-ink">{netRetention.toFixed(0)}%</span> of your gross pay
             </p>
           </div>
+
+          <HowItWorks
+            title="How is my pay worked out?"
+            steps={[
+              <>
+                <strong>Gross salary</strong> is your basic salary plus allowances (HRA, CCA and bonus).
+              </>,
+              <>
+                <strong>Deductions</strong> here are your provident fund (PF) contributions: EPF admin + EPF pension.
+                No income tax is deducted through this system.
+              </>,
+              <>
+                <strong>Take-home pay</strong> is the monthly amount set in your salary record by HR. If it doesn't
+                match gross − deductions, ask HR about the difference.
+              </>,
+              <>
+                Unpaid leave (days deducted on your Leave page) is not subtracted on this page. Each month's payslip,
+                in Salary history below, is the final record of what you were paid.
+              </>,
+            ]}
+          />
         </CardContent>
       </Card>
 
@@ -239,6 +260,7 @@ const Salary = () => {
               <span className="flex items-center gap-3 text-lp-ink-muted">
                 <IconTile tone="teal" icon={HandCoins} size="sm" />
                 Allowances
+                <span className="text-xs text-lp-ink-subtle">HRA, CCA, bonus</span>
               </span>
               <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{allowancesTotal?.toLocaleString()}
@@ -248,6 +270,7 @@ const Salary = () => {
               <span className="flex items-center gap-3 text-lp-ink-muted">
                 <IconTile tone="amber" icon={Sparkles} size="sm" />
                 Bonus
+                <span className="text-xs text-lp-ink-subtle">already in allowances</span>
               </span>
               <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{salaryInfo?.bonus?.toLocaleString() ?? 0}
@@ -281,6 +304,7 @@ const Salary = () => {
               <span className="flex items-center gap-3 text-lp-ink-muted">
                 <IconTile tone="orange" icon={PiggyBank} size="sm" />
                 PF deduction
+                <span className="text-xs text-lp-ink-subtle">EPF admin + pension</span>
               </span>
               <span className="font-semibold text-lp-ink tabular-nums">
                 ₹{mandatoryDeductions?.toLocaleString()}
@@ -305,8 +329,8 @@ const Salary = () => {
           <SectionHeader
             tone="amber"
             icon={CalendarRange}
-            title={<>Year-to-date ({dayjs().year()})</>}
-            subtitle="Your totals so far this year"
+            title={<>Year-to-date estimate ({dayjs().year()})</>}
+            subtitle={<>This month's pay × {month_in_digit} {month_in_digit === 1 ? "month" : "months"}. Your payslips show the exact amounts.</>}
           />
           <CardContent className="flex flex-col px-4 pb-4 pt-0">
             {[

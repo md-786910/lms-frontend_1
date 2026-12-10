@@ -268,7 +268,7 @@ const GetStarted = () => {
           <p className="text-[13px] font-medium text-lp-primary-ink">
             Step {currentStep} of {steps.length}
           </p>
-          <h1 className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] text-lp-ink">
+          <h1 className="mk-auth__heading mt-1">
             {currentStep === 1 && "Tell us about your company"}
             {currentStep === 2 && "Who will manage HR?"}
             {currentStep === 3 && "Secure your admin account"}

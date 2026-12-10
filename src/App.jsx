@@ -34,9 +34,8 @@ import {
   CompanyFeatures,
   CompanyPricing,
   CompanyPrivacyPolicy,
-  CompanyServices,
+  CompanySecurity,
   CompanyTermsConditions,
-  CompanyWhyUs,
 } from "./pages/company-listing/MarketingPages";
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -131,16 +130,17 @@ const App = () => {
               {/* Company Website Routes */}
               <Route path="/company" element={<CompanyLayout />}>
                 <Route index element={<LandingPage />} />
-                <Route path="services" element={<CompanyServices />} />
+                <Route path="services" element={<Navigate to="/company/features" replace />} />
                 <Route path="pricing" element={<CompanyPricing />} />
                 <Route path="features" element={<CompanyFeatures />} />
+                <Route path="security" element={<CompanySecurity />} />
                 <Route path="about" element={<CompanyAbout />} />
                 <Route path="contact" element={<CompanyContact />} />
                 <Route path="faq" element={<CompanyFAQ />} />
                 <Route path="privacy-policy" element={<CompanyPrivacyPolicy />} />
                 <Route path="terms-conditions" element={<CompanyTermsConditions />} />
                 <Route path="cookie-policy" element={<CompanyCookiePolicy />} />
-                <Route path="why-us" element={<CompanyWhyUs />} />
+                <Route path="why-us" element={<Navigate to="/company/security" replace />} />
               </Route>
 
               {/* Auth Routes */}

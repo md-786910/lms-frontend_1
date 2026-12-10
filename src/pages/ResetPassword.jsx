@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { ArrowLeft, Building2, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
-import { IconTile } from '@/components/kit';
+import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react';
+import AuthShell from '@/components/marketing/AuthShell';
 
 const ResetPassword = () => {
   const navigate = useNavigate();
@@ -69,73 +69,24 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="lp-auth">
-      <aside className="lp-auth__art lp-tone--blue border-r border-lp-border text-lp-ink">
-        <div className="lp-auth__brand relative">
-          <span className="lp-sidebar__logo">
-            <Building2 className="h-4 w-4" />
-          </span>
-          <b className="font-semibold text-lp-ink">Leanport HR</b>
-        </div>
-
-        <div className="relative space-y-5">
-          <div className="space-y-2">
-            <p className="text-[12px] font-semibold uppercase tracking-[.06em] text-lp-primary-ink">
-              Password recovery
-            </p>
-            <h1 className="lp-auth__headline text-lp-ink">
-              Almost there. <span className="text-lp-primary">Pick a fresh, strong password.</span>
-            </h1>
-            <p className="lp-auth__sub text-[15px] leading-6 text-lp-ink-muted">
-              Finish this quick step to keep your employee account protected and continue where you left off.
-            </p>
-          </div>
-
-          <div className="space-y-3 text-sm text-lp-ink max-w-sm">
-            <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3.5 py-2.5 shadow-xs">
-              <IconTile tone="blue" icon={ShieldCheck} size="sm" />
-              <div>
-                <p className="font-semibold">Enterprise-grade security</p>
-                <p className="text-[12.5px] text-lp-ink-muted">Passwords are encrypted in transit and at rest.</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 rounded-xl border border-lp-border bg-lp-surface px-3.5 py-2.5 shadow-xs">
-              <IconTile tone="green" icon={Lock} size="sm" />
-              <div>
-                <p className="font-semibold">Quick recovery</p>
-                <p className="text-[12.5px] text-lp-ink-muted">Update your credentials and sign back in seamlessly.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <p className="relative text-[13px] text-lp-ink-subtle">Leanport HR · Enterprise Workforce Suite</p>
-      </aside>
-
-      <main className="lp-auth__main relative bg-lp-surface">
-        <div className="mb-6 flex w-full max-w-[400px] items-center justify-between min-[901px]:hidden">
-          <div className="flex items-center gap-2.5">
-            <span className="lp-sidebar__logo">
-              <Building2 className="h-4 w-4" />
-            </span>
-            <span className="text-[15px] font-semibold text-lp-ink">
-              Leanport <span className="text-lp-ink-subtle">HR</span>
-            </span>
-          </div>
-          <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-lp-ink-muted hover:text-lp-ink">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to login
-          </Link>
-        </div>
-
-        <div className="lp-auth__card">
+    <AuthShell
+      title="Almost there. Pick a new password."
+      subtitle="Finish this step to protect your account and continue where you left off."
+      topAction={
+        <Link to="/login" className="mk-link inline-flex items-center gap-1.5">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Back to login
+        </Link>
+      }
+    >
+        <div className="flex flex-col gap-6">
           <div className="space-y-1.5">
             <p className="text-[11px] font-semibold uppercase tracking-[.08em] text-lp-primary-ink">
               Step 2 of 3 · Password Reset
             </p>
-            <h2 className="text-xl font-semibold leading-7 tracking-[-0.02em] text-lp-ink">
+            <h1 className="mk-auth__heading">
               Set a new password
-            </h2>
+            </h1>
             <p className="text-sm text-lp-ink-muted">
               Choose a unique passphrase to secure your account.
             </p>
@@ -235,15 +186,14 @@ const ResetPassword = () => {
             </ul>
           </div>
 
-          <p className="lp-auth__foot text-center">
+          <p className="mk-small text-center">
             Remembered your password?{' '}
             <Link to="/login" className="font-medium text-lp-primary-ink hover:underline">
               Sign in
             </Link>
           </p>
         </div>
-      </main>
-    </div>
+    </AuthShell>
   );
 };
 

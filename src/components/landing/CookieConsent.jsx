@@ -92,20 +92,20 @@ const CookieConsent = () => {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[120] px-4 pb-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-lp-border bg-lp-surface shadow-lg">
+      <div className="mx-auto max-w-5xl overflow-hidden rounded-[12px] border border-[color:var(--mk-line-strong)] bg-[color:var(--mk-surface)] font-[family-name:var(--mk-font-sans)] shadow-[var(--mk-shadow-pop)]">
         <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-start">
           <div className="flex gap-4">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-lp-primary text-white sm:flex">
-              <Cookie className="h-6 w-6" />
+            <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[color:var(--mk-sunken)] text-[color:var(--mk-ink-2)] sm:flex">
+              <Cookie className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-semibold text-lp-ink">Cookie preferences</h2>
-                  <p className="mt-2 max-w-3xl text-sm leading-6 text-lp-ink-muted">
+                  <h2 className="mk-h4">Cookie preferences</h2>
+                  <p className="mk-small mt-2 max-w-3xl">
                     We use essential browser storage for login/session behavior and core site operation.
                     Optional cookies or storage are used only if you accept them. Read the{" "}
-                    <Link to="/company/cookie-policy" className="font-medium text-lp-primary-ink hover:underline">
+                    <Link to="/company/cookie-policy" className="mk-link">
                       Cookie Policy
                     </Link>
                     .
@@ -114,10 +114,10 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => setIsVisible(false)}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-lp-ink-subtle transition-colors hover:bg-lp-hover hover:text-lp-ink"
+                  className="mk-iconbtn h-11 w-11 shrink-0 border-transparent"
                   aria-label="Close cookie notice"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
 
@@ -127,16 +127,19 @@ const CookieConsent = () => {
                     <button
                       key={item.id}
                       type="button"
+                      role="switch"
+                      aria-checked={!!preferences[item.id]}
+                      aria-disabled={item.required || undefined}
                       onClick={() => togglePreference(item.id)}
-                      className="flex items-center justify-between gap-4 rounded-lg border border-lp-border bg-lp-surface p-4 text-left transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
+                      className="mk-focus flex items-center justify-between gap-4 rounded-lg border border-[color:var(--mk-line)] bg-[color:var(--mk-surface)] p-4 text-left transition-colors hover:border-[color:var(--mk-line-strong)]"
                     >
                       <span>
-                        <span className="block text-sm font-semibold text-lp-ink">{item.title}</span>
-                        <span className="mt-1 block text-[13px] leading-[18px] text-lp-ink-muted">{item.description}</span>
+                        <span className="block text-sm font-semibold text-[color:var(--mk-ink)]">{item.title}</span>
+                        <span className="mk-caption mt-1 block">{item.description}</span>
                       </span>
                       <span
                         className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
-                          preferences[item.id] ? "bg-lp-primary" : "bg-lp-border-strong"
+                          preferences[item.id] ? "bg-[color:var(--mk-primary)]" : "bg-[color:var(--mk-control)]"
                         } ${item.required ? "opacity-70" : ""}`}
                       >
                         <span
@@ -158,14 +161,14 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => closeWithConsent("custom", preferences)}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-lp-primary px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
+                  className="mk-btn mk-btn--primary"
                 >
                   Save choices
                 </button>
                 <button
                   type="button"
                   onClick={() => closeWithConsent("rejected", defaultPreferences)}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-5 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
+                  className="mk-btn mk-btn--secondary"
                 >
                   Reject optional
                 </button>
@@ -175,23 +178,23 @@ const CookieConsent = () => {
                 <button
                   type="button"
                   onClick={() => closeWithConsent("accepted", { essential: true, preferences: true, analytics: true })}
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-lp-primary px-5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,.25)] transition-colors hover:bg-lp-primary-hover"
+                  className="mk-btn mk-btn--primary"
                 >
                   Accept all
                 </button>
                 <button
                   type="button"
                   onClick={() => closeWithConsent("rejected", defaultPreferences)}
-                  className="inline-flex h-10 items-center justify-center rounded-full border border-lp-border bg-lp-surface px-5 text-sm font-medium text-lp-ink shadow-xs transition-colors hover:bg-lp-hover hover:border-lp-border-strong"
+                  className="mk-btn mk-btn--secondary"
                 >
                   Reject optional
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsManaging(true)}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-lp-ink-muted transition-colors hover:bg-lp-hover hover:text-lp-ink"
+                  className="mk-btn mk-btn--ghost"
                 >
-                  <Settings2 className="h-4 w-4" />
+                  <Settings2 className="h-4 w-4" aria-hidden="true" />
                   Manage choices
                 </button>
               </>

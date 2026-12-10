@@ -36,7 +36,7 @@ import ConfirmFn from "../../utility/confirmFn";
 import NoDataFound from "../../common/NoDataFound";
 import { formatLeaveDays, formatDeductionMonths } from "../../utility/utility";
 import { useSocketContext } from "../../contexts/SocketContext";
-import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty, HowItWorks } from "@/components/kit";
 
 const LEAVE_STATUS = {
   pending: "Pending",
@@ -193,7 +193,7 @@ const EmployeeLeave = () => {
           <StatTile
             tone="green"
             icon={CheckCircle}
-            label="Approved leave"
+            label="Days taken"
             value={
               <>
                 {leaveDash?.cycle_used ?? leaveDash?.cycle_availed ?? leaveDash?.total_approved ?? 0}
@@ -206,24 +206,24 @@ const EmployeeLeave = () => {
           <StatTile
             tone="orange"
             icon={Clock}
-            label="Pending"
+            label="Waiting for approval"
             value={
               <>
                 {leaveDash?.total_pending || 0}
                 <span className="text-[13px] font-medium tracking-normal text-lp-ink-subtle"> days</span>
               </>
             }
-            note="Waiting for approval"
+            note="Not counted until approved"
           />
 
           <StatTile
             tone="blue"
             icon={CalendarDays}
-            label="Days left"
+            label="Days left now"
             value={<span className={totalRemainingValueClass}>{totalRemainingLabel}</span>}
             note={
               <>
-                Available balance
+                Earned so far, not yet taken
                 <span className="block text-lp-ink-subtle">
                   {leaveDash?.cycle_label || ""}
                 </span>
@@ -234,9 +234,9 @@ const EmployeeLeave = () => {
           <StatTile
             tone="violet"
             icon={Hash}
-            label="Extra work leave"
+            label="Extra-work leave"
             value={extraWorkBalanceLabel}
-            note="Earned separately for extra work"
+            note="Separate balance, earned by extra work"
           />
       </div>
 
@@ -271,7 +271,7 @@ const EmployeeLeave = () => {
                     <span className="text-[11px] font-medium text-lp-ink-subtle">days left</span>
                   </div>
                 </div>
-                <p className="text-xs font-medium text-[var(--t-ink)]">of {formatLeaveDays(leaveDash?.cycle_total ?? 0)} this cycle</p>
+                <p className="text-xs font-medium text-[var(--t-ink)]">of {formatLeaveDays(leaveDash?.cycle_total ?? 0)} allowed this cycle</p>
               </div>
             );
           })()}
@@ -281,7 +281,7 @@ const EmployeeLeave = () => {
             {[
               { label: "Days allowed", value: formatLeaveDays(leaveDash?.cycle_total ?? 0), tone: "blue", icon: CalendarDays },
               { label: "Days taken", value: formatLeaveDays(leaveDash?.cycle_used ?? leaveDash?.cycle_availed ?? 0), tone: "orange", icon: CheckCircle },
-              { label: "Days deducted", value: formatLeaveDays(leaveDash?.cycle_deduction ?? 0), tone: "red", icon: XCircle },
+              { label: "Days deducted (unpaid)", value: formatLeaveDays(leaveDash?.cycle_deduction ?? 0), tone: "red", icon: XCircle },
             ].map((item) => (
               <div key={item.label} className={`lp-tone--${item.tone} flex min-w-0 items-center justify-between gap-2 rounded-xl border border-[var(--t-border)] bg-[var(--t-soft)] px-3 py-2`}>
                 <div className="flex min-w-0 items-center gap-2">
@@ -350,6 +350,34 @@ const EmployeeLeave = () => {
             )}
           </div>
         </CardContent>
+        <div className="px-4 pb-4">
+          <HowItWorks
+            title="How are my days left worked out?"
+            steps={[
+              <>
+                You are allowed <strong>{formatLeaveDays(leaveDash?.cycle_total ?? 0)}</strong> in this cycle
+                {leaveDash?.cycle_label ? <> ({leaveDash.cycle_label})</> : null}. You earn them a little each
+                month, not all on day one. If you joined this year, you start earning from your joining month.
+              </>,
+              <>
+                Days you don't use carry forward to the next month, until the cycle ends on 30 June or
+                31 December. Then unused days lapse and the next cycle starts again.
+              </>,
+              <>
+                <strong>Days left now</strong> = days earned up to this month − days you have taken. That is why it
+                can be smaller than "days allowed − days taken": the rest of the cycle's days haven't been earned yet.
+              </>,
+              <>
+                You can take more than you have earned, but the extra days count as unpaid leave and show under{" "}
+                <strong>Days deducted</strong>.
+              </>,
+              <>
+                Only approved leave counts. Weekends, public holidays and floating leave (restricted holidays)
+                never use your balance. Extra-work leave is kept separately.
+              </>,
+            ]}
+          />
+        </div>
       </Card>
 
       <div className="min-w-0">

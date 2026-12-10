@@ -46,7 +46,7 @@ import {
 import { salaryAPI } from "../../api/salaryApi";
 import dayjs from "dayjs";
 import debounce from "lodash/debounce";
-import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty, HowItWorks } from "@/components/kit";
 import { TableSkeleton } from "../../components/LoadingSpinner";
 import axiosInstance from "../../api/axiosInstance";
 
@@ -260,6 +260,26 @@ const Salary = () => {
           title="Salary details"
           subtitle="Each employee's pay for the selected month"
         />
+
+        <div className="px-4 pb-3">
+          <HowItWorks
+            title="How payslips are made"
+            steps={[
+              <>
+                <strong>Generate payslip</strong> copies the employee's current salary setup (gross, deductions and
+                net salary) into this month's record.
+              </>,
+              <>
+                Months already marked <strong>paid</strong> are never changed. <strong>Pending</strong> months are
+                refreshed from the latest salary setup when you generate again.
+              </>,
+              <>
+                Unpaid leave days are <strong>not</strong> subtracted automatically. Check the monthly leave report
+                and adjust the employee's salary setup before generating, if needed.
+              </>,
+            ]}
+          />
+        </div>
 
         {/* Toolbar */}
         <div className="px-4 pb-4">

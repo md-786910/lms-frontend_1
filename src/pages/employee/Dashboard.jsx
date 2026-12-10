@@ -39,7 +39,7 @@ import {
   Inbox,
   PartyPopper,
 } from "lucide-react";
-import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty } from "@/components/kit";
+import { PageHero, StatTile, SectionHeader, IconTile, FriendlyEmpty, HowItWorks } from "@/components/kit";
 import { EmpDashboardApi } from "../../api/employee/dashboard";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { authAPI } from "../../api/authapi/authAPI";
@@ -587,40 +587,40 @@ const EmployeeDashboard = () => {
           {cycleSummaries.map(({ cycle, cycle_name, summary }) => {
             const stats = [
               {
-                label: "Leave balance",
+                label: "Days left now",
                 value: formatLeaveDays(summary?.remaining ?? 0),
                 tone: "green",
                 icon: PiggyBank,
-                note: "Days you can still take",
+                note: "Earned so far, not yet taken",
               },
               {
-                label: "Leave policy",
+                label: "Days allowed",
                 value: formatLeaveDays(summary?.total ?? 0),
                 tone: "blue",
                 icon: Ribbon,
-                note: "Allowed in this cycle",
+                note: "For the whole cycle, earned monthly",
               },
               {
-                label: "Leave used",
+                label: "Days taken",
                 value: formatLeaveDays(summary?.used ?? summary?.availed ?? 0),
                 tone: "orange",
                 icon: Hourglass,
-                note: "Already taken",
+                note: "Approved leave in this cycle",
               },
               {
-                label: "Deduction",
+                label: "Days deducted (unpaid)",
                 value: formatLeaveDays(summary?.deduction ?? 0),
                 tone: "red",
                 icon: CalendarX,
-                note: formatDeductionMonths(summary?.deduction_months, summary?.year) || "Deducted in this cycle",
+                note: formatDeductionMonths(summary?.deduction_months, summary?.year) || "Taken beyond what you had earned",
                 detail: formatDeductionMonths(summary?.deduction_months, summary?.year),
               },
               {
-                label: "Extra work",
+                label: "Extra-work leave",
                 value: formatLeaveDays(summary?.extra_work ?? 0),
                 tone: "violet",
                 icon: Award,
-                note: "Earned from extra work",
+                note: "Separate balance, earned by extra work",
               },
             ];
 
@@ -679,7 +679,7 @@ const EmployeeDashboard = () => {
                         <span className="text-[11px] font-medium text-lp-ink-subtle">days left</span>
                       </div>
                     </div>
-                    <p className="text-xs font-medium text-[var(--t-ink)]">of {formatLeaveDays(totalDays)} this cycle</p>
+                    <p className="text-xs font-medium text-[var(--t-ink)]">of {formatLeaveDays(totalDays)} allowed this cycle</p>
                   </div>
 
                   {/* Numbers */}
@@ -706,6 +706,24 @@ const EmployeeDashboard = () => {
             );
           })}
         </div>
+
+        <HowItWorks
+          title="What do these leave numbers mean?"
+          steps={[
+            <>
+              The year has two leave cycles: <strong>January–June</strong> and <strong>July–December</strong>. Each
+              cycle has its own <strong>days allowed</strong>, which you earn a little each month.
+            </>,
+            <>
+              <strong>Days left now</strong> = days earned up to this month − days taken. Unused days carry forward
+              month to month and lapse when the cycle ends.
+            </>,
+            <>
+              Leave taken beyond what you have earned is <strong>unpaid</strong> and shows as days deducted.
+              Weekends, public holidays and floating leave don't count.
+            </>,
+          ]}
+        />
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">

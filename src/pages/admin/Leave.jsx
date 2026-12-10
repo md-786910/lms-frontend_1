@@ -60,7 +60,7 @@ import dayjs from "dayjs";
 import AdminLeaveModal from "../../components/AdminLeaveModal";
 import { useSocketContext } from "../../contexts/SocketContext";
 import { useToast } from "@/hooks/use-toast";
-import { PageHero, StatTile, SectionHeader, IconTile, Hint, FriendlyEmpty } from "@/components/kit";
+import { PageHero, StatTile, SectionHeader, IconTile, Hint, FriendlyEmpty, HowItWorks } from "@/components/kit";
 import { TableSkeleton } from "../../components/LoadingSpinner";
 
 // Floating leave (restricted holidays) allowed per year; matches FLOATING_LEAVE_LIMIT in the backend.
@@ -627,6 +627,29 @@ const Leave = () => {
                   {FLOATING_LEAVE_DAYS_PER_YEAR} days
                 </p>
               </div>
+
+              <HowItWorks
+                className="mt-2"
+                title="How balances are worked out"
+                steps={[
+                  <>
+                    Each employee earns <strong>1/12 of the yearly days</strong> above every month, from their joining
+                    month onward.
+                  </>,
+                  <>
+                    The year has two cycles, <strong>Jan–Jun</strong> and <strong>Jul–Dec</strong>. Unused days carry
+                    forward month to month and lapse at the end of each cycle.
+                  </>,
+                  <>
+                    Only <strong>approved</strong> leave counts. If you approve more days than an employee has earned,
+                    the extra days become <strong>unpaid (deducted)</strong> and appear in the monthly leave report.
+                  </>,
+                  <>
+                    Weekends, fixed public holidays and floating leave never use the balance. Extra-work leave is a
+                    separate balance.
+                  </>,
+                ]}
+              />
             </CardContent>
           </Card>
         </div>

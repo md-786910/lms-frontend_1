@@ -7,6 +7,8 @@
  *   Time & attendance = sky · Profile = teal · Settings = slate · Users = pink
  */
 
+import { ChevronDown } from "lucide-react";
+
 const cx = (...parts) => parts.filter(Boolean).join(" ");
 
 /** Friendly page header: colored icon, eyebrow, big title, helpful subtitle, actions, optional right-side content. */
@@ -94,4 +96,28 @@ export const FriendlyEmpty = ({ tone = "blue", icon: Icon, title, description, a
     {description && <p className="lp-friendlyempty__desc">{description}</p>}
     {action && <div className="mt-3">{action}</div>}
   </div>
+);
+
+/**
+ * Plain-language "how this is worked out" panel. Collapsed by default, opens on click
+ * (native <details>, so it works with keyboard and screen readers without state).
+ * steps: array of strings / nodes, shown as a numbered list.
+ */
+export const HowItWorks = ({ title = "How this is worked out", steps = [], footnote, defaultOpen = false, className }) => (
+  <details className={cx("lp-how", className)} open={defaultOpen || undefined}>
+    <summary className="lp-how__summary">
+      <span className="lp-how__q" aria-hidden="true">?</span>
+      <span className="min-w-0 flex-1">{title}</span>
+      <ChevronDown className="lp-how__chev" aria-hidden="true" />
+    </summary>
+    <ol className="lp-how__steps">
+      {steps.filter(Boolean).map((step, index) => (
+        <li key={index}>
+          <b aria-hidden="true">{index + 1}</b>
+          <div className="min-w-0">{step}</div>
+        </li>
+      ))}
+    </ol>
+    {footnote && <p className="lp-how__foot">{footnote}</p>}
+  </details>
 );
