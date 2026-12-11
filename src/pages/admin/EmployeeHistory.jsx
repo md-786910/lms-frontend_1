@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
+import { isLightAdmin, LIGHT_ADMIN_HIDDEN_EMPLOYEE_TABS } from "../../utility/lightAdmin";
 import dayjs from "dayjs";
 import {
   ArrowLeft,
@@ -131,8 +133,12 @@ const EmployeeHistory = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const { user } = useAuth();
+  // light admins don't see salary: fall back to basic info for hidden tabs
+  const visibleTab = (tab) =>
+    isLightAdmin(user) && LIGHT_ADMIN_HIDDEN_EMPLOYEE_TABS.includes(tab) ? "basic" : tab;
   const [activeTab, setActiveTab] = useState(
-    searchParams.get("tab") || "basic"
+    visibleTab(searchParams.get("tab") || "basic")
   );
   const [employee, setEmployee] = useState(null);
   const [leaveRecords, setLeaveRecords] = useState([]);
@@ -177,7 +183,7 @@ const EmployeeHistory = () => {
   useEffect(() => {
     const tabParam = searchParams.get("tab");
     if (tabParam) {
-      setActiveTab(tabParam);
+      setActiveTab(visibleTab(tabParam));
     }
 
     if (!employeeId) {
@@ -503,7 +509,12 @@ const EmployeeHistory = () => {
                 { id: "leave_balance", label: "Leave Balance", icon: Calendar },
                 { id: "history", label: "Leave History", icon: History },
                 { id: "proof_of_work", label: "Proof of Work", icon: ClipboardCheck },
-              ].map((tab) => (
+              ]
+                .filter(
+                  (tab) =>
+                    !isLightAdmin(user) || !LIGHT_ADMIN_HIDDEN_EMPLOYEE_TABS.includes(tab.id)
+                )
+                .map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}

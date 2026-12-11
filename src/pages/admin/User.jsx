@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import NoDataFound from "../../common/NoDataFound";
 import ConfirmFn from "../../utility/confirmFn";
-import { Edit3, Eye, Plus, Trash2, Users } from "lucide-react";
+import { Edit3, Plus, Trash2, Users } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { authAPI } from "../../api/authapi/authAPI";
@@ -22,7 +22,6 @@ const User = () => {
     phone_number: "",
   });
   const [loader, setLoader] = useState(false);
-  const [viewPassword, setViewPassword] = useState(false);
 
   const initialValues = {
     first_name: "",
@@ -229,26 +228,6 @@ const User = () => {
               <p className="text-sm font-medium text-slate-800 font-graphik">{dept.email}</p>
             </div>
             <div className="flex space-x-2 items-center">
-              <div className="flex items-center">
-                <Label className="text-sm font-bold text-slate-700 font-graphik capitalize tracking-wider mr-1">password</Label>
-                <Input
-                  className="h-8 border border-slate-200 mx-2 focus:border-slate-900 transition-all font-graphik"
-                  placeholder="password"
-                  type={`${viewPassword ? "text" : "password"}`}
-                  name="password"
-                  value={dept.password_without_hash}
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-slate-600"
-                  onClick={() => {
-                    setViewPassword(!viewPassword);
-                  }}
-                >
-                  <Eye className="h-4 w-4" />
-                </Button>
-              </div>
               <Button
                 variant="ghost"
                 size="sm"

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useNavigate, useLocation } from "react-router-dom";
+import { isLightAdmin, isPageAllowedForLightAdmin } from "../../utility/lightAdmin";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -73,9 +74,18 @@ const AdminLayout = () => {
     { icon: Settings, label: "Settings", path: "/admin/settings" },
   ];
 
-  const filteredMenu = menuItems.filter(
-    (item) => !(item.path === "/admin/user" && user?.role === "light_admin")
-  );
+  // light admins only manage employees and leave; settings = change password
+  const filteredMenu = isLightAdmin(user)
+    ? menuItems
+        .filter((item) =>
+          ["/admin/dashboard", "/admin/employees", "/admin/leave", "/admin/settings"].includes(item.path)
+        )
+        .map((item) =>
+          item.path === "/admin/settings"
+            ? { ...item, path: "/admin/settings/reset-password" }
+            : item
+        )
+    : menuItems;
 
   // api
   useEffect(() => {
@@ -151,6 +161,11 @@ const AdminLayout = () => {
   const currentPage =
     filteredMenu.find((item) => location.pathname.startsWith(item.path))
       ?.label || "Dashboard";
+
+  // keep light admins out of pages they cannot use (backend enforces it too)
+  if (isLightAdmin(user) && !isPageAllowedForLightAdmin(location.pathname)) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
   return (
     <div className="min-h-screen bg-[#f4f6fb] text-slate-900">

@@ -1,9 +1,12 @@
 import { ShieldCheck, Sparkles } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import settingTabs from "../../data/settingTab";
+import { useAuth } from "../../contexts/AuthContext";
+import { isLightAdmin, LIGHT_ADMIN_SETTING_TABS } from "../../utility/lightAdmin";
 import { Card, CardContent } from "@/components/ui/card";
 
 const Settings = ({ children }) => {
+  const { user } = useAuth();
   const location = useLocation();
   const activePath = location.pathname.toLowerCase();
 
@@ -43,7 +46,11 @@ const Settings = ({ children }) => {
           <div className="p-2 sm:p-6">
             <div className="overflow-x-auto pb-1">
               <div className="flex flex-wrap gap-3">
-                {settingTabs?.map((tab) => {
+                {settingTabs
+                  ?.filter(
+                    (tab) => !isLightAdmin(user) || LIGHT_ADMIN_SETTING_TABS.includes(tab.id)
+                  )
+                  .map((tab) => {
                   const isActive =
                     activePath === tab.link.toLowerCase() ||
                     activePath.startsWith(`${tab.link.toLowerCase()}/`);

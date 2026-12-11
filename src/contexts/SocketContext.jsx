@@ -32,6 +32,8 @@ export const SocketProvider = ({ children }) => {
         reconnectionDelay: 1000,
         transports: ["websocket", "polling"],
         path: "/realtime",
+        // the server authenticates the socket with the login token
+        auth: { token },
         query: {
           userId,
           companyId: decoded?.sub?.company_id,
